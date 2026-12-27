@@ -227,6 +227,10 @@ function route() {
 }
 addEventListener('hashchange', route); addEventListener('resize', () => layout(false));
 $('#back').addEventListener('click', () => { const id = open && open.id; location.hash = ''; route(); const t = things.find((b) => b.a.id === id); if (t) t.e.focus({ preventScroll: true }); });
+// Klick på bakgrunden går tillbaka till skrivbordet. Trycket måste börja där, så att drag och stängda rutor inte räknas
+let ground = null; const bare = (t) => t.nodeType === 1 && !t.closest('a, button, .slip, .thing, #note, #give');
+addEventListener('pointerdown', (e) => { ground = open && !e.button && bare(e.target) && $('#note').hidden ? [e.clientX, e.clientY] : null; }, true);
+addEventListener('click', (e) => { const g = ground; ground = null; if (g && open && bare(e.target) && Math.hypot(e.clientX - g[0], e.clientY - g[1]) < 10) $('#back').click(); });
 addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if (!$('#note').hidden) note(''); else if (open) $('#back').click(); });
 let from = null;
 function note(text, by) { const n = $('#note'); if (n.hidden === !text) return; n.hidden = !text; if (text) { $('#said').textContent = text; from = by; $('#shut').focus({ preventScroll: true }); } else if (from) { from.focus({ preventScroll: true }); from = null; } }
