@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<title>Maskinparken · AFTN</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#15100c">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&display=swap">
+<style>
+:root{color-scheme:dark;--dark:#15100c;--tan:#cbb08a;--pale:#ecd9b4;--ink:#21160d;--red:#6b2115;--brass:#c8944a}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+body{position:fixed;inset:0;background:var(--dark) radial-gradient(circle at 42% 34%,#4a3420,#1d140d 58%,#0e0a07);color:var(--tan);font:18px/1.28 "IM Fell English",Georgia,serif;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+a{color:inherit}h1,h2,h3,p{margin:0;font-weight:400}
+:focus-visible{outline:2px solid var(--pale);outline-offset:3px;border-radius:3px}
+.pg :focus-visible{outline-color:var(--red)}
+#top{position:absolute;left:clamp(14px,4vw,48px);right:14px;top:4px;height:46px;display:flex;align-items:center;gap:20px}
+#top a,#top button{min-height:44px;display:flex;align-items:center;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+[hidden]{display:none!important}
+/* Hyllan */
+#shelf{position:absolute;inset:50px 0 0;display:flex;flex-direction:column;padding:0 clamp(16px,4vw,52px) 24px}
+#shelf h1{font-size:clamp(32px,min(5vw,9vh),60px);line-height:1;color:var(--pale)}#shelf>p{margin-top:.3em}
+#row{flex:1;min-height:0;display:flex;align-items:flex-end;justify-content:center;gap:clamp(8px,2vw,28px);margin-top:14px;border-bottom:16px solid #3b2615}
+.cover{position:relative;flex:1 1 0;max-width:230px;height:min(100%,360px);padding:clamp(10px,2vh,20px) clamp(8px,1.4vw,18px) 14px 24px;border-radius:3px 7px 7px 3px;background:var(--c);color:var(--pale);display:flex;flex-direction:column;justify-content:space-between;box-shadow:inset 14px 0 16px -8px rgba(0,0,0,.7),inset 0 0 0 1px rgba(255,220,160,.12),8px 0 18px -6px #000;transition:transform .25s}
+.cover::after{content:"";position:absolute;inset:9px 9px 9px 19px;border:1px solid rgba(226,184,112,.55);border-radius:2px;pointer-events:none}
+.cover b{display:block;font-weight:400;font-size:clamp(20px,2.1vw,29px);line-height:1.05;overflow-wrap:anywhere;padding:6px 4px 0}.cover i{padding:0 4px;font-size:16px;line-height:1.15}.cover em{padding:0 4px 6px;font-style:normal;font-size:16px;color:#e9bf78}
+button.cover:hover{transform:translateY(-10px)}div.cover{filter:saturate(.45) brightness(.72)}
+/* Boken */
+#book{position:absolute;inset:52px clamp(8px,4vw,48px) 62px;display:grid;grid-template-columns:1fr 1fr;color:var(--ink);box-shadow:0 22px 60px #000}
+.pg{position:relative;min-width:0;min-height:0;display:flex;flex-direction:column;padding:clamp(10px,3vh,28px) clamp(14px,2.6vw,38px) clamp(6px,1.6vh,16px)}
+#left{background:#cdb68c linear-gradient(90deg,rgba(255,240,200,.38),rgba(120,84,40,.1) 86%,rgba(50,30,10,.5))}
+#right{background:#cdb68c linear-gradient(270deg,rgba(255,240,200,.38),rgba(120,84,40,.1) 86%,rgba(50,30,10,.5))}
+#left h1{font-size:clamp(26px,min(3.4vw,6vh),44px);line-height:1}#left .sub{font-style:italic;margin-top:.2em}
+#fig{flex:1;min-height:0;margin:6px 0}#fig svg{display:block;width:100%;height:100%}
+#cap{font-style:italic;font-size:17px;min-height:1.3em}
+#body{flex:1;min-height:0;overflow:hidden;font-size:var(--f,22px)}
+#body h2{font-size:1.1em;font-style:italic;margin-bottom:.35em}
+.step{display:grid;grid-template-columns:auto 1fr;gap:.7em}.no{font-size:4em;line-height:.8;color:var(--red);min-width:.55em}
+.step h3{font-size:1.45em;line-height:1.05;margin-bottom:.35em}.step p+p{margin-top:.5em}
+.warn{margin-top:.8em;border:2px solid var(--red);color:var(--red);padding:.4em .7em .5em;transform:rotate(-.6deg)}
+.all{list-style:none;margin:0;padding:0;font-size:.92em}.all button{display:grid;grid-template-columns:1.6em 1fr;width:100%;padding:.3em 0;border-bottom:1px dotted #7d5f35}.all i{font-style:normal;color:var(--red)}.all button:hover{background:rgba(107,33,21,.1)}
+#nav{display:flex;justify-content:space-between;align-items:center;gap:8px}#nav button{min-height:44px;padding:0 6px;font-size:20px}#nav button:disabled{opacity:.3;cursor:default}#where{font-style:italic;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+#tabs{position:absolute;left:clamp(8px,4vw,48px);right:clamp(8px,4vw,48px);bottom:12px;height:50px;display:flex;justify-content:center;gap:clamp(4px,1vw,12px)}
+#tabs button{height:44px;padding:0 clamp(7px,1.6vw,20px);background:#8b7149;color:var(--ink);border-radius:0 0 8px 8px;white-space:nowrap;font-size:clamp(15px,1.7vw,19px)}#tabs button[aria-pressed=true]{background:#dcc79c;height:50px}
+/* Ritningen */
+.l{fill:none;stroke:#2b1b0e;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}.t{stroke-width:1.1;opacity:.7}.w{fill:#dccaa2}.s{fill:#8f774e}.d{fill:#4c3820}
+.part{transition:opacity .3s}.part.on .l{stroke:#8f1f10;stroke-width:3.4}.part.on .w{fill:#e6b59a}.part.on .s{fill:#c06a4f}.part.on .d{fill:#8f1f10}
+.pin{cursor:pointer}.pin circle{fill:url(#brass);stroke:#5d3d14;stroke-width:1.6}.pin text{font:700 15px Georgia,serif;fill:#21160d;text-anchor:middle;dominant-baseline:central}.pin.on circle{fill:#7c2011}.pin.on text{fill:#f3e0b8}
+@media(max-width:760px) and (orientation:portrait){#book{grid-template-columns:1fr;grid-template-rows:36% 64%;inset:48px 8px 60px}#left .sub,#cap{display:none}.pg{background:#cdb68c linear-gradient(90deg,rgba(255,240,200,.3),rgba(120,84,40,.16))!important}#right{border-top:1px dashed #7d5f35}
+#row{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(0,1fr);gap:14px;border:0;box-shadow:none}.cover{height:100%;max-width:none}#tabs button{flex:1 1 auto;padding:0 5px;text-align:center}}
+@media(max-height:480px){#left .sub,#cap{display:none}#book{inset:44px 12px 50px}#tabs{bottom:4px;height:44px}#tabs button,#tabs button[aria-pressed=true]{height:42px}#shelf{inset:44px 0 0;padding-bottom:10px}#shelf>p{display:none}#top{top:0}.cover b{font-size:20px}}
+@media(max-width:760px){.pin circle{r:23px}.pin text{font-size:25px}}
+@media(max-width:760px) and (max-height:700px) and (orientation:portrait){#book{grid-template-rows:27% 73%}#left h1{font-size:23px}}
+@media(max-height:480px){.pin circle{r:21px}.pin text{font-size:23px}.all{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}#nav button{min-height:38px}.pg{padding-top:8px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<nav id="top"><a href="https://aftn.se/#makerspace">Tillbaka till Makerspace</a><button id="toShelf" hidden>Alla handböcker</button></nav>
+<main id="shelf"><h1>Maskinparken</h1><p>En handbok per maskin. Ta ner den du behöver.</p><div id="row"></div></main>
+<main id="book" hidden><section class="pg" id="left"><h1 id="name"></h1><p class="sub" id="sub"></p><div id="fig"></div><p id="cap"></p></section>
+<section class="pg" id="right"><div id="body" aria-live="polite"></div><div id="nav"><button id="prev">‹ Förra</button><button id="where"></button><button id="next">Nästa ›</button></div></section></main>
+<div id="tabs" role="group" aria-label="Kapitel" hidden></div>
+<script>
+// Ny handbok: lägg till en post här. del = den del av ritningen som lyser rött. varning är frivillig.
+const X1 = {
+  id: 'x1-carbon', name: 'Bambu Lab X1 Carbon', sub: '3D-skrivare med AMS, fyra filamentrullar', c: '#5b2318', kind: '3D-skrivare',
+  del: { ams: 'AMS, filamentrullarna', skarm: 'Pekskärmen', huvud: 'Skrivhuvud och munstycke', platta: 'Byggplattan', lucka: 'Glasluckan', baksida: 'På baksidan: strömbrytare och spillränna' },
+  kapitel: {
+    'Säkerhet': [
+      ['Det är hett där inne', 'Munstycket blir över 200 grader, och bädden under plattan är också het. Rör inget i skrivaren medan den arbetar.', 'huvud', 'Det är hett en stund efter att utskriften är klar också.'],
+      ['Delarna rör sig snabbt', 'Håll händer, hår, halsband och ärmar borta när skrivhuvudet rör sig. Måste du göra något inuti: pausa först och vänta tills allt står still.', 'lucka'],
+      ['Skriv ut i PLA', 'PLA är standard här. ABS, ASA och nylon ger mer skadliga ångor och används bara när läraren har sagt ja. Ventilationen ska vara igång även för PLA.', 'ams'],
+      ['Skrapan är vass', 'Skrapa alltid bort från dig själv och peka den aldrig mot någon annan. Oftast behövs den inte, det räcker att böja plattan.', 'platta'],
+      ['Om något går fel', 'Tryck på stopp på skärmen. Luktar det bränt eller ryker det: bryt strömmen med knappen på baksidan om det går utan risk, varna de andra och hämta läraren.', 'baksida', 'Försök inte laga skrivaren själv.']],
+    'Så gör du': [
+      ['Förbered filen', 'Öppna modellen i Bambu Studio. Välj X1 Carbon, rätt munstycke och samma byggplatta som sitter i skrivaren. Tryck sedan på Slice.', '', 'Fel platta i programmet ger fel temperatur.'],
+      ['Kolla plattan', 'Den ska vara tom och ren och ligga rakt mot stoppen längst bak. Inget skräp får ligga under.', 'platta'],
+      ['Tvätta om den är fet', 'Varmt vatten och diskmedel, torka torrt. Ta bara i kanterna efteråt. Fingeravtryck får utskriften att släppa.', 'platta'],
+      ['Ladda filament', 'Öppna locket på AMS:en och sätt rullen i ett fack. Tryck den grå fliken bakåt och skjut in filamentet tills maskinen tar tag i det.', 'ams'],
+      ['Säg vad det är för filament', 'Bambus egna rullar känns igen automatiskt. För andra rullar trycker du på facket på skärmen och väljer sort och färg.', 'skarm', 'Det går inte att ändra när utskriften har startat.'],
+      ['Öppna för PLA', 'Använder du den strukturerade PEI-plattan: ha luckan öppen eller ta av glaslocket. Blir det för varmt där inne mjuknar PLA och fastnar i skrivhuvudet.', 'lucka'],
+      ['Skicka utskriften', 'Skicka från Bambu Studio, eller välj filen under Print Files på skärmen. Skrivaren värmer och mäter plattan innan den börjar.', 'skarm'],
+      ['Stanna för första lagret', 'Gå inte härifrån förrän första lagret är klart. Det är då det mesta går fel. Linjerna ska ligga platt och sitta fast.', 'huvud'],
+      ['Ta loss utskriften', 'Vänta tills plattan har svalnat. Lyft ut den och böj den lätt, så släpper utskriften oftast av sig själv.', 'platta']],
+    'Strular': [
+      ['Den släpper från plattan', 'Avbryt. Tvätta plattan med varmt vatten och diskmedel. Lägg till en brim i Bambu Studio om hörnen lyfter eller om modellen står på en liten yta.', 'platta'],
+      ['Det blev spagetti', 'Avbryt utskriften, vänta tills det svalnat och plocka ut plasten. Oftast har utskriften släppt, eller så saknas stöd under en del som hänger i luften.', 'huvud'],
+      ['Filamentet fastnar i AMS:en', 'Tryck på Unload på skärmen. Sitter rullen fast: rulla den försiktigt lite framåt och sedan bakåt. Dra aldrig med våld.', 'ams'],
+      ['Skärmen visar ett fel', 'Läs meddelandet under HMS på skärmen och skriv upp koden. Sök på koden i Bambus wiki eller visa den för läraren.', 'skarm'],
+      ['Plastklump runt munstycket', 'Avbryt och hämta läraren. Klumpen måste värmas loss på rätt sätt, annars går delar sönder.', 'huvud', 'Dra inte i klumpen.']],
+    'Städa': [
+      ['Rensa plattan', 'Ta bort allt, även det tunna teststrecket längs kanten. Lägg tillbaka plattan rakt mot stoppen.', 'platta'],
+      ['Töm spillet', 'Vid färgbyten spottar skrivaren ut plast genom rännan på baksidan. Töm behållaren, annars täpps rännan till.', 'baksida'],
+      ['Lägg undan filamentet', 'Ska rullen ut: tryck på Unload på skärmen först. Fäst änden på rullen så att den inte trasslar, och förvara den torrt.', 'ams'],
+      ['Lämna den klar för nästa', 'Tom platta, stängd AMS och inget fel på skärmen. Är något trasigt säger du till läraren direkt.', 'skarm']]
+  }
+};
+const BOOKS = [X1,
+  { name: 'Creality K1', kind: '3D-skrivare', c: '#24382f' },
+  { name: 'xTool F1 Ultra', kind: 'Laser med band och rotationsaxel', c: '#28324a' },
+  { name: 'Two Trees', kind: 'Bordsmodell', c: '#4a3a1c' }];
+
+const FIG = `<svg viewBox="0 0 420 470" role="img" aria-label="Förenklad ritning av skrivaren framifrån"><defs><radialGradient id="brass" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#f2d394"/><stop offset="1" stop-color="#b27c34"/></radialGradient><pattern id="h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><path d="M0 0V5" stroke="#2b1b0e" stroke-width=".9" opacity=".45"/></pattern></defs>
+<ellipse cx="222" cy="452" rx="180" ry="10" fill="#2b1b0e" opacity=".28"/>
+<g class="part" data-p="baksida"><path class="l s" d="M352 330H392V420H352"/><path class="l d" d="M364 346H380V366H364z"/><path class="l t" d="M358 384C372 384 372 402 386 402M358 392C368 392 368 410 384 410"/></g>
+<g><path class="l w" d="M70 136H352V446H70z"/><path d="M328 138H350V444H328z" fill="url(#h)"/><path class="l t" d="M328 136V446M70 158H328"/></g>
+<g class="part" data-p="ams"><path class="l w" d="M84 60Q84 34 112 34H312Q340 34 340 60V126H84z"/><g class="l">${[0,1,2,3].map((i) => `<circle class="s" cx="${118 + i * 63}" cy="80" r="26"/><circle class="w" cx="${118 + i * 63}" cy="80" r="10"/><path class="t" d="M${98 + i * 63} 68A24 24 0 0 1 ${130 + i * 63} 59M${100 + i * 63} 94A24 24 0 0 0 ${134 + i * 63} 98"/>`).join('')}</g><path class="l" d="M84 112H340"/></g>
+<path d="M88 178H312V426H88z" fill="#8a7450"/><path d="M88 178H312V426H88z" fill="url(#h)"/>
+<path class="l t" d="M106 180V424M294 180V424M88 214H312"/>
+<g class="part" data-p="huvud"><path class="l" d="M92 212H308M92 222H308"/><path class="l w" d="M196 194H246V252H196z"/><circle class="l s" cx="221" cy="218" r="14"/><path class="l d" d="M212 252H230L224 268H218z"/></g>
+<g><path class="l s" d="M186 338L206 296L221 284L238 300L252 338z"/><path class="l t" d="M192 326H248M198 314H243M204 302H236"/></g>
+<g class="part" data-p="platta"><path class="l d" d="M104 346H296V354H104z"/><path class="l w" d="M100 338H300V346H100z"/></g><path class="l s" d="M118 354H282L272 368H128z"/>
+<g class="part" data-p="lucka"><path class="l" d="M82 170H318V434H82z"/><path class="l w" d="M300 284H312V318H300z"/><path class="l t" d="M100 300L150 200M100 330L170 190" opacity=".5"/></g>
+<g class="part" data-p="skarm"><path class="l d" d="M62 118L150 112L156 166L66 172z"/><path d="M71 125L143 120L148 159L74 164z" fill="#d9c79e"/><path class="l t" d="M80 134L112 132M80 142L104 140M118 132L140 130L142 152L120 154z"/></g>
+${[['ams', 330, 40], ['skarm', 60, 114], ['huvud', 256, 196], ['platta', 104, 352], ['lucka', 318, 270], ['baksida', 394, 332]].map(([p, x, y], i) => `<g class="pin" data-p="${p}" tabindex="0" role="button" transform="translate(${x} ${y})"><circle r="14"/><text y="1">${i + 1}</text></g>`).join('')}</svg>`;
+
+const $ = (s) => document.querySelector(s), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+const slug = (s) => s.toLowerCase().replace(/å|ä/g, 'a').replace(/ö/g, 'o').replace(/ /g, '-');
+let book = null, tab = '', at = 0; // at = -1 är listan med alla steg
+BOOKS.forEach((b) => { const e = el(b.kapitel ? 'button' : 'div', 'cover'); e.style.setProperty('--c', b.c); const t = el('span'); t.append(el('b', '', b.name)); e.append(t, el('i', '', b.kind), el('em', '', b.kapitel ? 'Öppna' : 'Under tryckning')); if (b.kapitel) e.onclick = () => go(b.id); $('#row').append(e); });
+const go = (id, t, n) => { location.hash = id ? [id, t && slug(t), t && (n < 0 ? 'alla' : n + 1)].filter(Boolean).join('/') : ''; if (!id) route(); };
+function route() {
+  const [id, t, n] = location.hash.slice(1).split('/'), was = book; book = BOOKS.find((b) => b.id && b.id === id) || null;
+  $('#shelf').hidden = !!book; $('#book').hidden = $('#tabs').hidden = $('#toShelf').hidden = !book; if (!book) { document.title = 'Maskinparken · AFTN'; return; }
+  const K = Object.keys(book.kapitel); tab = K.find((k) => slug(k) === t) || K[0]; const L = book.kapitel[tab]; at = parseInt(n) ? Math.max(0, Math.min(L.length - 1, parseInt(n) - 1)) : -1;
+  document.title = book.name + ' · AFTN';
+  if (was !== book) { $('#name').textContent = book.name; $('#sub').textContent = book.sub; $('#fig').innerHTML = FIG; document.querySelectorAll('.pin').forEach((p) => { p.setAttribute('aria-label', book.del[p.dataset.p]); p.onclick = () => find(p.dataset.p); p.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); find(p.dataset.p); } }; }); }
+  $('#tabs').replaceChildren(...K.map((k) => { const b = el('button', '', k); b.setAttribute('aria-pressed', k === tab); b.onclick = () => go(book.id, k, -1); return b; }));
+  const part = at < 0 ? '' : L[at][2]; document.querySelectorAll('[data-p]').forEach((p) => p.classList.toggle('on', p.dataset.p === part)); $('#cap').textContent = part ? book.del[part] : at < 0 ? 'Tryck på ett steg för att slå upp det.' : 'Det här steget gör du vid datorn.';
+  const B = $('#body'); B.replaceChildren(el('h2', '', tab));
+  if (at < 0) { const u = el('ol', 'all'); L.forEach((s, i) => { const b = el('button'); b.append(el('i', '', i + 1), el('span', '', s[0])); b.onclick = () => go(book.id, tab, i); const li = el('li'); li.append(b); u.append(li); }); B.append(u); }
+  else { const [h, p, , w] = L[at], s = el('div', 'step'), d = el('div'); d.append(el('h3', '', h), el('p', '', p)); s.append(el('div', 'no', at + 1), d); B.append(s); if (w) B.append(el('p', 'warn', w)); }
+  const last = at === L.length - 1, nk = K[K.indexOf(tab) + 1]; $('#where').hidden = at < 0; $('#where').textContent = `${at + 1} av ${L.length}, visa alla`; $('#where').onclick = () => go(book.id, tab, -1);
+  $('#prev').disabled = at < 0; $('#prev').onclick = () => go(book.id, tab, at - 1); $('#next').textContent = at < 0 ? 'Börja ›' : last && nk ? nk + ' ›' : 'Nästa ›'; $('#next').disabled = last && !nk; $('#next').onclick = () => (last ? go(book.id, nk, -1) : go(book.id, tab, at + 1)); fit();
+}
+// En siffra på ritningen slår upp nästa steg i kapitlet som handlar om den delen, annars första steget i "Så gör du"
+function find(p) { const L = book.kapitel[tab], n = L.length, i = [...Array(n).keys()].map((k) => (at + 1 + k) % n).find((k) => L[k][2] === p); if (i != null) return go(book.id, tab, i); for (const k in book.kapitel) { const j = book.kapitel[k].findIndex((s) => s[2] === p); if (j >= 0) return go(book.id, k, j); } }
+// Texten blir så stor som sidan tillåter, så inget behöver scrollas
+function fit() { if (!book) return; const B = $('#body'); let f = Math.min(27, Math.max(20, innerWidth * .021)); do { B.style.setProperty('--f', f + 'px'); f -= .5; } while (B.scrollHeight > B.clientHeight && f > 13); }
+$('#toShelf').onclick = () => go(''); addEventListener('hashchange', route); addEventListener('resize', fit); document.fonts?.ready.then(fit);
+addEventListener('keydown', (e) => { if (!book) return; if (e.key === 'ArrowRight') $('#next').click(); if (e.key === 'ArrowLeft') $('#prev').click(); });
+let sx = null; $('#book').addEventListener('pointerdown', (e) => { sx = [e.clientX, e.clientY]; }); $('#book').addEventListener('pointerup', (e) => { if (!sx) return; const dx = e.clientX - sx[0], dy = e.clientY - sx[1]; sx = null; if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy)) $(dx < 0 ? '#next' : '#prev').click(); });
+route();
+</script>
+</body>
+</html>
