@@ -88,7 +88,8 @@ const GIFTS = [
 const AREAS = [
   { id: 'undervisning', pic: 'bocker', name: 'Undervisning', ar: 760 / 498, k: 1.08, items: [
     ['RAT//NET', 'Animeserie om en IT-elev som återföds som råtta på en soptipp.', 'Pågår', 'ratnet'],
-    ['Kurssidan', 'Material till kurser i nätverk, ellära och programmering.', 'Pågår', 'https://ntig.net/kurs/'],
+    ['Sitt', 'Klassrumsplacering: dra, lås och slumpa vem som sitter var.', 'Byggt', 'https://ntig.net/sitt/'],
+    ['Ingångar till nätverk', 'De sju lagren i OSI-modellen, lager för lager.', 'Byggt', 'https://ntig.net/natverk/'],
     ['Nivåsystemet', 'Bygg en rollfigur som visar vad du kan om datorer och nätverk.', 'Pågår', 'niva'],
     ['Fusion 360-boken', 'Lärobok och övningsbok i ett, från noll.', 'Idé', 'fusion-boken']] },
   { id: 'musik', pic: 'grammofon', name: 'Musik', ar: 1, k: 1.12, items: [
@@ -96,7 +97,7 @@ const AREAS = [
     ['Komposit', 'Komponera med ackord, trummor, bas och pianorulle.', 'Byggt', 'https://myba.se/music/'],
     ['Ackordsequencern', 'Ackordföljder direkt i Ableton Live.', 'Byggt', 'ackordsequencer']] },
   { id: 'spel', pic: 'spel', name: 'Spel', ar: 760 / 561, k: 1.04, items: [
-    ['TD_maps', 'Tower defense på riktiga kartor, var du än vill spela.', 'Pågår', 'https://myba.se/td/', 'https://github.com/d9ls/TD_maps'],
+    ['TD_maps', 'Tower defense på riktiga kartor, var du än vill spela.', 'Pågår', 'TD_maps', 'https://github.com/d9ls/TD_maps'],
     ['Snowboardspelet', 'Lottar fram trick till dig och laget i backen.', 'Byggt', 'snowboard'],
     ['Patiens', 'Klondike och Spider som blir svårare efter hand.', 'Pågår', 'patiens']] },
   { id: 'makerspace', pic: 'verkstad', name: 'Makerspace', ar: 760 / 576, k: 1.12, items: [
@@ -139,7 +140,7 @@ function layout(jump) {
   if (!open) things.forEach((b) => { [b.gx, b.gy] = inside(b, b.gx, b.gy); }), settle(things);
   if (open) {
     const low = H < 480 ? 10 : H * .1, n = slips.length, nm = $('#name'), size = wide ? Math.min(W * .062, H * .13) : Math.min(W * .115, 54); nm.style.fontSize = size + 'px'; nm.style.left = (wide ? W * .42 : 20) + 'px'; nm.style.top = (wide ? low : Math.max(64, H * .12)) + 'px'; nm.style.maxWidth = wide ? 'none' : W * .55 + 'px';
-    const x0 = wide ? W * .42 : 16, y0 = wide ? low + size * (H < 480 ? 1.25 : 1.45) : Math.max(H * .235, 64 + size * 2.2), aw = W - x0 - (wide ? W * .04 : 16), ah = H - y0 - foot - 6, cols = wide && aw > 560 && n > 2 ? 2 : 1, rows = Math.ceil(n / cols), g = Math.min(20, ah * .035), cw = (aw - g * (cols - 1)) / cols, ch = Math.min(wide ? 190 : 150, (ah - g * rows) / rows), f = Math.max(11.5, Math.min(19, ch / 6.4, cw / 20));
+    const x0 = wide ? W * .42 : 16, y0 = wide ? low + size * (H < 480 ? 1.25 : 1.45) : Math.max(H * .235, 64 + size * 2.2), aw = W - x0 - (wide ? W * .04 : 16), ah = H - y0 - foot - 6, cols = wide && n > 2 && (aw > 560 || (H < 480 && n > 3 && aw > 400)) ? 2 : 1, rows = Math.ceil(n / cols), g = Math.min(20, ah * .035), cw = (aw - g * (cols - 1)) / cols, ch = Math.min(wide ? 190 : 150, (ah - g * rows) / rows), f = Math.max(H < 480 ? 10.5 : 11.5, Math.min(19, ch / 6.4, cw / 20));
     slips.forEach((b, i) => { const c = i % cols, r = Math.floor(i / cols); b.w = cw * (cols === 1 && wide ? .8 : .96); b.h = ch; b.tag = 0; b.gx = x0 + c * (cw + g) + (r % 2) * cw * .03; b.gy = y0 + r * (ch + g) + (c ? g * .7 : 0); [b.gx, b.gy] = inside(b, b.gx, b.gy); b.e.style.width = b.w + 'px'; b.e.style.height = b.h + 'px'; b.e.style.fontSize = f + 'px'; if (b.fresh) { b.x = b.gx + 30; b.y = b.gy + 24; b.fresh = 0; } });
   }
   drawGrain(); drawGears(); if (!touched) rest(); if (jump) { lamp.x = lamp.gx; lamp.y = lamp.gy; } wake();
