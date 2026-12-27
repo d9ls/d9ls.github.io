@@ -46,7 +46,12 @@ header p{margin:.35em 0 0;max-width:34em;font-size:clamp(16px,2.6vh,20px)}
 #name{position:absolute;margin:0;font-weight:400;color:var(--pale);line-height:1;pointer-events:none;transition:opacity .4s}
 #note{position:absolute;right:clamp(14px,3vw,40px);bottom:54px;max-width:260px;padding:10px 16px;background:var(--paper);color:var(--ink);z-index:9}
 [hidden]{display:none!important}
-.home #back,.home #name{opacity:0;pointer-events:none;visibility:hidden}
+.steam{position:absolute;left:24%;bottom:74%;width:42%;overflow:visible;fill:none;stroke:#e9d8b8;stroke-width:2.6;stroke-linecap:round;opacity:.3;pointer-events:none}
+.steam path{stroke-dasharray:26 60;animation:steam 5s linear infinite}
+.steam path:nth-child(2){animation-delay:-1.7s}.steam path:nth-child(3){animation-delay:-3.3s}
+@keyframes steam{from{stroke-dashoffset:26}to{stroke-dashoffset:-60}}
+@media(prefers-reduced-motion:reduce){.steam path{animation:none;stroke-dasharray:none}}
+.home #give,.home #back,.home #name{opacity:0;pointer-events:none;visibility:hidden}
 .sub header{opacity:0;visibility:hidden}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -59,9 +64,9 @@ header p{margin:.35em 0 0;max-width:34em;font-size:clamp(16px,2.6vh,20px)}
 <main id="room"></main>
 <h2 id="name"></h2>
 <button id="back">Tillbaka till skrivbordet</button>
-<button id="give" aria-expanded="false">Forskningsanslag (kaffe)</button>
+<button id="give" aria-expanded="false">Bjud på kaffe</button>
 <p id="since">AFTN, grundad 2026. Invigningen är uppskjuten.</p>
-<div id="note" role="status" hidden>Här kommer länken till din donationssida. Akademin tackar på förhand.</div>
+<div id="note" role="status" hidden>Akademin drivs på kaffe. Kaffekassan öppnar snart, tack för tanken!</div>
 <script>
 {
 // Alla projekt ligger under den här domänen
@@ -70,6 +75,8 @@ const SITE = 'https://aftn.se/';
 // läge: Byggt, Pågår eller Idé. Det visas som en av akademins stämplar.
 const STAMPS = { 'Byggt': 'Godkänd med tvekan', 'Pågår': 'Under utredning', 'Idé': 'På förslag' };
 // adress: 'komposit' blir https://aftn.se/komposit/. En hel adress med https:// används som den är. kod (valfritt): länk till Git.
+// Länken till kaffekassan, till exempel 'https://ko-fi.com/dittnamn'. Tom = koppen säger att kassan öppnar snart.
+const COFFEE = '';
 const AREAS = [
   { id: 'undervisning', pic: 'bocker', name: 'Undervisning', ar: 760 / 498, k: 1.08, items: [
     ['RAT//NET', 'Animeserie om en IT-elev som återföds som råtta på en soptipp.', 'Pågår', 'ratnet'],
@@ -92,13 +99,14 @@ const AREAS = [
     ['Nätverksritaren', 'Dokumentera nät, rack och uttag i webbläsaren.', 'Byggt', 'natverk'],
     ['Kabeldokumentation', 'Märkning av fastighetsnät enligt svensk standard.', 'Byggt', 'kabel']] }
 ];
+const CUP = { id: 'kaffe', pic: 'kaffe', name: 'Bjud på kaffe', ar: 420 / 248, k: .52, items: [] };
 const $ = (s) => document.querySelector(s), room = $('#room'), calm = matchMedia('(prefers-reduced-motion: reduce)');
 let W = 0, H = 0, open = null, turn = 0, spin = 0, held = null, raf = 0, last = 0, lamp = { x: 0, y: 0, gx: 0, gy: 0 }, touched = 0;
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
 
-const things = AREAS.map((a, i) => {
-  const e = el('a', 'thing'); e.href = '#' + a.id; e.draggable = false; e.addEventListener('dragstart', (v) => v.preventDefault()); e.style.setProperty('--tilt', [-2.5, 2, -1.5, 2.5, -2][i] + 'deg');
-  ['dim', 'lit'].forEach((k) => { const m = el('img', k); m.src = a.pic + '-' + k + '.webp'; m.alt = ''; m.draggable = false; e.append(m); });
+const things = [...AREAS, CUP].map((a, i) => {
+  const e = el('a', 'thing'); e.href = '#' + a.id; if (a === CUP) { e.classList.add('cup'); if (COFFEE) { e.href = COFFEE; e.target = '_blank'; e.rel = 'noopener'; } e.insertAdjacentHTML('beforeend', '<svg class="steam" viewBox="0 0 60 60" aria-hidden="true"><path d="M18 58C8 44 28 36 18 20 14 12 20 6 22 2"/><path d="M32 58C22 42 44 34 32 18 28 10 34 6 36 0"/><path d="M45 58C37 46 53 38 45 24 41 16 46 10 48 6"/></svg>'); } e.draggable = false; e.addEventListener('dragstart', (v) => v.preventDefault()); e.style.setProperty('--tilt', [-2.5, 2, -1.5, 2.5, -2, 2][i] + 'deg');
+  ['lit', 'dim'].forEach((k) => { const m = el('img', k); m.src = a.pic + '-' + k + '.webp'; m.alt = ''; m.draggable = false; e.prepend(m); });
   e.append(el('span', 'tag', a.name)); room.append(e); const b = { e, a, x: 0, y: 0, gx: 0, gy: 0, w: 1, h: 1, tag: 34, r: 0, on: true }; grab(b); return b;
 });
 let slips = [];
@@ -109,7 +117,7 @@ const live = () => (open ? slips : things);
 function layout(jump) {
   W = innerWidth; H = innerHeight; roof = $('header').getBoundingClientRect().bottom + 2; const wide = W > H * 1.1, head = Math.max(roof, wide ? H * .17 : H * .19), foot = 50, area = H - head - foot, tagf = Math.max(17, Math.min(26, Math.min(W, H) * .034)), tag = tagf * 1.2 + 12;
   document.documentElement.style.setProperty('--tagf', tagf + 'px');
-  const spots = wide ? [[.17, .3], [.47, .24], [.8, .3], [.32, .77], [.66, .78]] : [[.27, .16], [.74, .2], [.27, .5], [.74, .54], [.5, .84]];
+  const spots = wide ? [[.17, .3], [.47, .24], [.8, .3], [.3, .77], [.6, .78], [.87, .82]] : [[.27, .16], [.74, .2], [.27, .5], [.74, .54], [.36, .85], [.83, .9]];
   const s = wide ? Math.min(W * .25, area * .54 - tag) : Math.min(W * .43, area / 3 - tag * 1.05);
   things.forEach((b, i) => {
     const mine = open === b.a, k = b.a.k * (wide ? 1 : .97); let size = s * k;
@@ -118,7 +126,7 @@ function layout(jump) {
     if (!open) { b.gx = spots[i][0] * W - b.w / 2; b.gy = head + spots[i][1] * area - (b.h + tag) / 2; }
     else if (mine) { b.gx = wide ? W * .2 - b.w / 2 : W - b.w - 14; b.gy = wide ? H * .54 - b.h / 2 : 14; }
     else { const d = i < things.findIndex((t) => t.a === open) ? -1 : 1; b.gx = d < 0 ? -b.w * .6 : W - b.w * .4; b.gy = b.y; }
-    b.e.style.width = b.w + 'px'; b.e.style.height = b.h + 'px'; b.e.classList.toggle('gone', !!open && !mine); b.e.tabIndex = open ? -1 : 0;
+    b.e.style.width = b.w + 'px'; b.e.style.height = b.h + 'px'; b.over = Math.max(0, (b.e.querySelector('.tag').offsetWidth - b.w) / 2 + 3); b.e.classList.toggle('gone', !!open && !mine); b.e.tabIndex = open ? -1 : 0;
     b.e.querySelector('.tag').style.visibility = open ? 'hidden' : ''; if (jump) { b.x = b.gx; b.y = b.gy; }
   });
   if (!open) things.forEach((b) => { [b.gx, b.gy] = inside(b, b.gx, b.gy); }), settle(things);
@@ -129,7 +137,7 @@ function layout(jump) {
   }
   drawGrain(); drawGears(); if (!touched) rest(); if (jump) { lamp.x = lamp.gx; lamp.y = lamp.gy; } wake();
 }
-function inside(b, x, y) { const top = open ? 56 : roof; return [Math.max(6, Math.min(W - b.w - 6, x)), Math.max(top, Math.min(H - b.h - b.tag - 46, y))]; }
+function inside(b, x, y) { const top = open ? 56 : roof, o = b.over || 0; return [Math.max(6 + o, Math.min(W - b.w - 6 - o, x)), Math.max(top, Math.min(H - b.h - b.tag - 46, y))]; }
 // Föremål i vägen glider undan. Det man håller i står kvar.
 function settle(list, fixed) {
   for (let n = 0; n < 24; n++) {
@@ -150,7 +158,7 @@ function grab(b) {
     const up = (e) => { if (e.pointerId !== ev.pointerId) return; ['pointermove', 'pointerup', 'pointercancel'].forEach((n) => removeEventListener(n, n === 'pointermove' ? move : up)); held = null; b.e.classList.remove('held'); if (b.moved && !b.fit) base.forEach(([q, gx, gy]) => { q.gx = gx; q.gy = gy; }); setTimeout(() => { b.moved = false; }, 30); wake(); };
     addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
   });
-  b.e.addEventListener('click', (e) => { if (b.moved || (b.a && open === b.a)) e.preventDefault(); });
+  b.e.addEventListener('click', (e) => { if (b.moved || (b.a && open === b.a)) e.preventDefault(); else if (b.a === CUP && !COFFEE) { e.preventDefault(); note(); } });
   b.e.addEventListener('focus', () => { if (b.e.matches(':focus-visible')) aim(b.x + b.w / 2, b.y + b.h / 2); });
 }
 // ---- Lampan
@@ -209,7 +217,8 @@ function route() {
 addEventListener('hashchange', route); addEventListener('resize', () => layout(false));
 $('#back').addEventListener('click', () => { const id = open && open.id; location.hash = ''; route(); const t = things.find((b) => b.a.id === id); if (t) t.e.focus({ preventScroll: true }); });
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && open) $('#back').click(); });
-$('#give').addEventListener('click', (e) => { const n = $('#note'); n.hidden = !n.hidden; e.currentTarget.setAttribute('aria-expanded', !n.hidden); });
+function note() { const n = $('#note'); n.hidden = !n.hidden; $('#give').setAttribute('aria-expanded', !n.hidden); }
+$('#give').addEventListener('click', () => { if (COFFEE) window.open(COFFEE, '_blank', 'noopener'); else note(); });
 layout(true); route();
 document.fonts?.ready.then(() => layout(false));
 }
