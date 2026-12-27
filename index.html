@@ -37,17 +37,20 @@ header p{margin:.35em 0 0;max-width:34em;font-size:clamp(16px,2.6vh,20px)}
 .slip small a{display:inline-block;padding:.2em 0}
 #back,#give{position:absolute;min-height:44px;padding:0 4px;font-size:18px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
 #back{left:clamp(14px,4vw,52px);top:10px}
-#give{right:clamp(14px,3vw,40px);bottom:6px;color:var(--brass)}
+#give{right:clamp(14px,3vw,40px);bottom:6px;color:var(--brass);display:flex;gap:22px;align-items:center;text-decoration:none}
+#give a{padding:10px 0;text-decoration-thickness:1px;text-underline-offset:4px}
 #since{position:absolute;left:50%;bottom:16px;margin:0;transform:translateX(-50%);font-size:16px;font-style:italic;white-space:nowrap;transition:opacity .4s}
 .sub #since{opacity:0}
 @media(max-width:760px){#since{display:none}}
 .stamp{display:inline-block;margin-right:.7em;padding:.05em .5em .15em;border:1.5px solid #6b2115;border-radius:3px;color:#6b2115;font-style:normal;transform:rotate(-2deg)}
 .slip h2 i{margin-left:.5em;font-size:.6em;opacity:.85;white-space:nowrap}
 #name{position:absolute;margin:0;font-weight:400;color:var(--pale);line-height:1;pointer-events:none;transition:opacity .4s}
-#note{position:absolute;right:clamp(14px,3vw,40px);bottom:54px;max-width:260px;padding:10px 16px;background:var(--paper);color:var(--ink);z-index:9}
+#note{position:absolute;right:clamp(12px,3vw,40px);bottom:clamp(12px,4vh,44px);width:min(420px,calc(100vw - 24px));padding:clamp(12px,3vh,24px) 24px clamp(8px,2vh,14px);background:#c9b088 linear-gradient(100deg,rgba(255,236,190,.4),rgba(90,58,24,.22));color:var(--ink);box-shadow:0 18px 60px rgba(0,0,0,.7);clip-path:polygon(0 .6%,30% 0,64% .8%,100% 0,99.5% 52%,100% 99.4%,66% 100%,28% 99.2%,.5% 100%,0 47%);z-index:9}
+#note p{margin:0;font-size:19px;line-height:1.25}
+#shut{min-height:44px;margin-top:4px;text-decoration:underline;text-underline-offset:4px}
 [hidden]{display:none!important}
-.cup .tag{font-size:calc(var(--tagf,20px)*.88);line-height:1.08;padding-top:5px}
-.cup .tag i{display:block;font-size:.86em}
+.gift .tag{font-size:calc(var(--tagf,20px)*.88);line-height:1.08;padding-top:5px}
+.gift .tag i{display:block;font-size:.86em}
 .steam{position:absolute;left:24%;bottom:74%;width:42%;overflow:visible;fill:none;stroke:#e9d8b8;stroke-width:2.6;stroke-linecap:round;opacity:.3;pointer-events:none}
 .steam path{stroke-dasharray:26 60;animation:steam 5s linear infinite}
 .steam path:nth-child(2){animation-delay:-1.7s}.steam path:nth-child(3){animation-delay:-3.3s}
@@ -66,9 +69,9 @@ header p{margin:.35em 0 0;max-width:34em;font-size:clamp(16px,2.6vh,20px)}
 <main id="room"></main>
 <h2 id="name"></h2>
 <button id="back">Tillbaka till skrivbordet</button>
-<button id="give" aria-expanded="false">Forskningsanslag (kaffe)</button>
+<nav id="give" aria-label="Stötta"></nav>
 <p id="since">AFTN, grundad 2026. Invigningen är uppskjuten.</p>
-<div id="note" role="status" hidden>Akademin tar emot forskningsanslag i form av kaffe. Kassan öppnar snart, tack för tanken!</div>
+<div id="note" role="dialog" aria-labelledby="said" hidden><p id="said"></p><button id="shut">Stäng</button></div>
 <script>
 {
 // Alla projekt ligger under den här domänen
@@ -77,8 +80,11 @@ const SITE = 'https://aftn.se/';
 // läge: Byggt, Pågår eller Idé. Det visas som en av akademins stämplar.
 const STAMPS = { 'Byggt': 'Godkänd med tvekan', 'Pågår': 'Under utredning', 'Idé': 'På förslag' };
 // adress: 'komposit' blir https://aftn.se/komposit/. En hel adress med https:// används som den är. kod (valfritt): länk till Git.
-// Länken till kaffekassan, till exempel 'https://ko-fi.com/dittnamn'. Tom = koppen säger att kassan öppnar snart.
-const COFFEE = '';
+// Två sätt att stötta, med var sitt föremål på skrivbordet. Tom länk = föremålet svarar att det öppnar snart.
+const GIFTS = [
+  { id: 'kaffe', pic: 'kaffe', name: 'Bjud på kaffe', who: '(privatperson)', ar: 760 / 448, k: .52, items: [], link: '', soon: 'Tack för tanken! Kaffekassan för privatpersoner öppnar snart.' },
+  { id: 'anslag', pic: 'kista', name: 'Forskningsanslag', who: '(skola eller företag)', ar: 760 / 581, k: .62, items: [], link: '', soon: 'Använder ni något av det här på jobbet eller i undervisningen? Då får det gärna bli lite mer än en kopp kaffe. Anslagskassan öppnar snart.' }
+];
 const AREAS = [
   { id: 'undervisning', pic: 'bocker', name: 'Undervisning', ar: 760 / 498, k: 1.08, items: [
     ['RAT//NET', 'Animeserie om en IT-elev som återföds som råtta på en soptipp.', 'Pågår', 'ratnet'],
@@ -101,15 +107,14 @@ const AREAS = [
     ['Nätverksritaren', 'Dokumentera nät, rack och uttag i webbläsaren.', 'Byggt', 'natverk'],
     ['Kabeldokumentation', 'Märkning av fastighetsnät enligt svensk standard.', 'Byggt', 'kabel']] }
 ];
-const CUP = { id: 'kaffe', pic: 'kaffe', name: 'Forskningsanslag', ar: 420 / 248, k: .52, items: [] };
 const $ = (s) => document.querySelector(s), room = $('#room'), calm = matchMedia('(prefers-reduced-motion: reduce)');
 let W = 0, H = 0, open = null, turn = 0, spin = 0, held = null, raf = 0, last = 0, lamp = { x: 0, y: 0, gx: 0, gy: 0 }, touched = 0;
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
 
-const things = [...AREAS, CUP].map((a, i) => {
-  const e = el('a', 'thing'); e.href = '#' + a.id; if (a === CUP) { e.classList.add('cup'); if (COFFEE) { e.href = COFFEE; e.target = '_blank'; e.rel = 'noopener'; } e.insertAdjacentHTML('beforeend', '<svg class="steam" viewBox="0 0 60 60" aria-hidden="true"><path d="M18 58C8 44 28 36 18 20 14 12 20 6 22 2"/><path d="M32 58C22 42 44 34 32 18 28 10 34 6 36 0"/><path d="M45 58C37 46 53 38 45 24 41 16 46 10 48 6"/></svg>'); } e.draggable = false; e.addEventListener('dragstart', (v) => v.preventDefault()); e.style.setProperty('--tilt', [-2.5, 2, -1.5, 2.5, -2, 2][i] + 'deg');
+const things = [...AREAS, ...GIFTS].map((a, i) => {
+  const e = el('a', 'thing'); e.href = '#' + a.id; if (a.soon) { e.classList.add('gift'); if (a.link) { e.href = a.link; if (/^https:/.test(a.link)) { e.target = '_blank'; e.rel = 'noopener'; } } } if (a.id === 'kaffe') { e.insertAdjacentHTML('beforeend', '<svg class="steam" viewBox="0 0 60 60" aria-hidden="true"><path d="M18 58C8 44 28 36 18 20 14 12 20 6 22 2"/><path d="M32 58C22 42 44 34 32 18 28 10 34 6 36 0"/><path d="M45 58C37 46 53 38 45 24 41 16 46 10 48 6"/></svg>'); } e.draggable = false; e.addEventListener('dragstart', (v) => v.preventDefault()); e.style.setProperty('--tilt', [-2.5, 2, -1.5, 2.5, -2, 1.5, -1.5][i] + 'deg');
   ['lit', 'dim'].forEach((k) => { const m = el('img', k); m.src = a.pic + '-' + k + '.webp'; m.alt = ''; m.draggable = false; e.prepend(m); });
-  e.append(el('span', 'tag', a.name)); if (a === CUP) e.lastChild.append(el('i', '', ' (kaffe)')); room.append(e); const b = { e, a, x: 0, y: 0, gx: 0, gy: 0, w: 1, h: 1, tag: 34, r: 0, on: true }; grab(b); return b;
+  e.append(el('span', 'tag', a.name)); if (a.who) e.lastChild.append(el('i', '', ' ' + a.who)); room.append(e); const b = { e, a, x: 0, y: 0, gx: 0, gy: 0, w: 1, h: 1, tag: 34, r: 0, on: true }; grab(b); return b;
 });
 let slips = [];
 let roof = 80;
@@ -119,12 +124,12 @@ const live = () => (open ? slips : things);
 function layout(jump) {
   W = innerWidth; H = innerHeight; roof = $('header').getBoundingClientRect().bottom + 2; const wide = W > H * 1.1, head = Math.max(roof, wide ? H * .17 : H * .19), foot = 50, area = H - head - foot, tagf = Math.max(17, Math.min(26, Math.min(W, H) * .034)), tag = tagf * 1.2 + 12;
   document.documentElement.style.setProperty('--tagf', tagf + 'px');
-  const spots = wide ? [[.17, .3], [.47, .24], [.8, .3], [.3, .77], [.6, .78], [.87, .82]] : [[.27, .16], [.74, .2], [.27, .5], [.74, .54], [.29, .85], [.8, .88]];
-  const s = wide ? Math.min(W * .25, area * .54 - tag) : Math.min(W * .43, area / 3 - tag * 1.05);
+  const spots = wide ? [[.17, .3], [.47, .24], [.8, .3], [.2, .77], [.46, .78], [.68, .84], [.885, .8]] : [[.27, .11], [.74, .13], [.27, .38], [.74, .41], [.27, .66], [.27, .93], [.74, .84]];
+  const s = wide ? Math.min(W * .25, area * .54 - tag) : Math.min(W * .43, area / 3.5 - tag);
   things.forEach((b, i) => {
     const mine = open === b.a, k = b.a.k * (wide ? 1 : .97); let size = s * k;
     if (mine) size = wide ? Math.min(W * .34, H * .62) : Math.min(W * .4, H * .21);
-    b.w = b.a.ar >= 1 ? size : size * b.a.ar; b.h = b.w / b.a.ar; b.tag = b.a === CUP ? tagf * 1.75 + 14 : tag;
+    b.w = b.a.ar >= 1 ? size : size * b.a.ar; b.h = b.w / b.a.ar; b.tag = b.a.who ? tagf * 1.75 + 14 : tag;
     if (!open) { b.gx = spots[i][0] * W - b.w / 2; b.gy = head + spots[i][1] * area - (b.h + tag) / 2; }
     else if (mine) { b.gx = wide ? W * .2 - b.w / 2 : W - b.w - 14; b.gy = wide ? H * .54 - b.h / 2 : 14; }
     else { const d = i < things.findIndex((t) => t.a === open) ? -1 : 1; b.gx = d < 0 ? -b.w * .6 : W - b.w * .4; b.gy = b.y; }
@@ -160,7 +165,7 @@ function grab(b) {
     const up = (e) => { if (e.pointerId !== ev.pointerId) return; ['pointermove', 'pointerup', 'pointercancel'].forEach((n) => removeEventListener(n, n === 'pointermove' ? move : up)); held = null; b.e.classList.remove('held'); if (b.moved && !b.fit) base.forEach(([q, gx, gy]) => { q.gx = gx; q.gy = gy; }); setTimeout(() => { b.moved = false; }, 30); wake(); };
     addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
   });
-  b.e.addEventListener('click', (e) => { if (b.moved || (b.a && open === b.a)) e.preventDefault(); else if (b.a === CUP && !COFFEE) { e.preventDefault(); note(); } });
+  b.e.addEventListener('click', (e) => { if (b.moved || (b.a && open === b.a)) e.preventDefault(); else if (b.a && b.a.soon && !b.a.link) { e.preventDefault(); note(b.a.soon, b.e); } });
   b.e.addEventListener('focus', () => { if (b.e.matches(':focus-visible')) aim(b.x + b.w / 2, b.y + b.h / 2); });
 }
 // ---- Lampan
@@ -209,7 +214,7 @@ function drawGears() {
 function turnGears() { cogs.forEach((c) => c.p.setAttribute('transform', `translate(${c.x.toFixed(1)} ${c.y.toFixed(1)}) rotate(${(c.ph * 57.2958 + c.dir * turn * 60 / c.n).toFixed(2)})`)); }
 // ---- Områdenas undersidor
 function route() {
-  const a = AREAS.find((x) => '#' + x.id === location.hash) || null; if (a === open) return; open = a; document.body.className = a ? 'sub' : 'home'; slips.forEach((b) => { const e = b.e; e.classList.remove('in'); setTimeout(() => e.remove(), calm.matches ? 0 : 350); }); slips = []; $('#note').hidden = true;
+  const a = AREAS.find((x) => '#' + x.id === location.hash) || null; if (a === open) return; open = a; document.body.className = a ? 'sub' : 'home'; slips.forEach((b) => { const e = b.e; e.classList.remove('in'); setTimeout(() => e.remove(), calm.matches ? 0 : 350); }); slips = []; from = null; note('');
   if (a) {
     $('#name').textContent = a.name;
     a.items.forEach(([n, t, st, path, code], i) => { const e = el('article', 'slip'), url = /^https:/.test(path) ? path : SITE + path + '/', link = (text, href) => { const l = el('a', '', text); l.href = href; l.target = '_blank'; l.rel = 'noopener'; return l; }, h = el('h2'); h.append(link(n, url), el('i', '', 'nr ' + (AREAS.flatMap((x) => x.items).findIndex((x) => x[0] === n) + 1))); e.append(h, el('p', '', t)); const s = el('small'); s.append(el('span', 'stamp', STAMPS[st] || st), link(url.replace(/^https:\/\/|\/$/g, ''), url)); if (code) s.append(' · ', link('Kod', code)); e.append(s); room.append(e); e.addEventListener('dragstart', (v) => v.preventDefault()); const b = { e, w: 1, h: 1, x: 0, y: 0, gx: 0, gy: 0, r: 0, tag: 0, fresh: 1, tilt: [-1.1, .8, .6, -1.3, 1][i % 5] }; grab(b); slips.push(b); setTimeout(() => e.classList.add('in'), 180 + i * 90); });
@@ -218,9 +223,12 @@ function route() {
 }
 addEventListener('hashchange', route); addEventListener('resize', () => layout(false));
 $('#back').addEventListener('click', () => { const id = open && open.id; location.hash = ''; route(); const t = things.find((b) => b.a.id === id); if (t) t.e.focus({ preventScroll: true }); });
-addEventListener('keydown', (e) => { if (e.key === 'Escape' && open) $('#back').click(); });
-function note() { const n = $('#note'); n.hidden = !n.hidden; $('#give').setAttribute('aria-expanded', !n.hidden); }
-$('#give').addEventListener('click', () => { if (COFFEE) window.open(COFFEE, '_blank', 'noopener'); else note(); });
+addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if (!$('#note').hidden) note(''); else if (open) $('#back').click(); });
+let from = null;
+function note(text, by) { const n = $('#note'); if (n.hidden === !text) return; n.hidden = !text; if (text) { $('#said').textContent = text; from = by; $('#shut').focus({ preventScroll: true }); } else if (from) { from.focus({ preventScroll: true }); from = null; } }
+GIFTS.forEach((a) => { const l = el('a', '', a.name); l.href = a.link || '#' + a.id; if (/^https:/.test(a.link)) { l.target = '_blank'; l.rel = 'noopener'; } l.addEventListener('click', (e) => { if (!a.link) { e.preventDefault(); note(a.soon, l); } }); $('#give').append(l); });
+$('#shut').addEventListener('click', () => note(''));
+addEventListener('pointerdown', (e) => { if (!$('#note').hidden && !e.target.closest('#note')) { from = null; note(''); } }, true);
 layout(true); route();
 document.fonts?.ready.then(() => layout(false));
 }
