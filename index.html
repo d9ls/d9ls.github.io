@@ -95,22 +95,22 @@ const AREAS = [
     ['Kontaktquizet', 'Quiz i datorteknik med 129 frågor och flashcards.', 'Byggt', 'https://ntig.net/kontakter/'],
     ['Ingångar till nätverk', 'De sju lagren i OSI-modellen, lager för lager.', 'Byggt', 'https://ntig.net/natverk/'],
     ['Nivåsystemet', 'Bygg en rollfigur som visar vad du kan om datorer och nätverk.', 'Pågår', 'niva'],
-    ['Fusion 360-boken', 'Lärobok och övningsbok i ett, från noll.', 'Idé', 'fusion-boken']] },
+    ['Fusion 360-boken', 'Lärobok och övningsbok i ett, från noll.', 'Pågår', 'fusion-boken']] },
   { id: 'musik', pic: 'grammofon', name: 'Musik', ar: 1, k: 1.12, items: [
     ['Gehör & Groove', 'Träna gehör och timing på elbas. Lyssnar på det du spelar.', 'Byggt', 'https://myba.se/bas/'],
     ['Komposit', 'Komponera med ackord, trummor, bas och pianorulle.', 'Byggt', 'https://myba.se/music/'],
-    ['Ackordsequencern', 'Ackordföljder direkt i Ableton Live.', 'Byggt', 'ackordsequencer']] },
+    ['Ackordsequencern', 'Ackordföljder direkt i Ableton Live.', 'Pågår', 'ackordsequencer']] },
   { id: 'spel', pic: 'spel', name: 'Spel', ar: 760 / 561, k: 1.04, items: [
-    ['TD_maps', 'Tower defense på riktiga kartor, var du än vill spela.', 'Pågår', 'TD_maps', 'https://github.com/d9ls/TD_maps'],
-    ['Snowboardspelet', 'Lottar fram trick till dig och laget i backen.', 'Byggt', 'snowboard'],
-    ['Patiens', 'Klondike och Spider som blir svårare efter hand.', 'Pågår', 'patiens']] },
+    ['TD_maps', 'Tower defense på riktiga kartor, var du än vill spela.', 'Byggt', 'TD_maps', 'https://github.com/d9ls/TD_maps'],
+    ['Snowboardspelet', 'Lottar fram trick till dig och laget i backen.', 'Pågår', 'snowboard'],
+    ['Patiens', 'Klondike och Spider som blir svårare efter hand.', 'Byggt', 'patiens']] },
   { id: 'makerspace', pic: 'verkstad', name: 'Makerspace', ar: 760 / 576, k: 1.12, items: [
-    ['Robotarmen', 'Sex leder, sex vred och en Arduino.', 'Byggt', 'robotarm'],
+    ['Robotarmen', 'Sex leder, sex vred och en Arduino.', 'Pågår', 'robotarm'],
     ['Broderade kyrkfönster', 'Mönster för broderimaskin i glasmåleriets stil.', 'Pågår', 'broderi']] },
   { id: 'verktyg', pic: 'skap', name: 'Diverse verktyg', ar: 760 / 639, k: 1, items: [
-    ['Årshjulet', 'Hela året i ett hjul som går att snurra.', 'Pågår', 'arshjulet'],
-    ['Nätverksritaren', 'Dokumentera nät, rack och uttag i webbläsaren.', 'Byggt', 'natverk'],
-    ['Kabeldokumentation', 'Märkning av fastighetsnät enligt svensk standard.', 'Byggt', 'kabel']] }
+    ['Årshjulet', 'Hela året i ett hjul som går att snurra.', 'Byggt', 'arshjulet'],
+    ['Nätverksritaren', 'Dokumentera nät, rack och uttag i webbläsaren.', 'Pågår', 'natverk'],
+    ['Kabeldokumentation', 'Märkning av fastighetsnät enligt svensk standard.', 'Pågår', 'kabel']] }
 ];
 const $ = (s) => document.querySelector(s), room = $('#room'), calm = matchMedia('(prefers-reduced-motion: reduce)');
 let W = 0, H = 0, open = null, turn = 0, spin = 0, held = null, raf = 0, last = 0, lamp = { x: 0, y: 0, gx: 0, gy: 0 }, touched = 0;
