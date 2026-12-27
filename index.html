@@ -30,6 +30,7 @@ header p{margin:.35em 0 0;max-width:34em;font-size:clamp(16px,2.6vh,20px)}
 .gone{opacity:0;pointer-events:none}
 .slip{position:absolute;left:0;top:0;touch-action:none;cursor:grab;will-change:transform;padding:.55em .9em .6em 1em;background:#c4ab80 linear-gradient(100deg,rgba(255,236,190,.35),rgba(90,58,24,.28));color:var(--ink);box-shadow:0 10px 26px rgba(0,0,0,.5);clip-path:polygon(0 1.5%,22% 0,58% 1%,100% 0,99.4% 46%,100% 99%,71% 100%,34% 98.8%,.6% 100%,0 62%);display:flex;flex-direction:column;justify-content:center;opacity:0;transition:opacity .45s}
 .slip.in{opacity:1}
+.slip.tight{padding-top:.2em;padding-bottom:.2em}.slip.tight h2{font-size:1.3em}.slip.tight p{margin-top:.05em;line-height:1.08}.slip.tight small{margin-top:.05em}
 .slip h2{margin:0;font-weight:400;font-size:1.5em;line-height:1.05}
 .slip p{margin:.2em 0 0;line-height:1.15}
 .slip small{margin-top:.2em;font-size:.9em;font-style:italic}
@@ -89,6 +90,7 @@ const AREAS = [
   { id: 'undervisning', pic: 'bocker', name: 'Undervisning', ar: 760 / 498, k: 1.08, items: [
     ['RAT//NET', 'Animeserie om en IT-elev som återföds som råtta på en soptipp.', 'Pågår', 'ratnet'],
     ['Sitt', 'Klassrumsplacering: dra, lås och slumpa vem som sitter var.', 'Byggt', 'https://ntig.net/sitt/'],
+    ['Kontaktquizet', 'Quiz i datorteknik med 129 frågor och flashcards.', 'Byggt', 'https://ntig.net/kontakter/'],
     ['Ingångar till nätverk', 'De sju lagren i OSI-modellen, lager för lager.', 'Byggt', 'https://ntig.net/natverk/'],
     ['Nivåsystemet', 'Bygg en rollfigur som visar vad du kan om datorer och nätverk.', 'Pågår', 'niva'],
     ['Fusion 360-boken', 'Lärobok och övningsbok i ett, från noll.', 'Idé', 'fusion-boken']] },
@@ -142,6 +144,7 @@ function layout(jump) {
     const low = H < 480 ? 10 : H * .1, n = slips.length, nm = $('#name'), size = wide ? Math.min(W * .062, H * .13) : Math.min(W * .115, 54); nm.style.fontSize = size + 'px'; nm.style.left = (wide ? W * .42 : 20) + 'px'; nm.style.top = (wide ? low : Math.max(64, H * .12)) + 'px'; nm.style.maxWidth = wide ? 'none' : W * .55 + 'px';
     const x0 = wide ? W * .42 : 16, y0 = wide ? low + size * (H < 480 ? 1.25 : 1.45) : Math.max(H * .235, 64 + size * 2.2), aw = W - x0 - (wide ? W * .04 : 16), ah = H - y0 - foot - 6, cols = wide && n > 2 && (aw > 560 || (H < 480 && n > 3 && aw > 400)) ? 2 : 1, rows = Math.ceil(n / cols), g = Math.min(20, ah * .035), cw = (aw - g * (cols - 1)) / cols, ch = Math.min(wide ? 190 : 150, (ah - g * rows) / rows), f = Math.max(H < 480 ? 10.5 : 11.5, Math.min(19, ch / 6.4, cw / 20));
     slips.forEach((b, i) => { const c = i % cols, r = Math.floor(i / cols); b.w = cw * (cols === 1 && wide ? .8 : .96); b.h = ch; b.tag = 0; b.gx = x0 + c * (cw + g) + (r % 2) * cw * .03; b.gy = y0 + r * (ch + g) + (c ? g * .7 : 0); [b.gx, b.gy] = inside(b, b.gx, b.gy); b.e.style.width = b.w + 'px'; b.e.style.height = b.h + 'px'; b.e.style.fontSize = f + 'px'; if (b.fresh) { b.x = b.gx + 30; b.y = b.gy + 24; b.fresh = 0; } });
+    slips.forEach((b) => b.e.classList.remove('tight')); if (slips.some((b) => b.e.scrollHeight > b.e.clientHeight + 1)) slips.forEach((b) => { b.e.classList.add('tight'); b.e.style.fontSize = Math.max(10.5, f * .92) + 'px'; });
   }
   drawGrain(); drawGears(); if (!touched) rest(); if (jump) { lamp.x = lamp.gx; lamp.y = lamp.gy; } wake();
 }
