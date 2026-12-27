@@ -43,7 +43,9 @@ button.cover:hover{transform:translateY(-10px)}div.cover{filter:saturate(.45) br
 #nav{display:flex;justify-content:space-between;align-items:center;gap:8px}#nav button{min-height:44px;padding:0 6px;font-size:20px}#nav button:disabled{opacity:.3;cursor:default}#where{font-style:italic;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
 #tabs{position:absolute;left:clamp(8px,4vw,48px);right:clamp(8px,4vw,48px);bottom:12px;height:50px;display:flex;justify-content:center;gap:clamp(4px,1vw,12px)}
 #tabs button{height:44px;padding:0 clamp(7px,1.6vw,20px);background:#8b7149;color:var(--ink);border-radius:0 0 8px 8px;white-space:nowrap;font-size:clamp(15px,1.7vw,19px)}#tabs button[aria-pressed=true]{background:#dcc79c;height:50px}
+table{width:100%;border-collapse:collapse;font-size:.86em;line-height:1.15;margin-top:.6em}th,td{text-align:left;font-weight:400;padding:.28em .5em .28em 0;border-bottom:1px dotted #7d5f35;vertical-align:top}tr:first-child th{font-style:italic;color:var(--red)}.lnk{min-height:44px;margin-top:.2em;color:var(--red);text-decoration:underline;text-underline-offset:4px}
 /* Ritningen */
+.lb{font:15px "IM Fell English",Georgia,serif;fill:#21160d;text-anchor:middle}
 .l{fill:none;stroke:#2b1b0e;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}.t{stroke-width:1.1;opacity:.7}.w{fill:#dccaa2}.s{fill:#8f774e}.d{fill:#4c3820}
 .part{transition:opacity .3s}.part.on .l{stroke:#8f1f10;stroke-width:3.4}.part.on .w{fill:#e6b59a}.part.on .s{fill:#c06a4f}.part.on .d{fill:#8f1f10}
 .pin{cursor:pointer}.pin circle{fill:url(#brass);stroke:#5d3d14;stroke-width:1.6}.pin text{font:700 15px Georgia,serif;fill:#21160d;text-anchor:middle;dominant-baseline:central}.pin.on circle{fill:#7c2011}.pin.on text{fill:#f3e0b8}
@@ -53,6 +55,8 @@ button.cover:hover{transform:translateY(-10px)}div.cover{filter:saturate(.45) br
 @media(max-width:760px){.pin circle{r:23px}.pin text{font-size:25px}}
 @media(max-width:760px) and (max-height:700px) and (orientation:portrait){#book{grid-template-rows:27% 73%}#left h1{font-size:23px}}
 @media(max-height:480px){.pin circle{r:21px}.pin text{font-size:23px}.all{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}#nav button{min-height:38px}.pg{padding-top:8px}}
+@media(max-height:480px){table{margin-top:.1em;line-height:1.05}th,td{padding:.1em .5em .1em 0}.step:has(+table) .no{font-size:2em}.warn{margin-top:.4em;padding:.2em .6em .3em}}
+@media(max-width:400px){#tabs{gap:3px}#tabs button{font-size:14px;padding:0 2px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -63,6 +67,19 @@ button.cover:hover{transform:translateY(-10px)}div.cover{filter:saturate(.45) br
 <section class="pg" id="right"><div id="body" aria-live="polite"></div><div id="nav"><button id="prev">‹ Förra</button><button id="where"></button><button id="next">Nästa ›</button></div></section></main>
 <div id="tabs" role="group" aria-label="Kapitel" hidden></div>
 <script>
+// Kapitlet Filen är gemensamt för 3D-skrivarna. Femte fältet i ett steg: en tabell, eller namnet på ett kapitel att länka till.
+const FILDEL = { platta: 'Den plana foten mot plattan', hang: 'Överhäng: delar som sticker ut i luften', stod: 'Till vänster Tree, till höger Normal', tathet: 'Samma ruta med 10, 20 och 40 procent', monster: 'Mönstren Grid, Gyroid och Lightning', vagg: 'Väggarna, modellens skal', brim: 'Brim, en tunn kant runt foten' };
+const filen = (prog, val, spara) => [
+  ['Öppna modellen', `Dra in filen (STL eller 3MF) i ${prog}. Välj ${val}.`, '', 'Fel val ger fel temperatur eller fel storlek.'],
+  ['Vänd den rätt', 'Lägg den största plana ytan mot plattan. Då sitter den fast bättre och behöver mindre stöd. En krok skrivs ut liggande, annars kan den spricka mellan lagren.', 'platta'],
+  ['Behövs stöd?', 'Tänk på bokstäver. Y klarar sig, för armarna lutar uppåt. T behöver stöd, för armarna sticker rakt ut i luften. Flackare än ungefär 30 grader från plattan: slå på Enable support.', 'hang'],
+  ['Tree eller Normal', 'Tree passar figurer och runda former. Det går åt mindre plast och är lättare att ta bort. Normal passar stora, platta undersidor.', 'stod', 'On build plate only håller stödet borta från modellen. Kolla då att inget hänger fritt.'],
+  ['Hur mycket infill?', 'Infill är fyllningen inuti. 15 procent räcker till det mesta. Mer än 40 tar lång tid och gör sällan nytta. Du ställer in det på Sparse infill density.', 'tathet'],
+  ['Vilket mönster?', 'Gyroid är bra till nästan allt och lika starkt åt alla håll. Grid är enkelt och snabbt. Lightning drar minst plast men ger ingen styrka, så ta det bara till prydnader.', 'monster'],
+  ['Starkare? Fler väggar', 'Höj Wall loops från 2 till 4 innan du höjer infill. Det ger oftast mer styrka för mindre plast.', 'vagg'],
+  ['Lägg till brim', 'En tunn kant runt foten som håller fast modellen. Bra för höga, smala saker och för hörn som brukar lyfta. Du bryter bort den efteråt.', 'brim'],
+  ['Välj efter vad du gör', 'Börja här och ändra om det behövs.', '', 'Skriv inte ut något som kan skada någon om det går sönder.', [['', 'Infill', 'Väggar', 'Tänk på'], ['Prydnad, figur', '10 %', '2', 'Tree'], ['Test, prototyp', '10 %', '2', 'Skriv ut en liten bit först'], ['Låda, hållare', '15 %', '3', 'Oftast utan stöd'], ['Krok, fäste', '30 %', '4', 'Skriv ut liggande'], ['Hög och smal', '15 %', '3', 'Brim']]],
+  ['Slice och granska', `Tryck på Slice och dra i lagerreglaget nerifrån och upp. Börjar något mitt i luften saknas stöd. Kolla tid och gram. ${spara}`, '']];
 // Ny handbok: lägg till en post här. del = den del av ritningen som lyser rött. varning är frivillig.
 const X1 = {
   id: 'x1-carbon', name: 'Bambu Lab X1 Carbon', sub: '3D-skrivare med AMS, fyra filamentrullar', c: '#5b2318', kind: '3D-skrivare',
@@ -74,35 +91,84 @@ const X1 = {
       ['Skriv ut i PLA', 'PLA är standard här. ABS, ASA och nylon ger mer skadliga ångor och används bara när läraren har sagt ja. Ventilationen ska vara igång även för PLA.', 'ams'],
       ['Skrapan är vass', 'Skrapa alltid bort från dig själv och peka den aldrig mot någon annan. Oftast behövs den inte, det räcker att böja plattan.', 'platta'],
       ['Om något går fel', 'Tryck på stopp på skärmen. Luktar det bränt eller ryker det: bryt strömmen med knappen på baksidan om det går utan risk, varna de andra och hämta läraren.', 'baksida', 'Försök inte laga skrivaren själv.']],
+    'Filen': filen('Bambu Studio', 'X1 Carbon, rätt munstycke, rätt filament och samma byggplatta som sitter i skrivaren', 'Skicka den sedan till skrivaren.'),
+    'Filament': [
+      ['Vad sitter i nu?', 'Läs etiketten på rullen i det fack du ska använda. Jämför med vad skärmen visar för facket. Sort och färg ska stämma på båda.', 'ams', 'Vet du inte säkert vilken sort det är? Skriv inte ut. Fråga läraren eller en annan kunnig elev.'],
+      ['Stämmer det med filen?', 'Sorten på etiketten ska vara samma som du valde i Bambu Studio. PLA är inte samma sak som PETG eller ABS. Stämmer det och räcker rullen behöver du inte byta.', '', 'Fel sort ger fel temperatur och kan ge stopp i munstycket.'],
+      ['Ta ut den gamla', 'Tryck på Unload på skärmen och vänta tills det är klart. Öppna AMS:en, tryck på den grå fliken vid facket och dra ut änden för hand. Fäst den på rullen.', 'ams', 'Byt aldrig rulle i ett fack som används i en utskrift.'],
+      ['Sätt i den nya', 'Klipp änden rak och ren. Sätt rullen i facket, tryck på den grå fliken och skjut in filamentet tills maskinen tar tag i det.', 'ams'],
+      ['Säg vad det är', 'Bambus egna rullar känns igen automatiskt. För andra rullar trycker du på facket på skärmen och väljer sort och färg från etiketten.', 'skarm', 'Det går inte att ändra när utskriften har startat.'],
+      ['Kolla en gång till', 'Etikett, skärm och fil ska säga samma sort. Lägg tillbaka den gamla rullen torrt, med etiketten kvar.', 'skarm']],
     'Så gör du': [
-      ['Förbered filen', 'Öppna modellen i Bambu Studio. Välj X1 Carbon, rätt munstycke och samma byggplatta som sitter i skrivaren. Tryck sedan på Slice.', '', 'Fel platta i programmet ger fel temperatur.'],
+      ['Förbered filen', 'Öppna modellen i Bambu Studio, ställ in stöd och infill och tryck på Slice. Första gången? Läs om:', '', 'Fel platta i programmet ger fel temperatur.', 'Filen'],
       ['Kolla plattan', 'Den ska vara tom och ren och ligga rakt mot stoppen längst bak. Inget skräp får ligga under.', 'platta'],
       ['Tvätta om den är fet', 'Varmt vatten och diskmedel, torka torrt. Ta bara i kanterna efteråt. Fingeravtryck får utskriften att släppa.', 'platta'],
-      ['Ladda filament', 'Öppna locket på AMS:en och sätt rullen i ett fack. Tryck den grå fliken bakåt och skjut in filamentet tills maskinen tar tag i det.', 'ams'],
-      ['Säg vad det är för filament', 'Bambus egna rullar känns igen automatiskt. För andra rullar trycker du på facket på skärmen och väljer sort och färg.', 'skarm', 'Det går inte att ändra när utskriften har startat.'],
+      ['Kolla filamentet', 'Läs etiketten på rullen. Sorten ska vara samma som på skärmen och i din fil. Stämmer det inte, eller är rullen nästan slut, byter du:', 'ams', 'Gissa aldrig. Fråga läraren eller en annan kunnig elev om etiketten saknas.', 'Filament'],
       ['Öppna för PLA', 'Använder du den strukturerade PEI-plattan: ha luckan öppen eller ta av glaslocket. Blir det för varmt där inne mjuknar PLA och fastnar i skrivhuvudet.', 'lucka'],
       ['Skicka utskriften', 'Skicka från Bambu Studio, eller välj filen under Print Files på skärmen. Skrivaren värmer och mäter plattan innan den börjar.', 'skarm'],
       ['Stanna för första lagret', 'Gå inte härifrån förrän första lagret är klart. Det är då det mesta går fel. Linjerna ska ligga platt och sitta fast.', 'huvud'],
       ['Ta loss utskriften', 'Vänta tills plattan har svalnat. Lyft ut den och böj den lätt, så släpper utskriften oftast av sig själv.', 'platta']],
-    'Strular': [
+    'Strul': [
       ['Den släpper från plattan', 'Avbryt. Tvätta plattan med varmt vatten och diskmedel. Lägg till en brim i Bambu Studio om hörnen lyfter eller om modellen står på en liten yta.', 'platta'],
       ['Det blev spagetti', 'Avbryt utskriften, vänta tills det svalnat och plocka ut plasten. Oftast har utskriften släppt, eller så saknas stöd under en del som hänger i luften.', 'huvud'],
       ['Filamentet fastnar i AMS:en', 'Tryck på Unload på skärmen. Sitter rullen fast: rulla den försiktigt lite framåt och sedan bakåt. Dra aldrig med våld.', 'ams'],
-      ['Skärmen visar ett fel', 'Läs meddelandet under HMS på skärmen och skriv upp koden. Sök på koden i Bambus wiki eller visa den för läraren.', 'skarm'],
-      ['Plastklump runt munstycket', 'Avbryt och hämta läraren. Klumpen måste värmas loss på rätt sätt, annars går delar sönder.', 'huvud', 'Dra inte i klumpen.']],
+      ['Skärmen visar ett fel', 'Läs meddelandet under HMS på skärmen och skriv upp koden. Sök på koden i Bambus wiki eller visa den för läraren eller en annan kunnig elev.', 'skarm'],
+      ['Plastklump runt munstycket', 'Avbryt och hämta läraren eller en annan kunnig elev. Klumpen måste värmas loss på rätt sätt, annars går delar sönder.', 'huvud', 'Dra inte i klumpen.']],
     'Städa': [
       ['Rensa plattan', 'Ta bort allt, även det tunna teststrecket längs kanten. Lägg tillbaka plattan rakt mot stoppen.', 'platta'],
       ['Töm spillet', 'Vid färgbyten spottar skrivaren ut plast genom rännan på baksidan. Töm behållaren, annars täpps rännan till.', 'baksida'],
       ['Lägg undan filamentet', 'Ska rullen ut: tryck på Unload på skärmen först. Fäst änden på rullen så att den inte trasslar, och förvara den torrt.', 'ams'],
-      ['Lämna den klar för nästa', 'Tom platta, stängd AMS och inget fel på skärmen. Är något trasigt säger du till läraren direkt.', 'skarm']]
+      ['Lämna den klar för nästa', 'Tom platta, stängd AMS och inget fel på skärmen. Är något trasigt säger du till läraren eller en annan kunnig elev direkt.', 'skarm']]
   }
 };
-const BOOKS = [X1,
-  { name: 'Creality K1', kind: '3D-skrivare', c: '#24382f' },
+const K1 = {
+  id: 'k1', name: 'Creality K1', sub: '3D-skrivare med en filamentrulle på baksidan', c: '#24483a', kind: '3D-skrivare',
+  del: { lock: 'Locket', huvud: 'Skrivhuvudet, med spaken upptill', lucka: 'Glasluckan', platta: 'Byggplattan', skarm: 'Pekskärmen', usb: 'USB-uttaget', baksida: 'På baksidan: filamentrulle och strömbrytare' },
+  kapitel: {
+    'Säkerhet': [
+      ['Det är hett där inne', 'Munstycket blir över 200 grader, och bädden under plattan är också het. Rör inget i skrivaren medan den arbetar.', 'huvud', 'Det är hett en stund efter att utskriften är klar också.'],
+      ['Delarna rör sig snabbt', 'Håll händer, hår, halsband och ärmar borta. Använd inte handskar, de kan fastna och dra in handen. Måste du göra något inuti: pausa och vänta tills allt står still.', 'lucka'],
+      ['Skriv ut i PLA', 'PLA är standard här. ABS, ASA och nylon ger mer skadliga ångor och används bara när läraren har sagt ja. Ventilationen ska vara igång även för PLA.', 'baksida'],
+      ['Skrapan är vass', 'Skrapa alltid bort från dig själv och peka den aldrig mot någon annan. Oftast räcker det att böja plattan lite.', 'platta'],
+      ['Om något går fel', 'Tryck på stopp på skärmen. Luktar det bränt eller ryker det: bryt strömmen med knappen på baksidan om det går utan risk, varna de andra och hämta läraren.', 'baksida', 'Försök inte laga skrivaren själv.']],
+    'Filen': filen('Creality Print', 'K1, rätt munstycke och rätt filament', 'Spara på ett USB-minne eller skicka via nätverket.'),
+    'Filament': [
+      ['Vad sitter i nu?', 'Läs etiketten på rullen på baksidan. Följ filamentet med blicken så att du ser att det är den rullen som går in i skrivaren.', 'baksida', 'Vet du inte säkert vilken sort det är? Skriv inte ut. Fråga läraren eller en annan kunnig elev.'],
+      ['Stämmer det med filen?', 'Välj din fil på skärmen. Där står vilken sort den är gjord för, till exempel PLA. Det ska vara samma som på etiketten. Stämmer det och räcker rullen behöver du inte byta.', 'skarm', 'Fel sort ger fel temperatur och kan ge stopp i munstycket.'],
+      ['Ta ut den gamla', 'Välj Extrude/Retract på skärmen. Ställ in temperaturen för det som sitter i nu och tryck på Retract. Dra ut filamentet när skärmen säger att det är klart och fäst änden på rullen.', 'skarm'],
+      ['Sätt i den nya rullen', 'Häng rullen på hållaren på baksidan. Klipp av änden snett, ungefär 45 grader, så går den lättare in.', 'baksida'],
+      ['Mata in filamentet', 'Öppna spaken på skrivhuvudet. Skjut in filamentet i slangen på baksidan tills det tar stopp. Stäng spaken igen.', 'huvud', 'Spaken måste vara stängd när du skriver ut.'],
+      ['Tryck på Extrude', 'Byter du sort: ställ in den högsta av de två temperaturerna. Tryck på Extrude tills den gamla färgen är borta. Kommer inget: tryck på filamentet lätt och försök igen.', 'skarm', 'Plasten som kommer ut är het. Rör den inte.'],
+      ['Kolla en gång till', 'Etikett och fil ska säga samma sort. Lägg tillbaka den gamla rullen torrt, med etiketten kvar.', 'baksida']],
+    'Så gör du': [
+      ['Förbered filen', 'Öppna modellen i Creality Print, ställ in stöd och infill, tryck på Slice och spara på ett USB-minne. Första gången? Läs om:', '', '', 'Filen'],
+      ['Kolla plattan', 'Den ska vara tom, ren och ligga plant. Inget skräp får ligga under.', 'platta'],
+      ['Tvätta plattan', 'Är den fet eller fäster plasten dåligt: varmt vatten och diskmedel, torka torrt. Rör inte ytan med fingrarna efteråt.', 'platta'],
+      ['Kolla filamentet', 'Läs etiketten på rullen på baksidan. Sorten ska vara samma som i din fil. Stämmer det inte, eller är rullen nästan slut, byter du:', 'baksida', 'Gissa aldrig. Fråga läraren eller en annan kunnig elev om etiketten saknas.', 'Filament'],
+      ['Öppna för PLA', 'Ta av locket eller ha luckan öppen när du skriver i PLA. Blir det för varmt där inne mjuknar plasten och fastnar i skrivhuvudet.', 'lock'],
+      ['Starta från USB', 'Sätt i minnet nere till vänster. Tryck på mappen på skärmen, välj USB drive, din fil och Print. Bocka i Calibration om du har bytt filament.', 'usb'],
+      ['Stanna för första lagret', 'Gå inte härifrån förrän första lagret är klart. Det är då det mesta går fel. Linjerna ska ligga platt och sitta fast.', 'huvud'],
+      ['Ta loss utskriften', 'Vänta tills allt har svalnat. Lyft ut plattan och böj den lite, så släpper utskriften.', 'platta', 'Böj inte för hårt, då blir plattan skev.']],
+    'Strul': [
+      ['Den släpper från plattan', 'Avbryt. Tvätta plattan med varmt vatten och diskmedel. Lägg till en brim i Creality Print om hörnen lyfter eller om modellen står på en liten yta.', 'platta'],
+      ['Det blev spagetti', 'Avbryt, vänta tills det svalnat och plocka ut plasten. Oftast har utskriften släppt, eller så saknas stöd under en del som hänger i luften.', 'huvud'],
+      ['Det kommer ingen plast', 'Tryck på Retract på skärmen och dra ut filamentet. Klipp bort den skadade änden snett och mata in det igen. Hjälper inte det: hämta läraren eller en annan kunnig elev.', 'skarm'],
+      ['Skärmen visar en felkod', 'Skriv upp hela koden, till exempel E0004. Sök på den i Crealitys wiki eller visa den för läraren eller en annan kunnig elev.', 'skarm'],
+      ['Plastklump runt munstycket', 'Avbryt och hämta läraren eller en annan kunnig elev. Klumpen måste värmas loss på rätt sätt, annars går delar sönder.', 'huvud', 'Dra inte i klumpen.']],
+    'Städa': [
+      ['Rensa plattan', 'Ta bort all plast och lägg tillbaka plattan plant.', 'platta'],
+      ['Borsta ur botten', 'När skrivaren är kall: sopa ut lösa plastbitar under plattan. Annars kan de fastna i de rörliga delarna.', 'lucka'],
+      ['Lägg undan filamentet', 'Ska rullen ut: tryck på Retract på skärmen först. Fäst änden på rullen så att den inte trasslar, och förvara den torrt.', 'baksida'],
+      ['Lämna den klar för nästa', 'Tom platta, ditt USB-minne i fickan och inget fel på skärmen. Är något trasigt säger du till läraren eller en annan kunnig elev direkt.', 'usb']]
+  }
+};
+const BOOKS = [X1, K1,
   { name: 'xTool F1 Ultra', kind: 'Laser med band och rotationsaxel', c: '#28324a' },
   { name: 'Two Trees', kind: 'Bordsmodell', c: '#4a3a1c' }];
 
-const FIG = `<svg viewBox="0 0 420 470" role="img" aria-label="Förenklad ritning av skrivaren framifrån"><defs><radialGradient id="brass" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#f2d394"/><stop offset="1" stop-color="#b27c34"/></radialGradient><pattern id="h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><path d="M0 0V5" stroke="#2b1b0e" stroke-width=".9" opacity=".45"/></pattern></defs>
+const DEFS = `<defs><radialGradient id="brass" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#f2d394"/><stop offset="1" stop-color="#b27c34"/></radialGradient><pattern id="h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><path d="M0 0V5" stroke="#2b1b0e" stroke-width=".9" opacity=".45"/></pattern></defs>`;
+const pins = (l) => l.map(([p, x, y], i) => `<g class="pin" data-p="${p}" tabindex="0" role="button" transform="translate(${x} ${y})"><circle r="14"/><text y="1">${i + 1}</text></g>`).join('');
+X1.fig = `<svg viewBox="0 0 420 470" role="img" aria-label="Förenklad ritning av skrivaren framifrån">${DEFS}
 <ellipse cx="222" cy="452" rx="180" ry="10" fill="#2b1b0e" opacity=".28"/>
 <g class="part" data-p="baksida"><path class="l s" d="M352 330H392V420H352"/><path class="l d" d="M364 346H380V366H364z"/><path class="l t" d="M358 384C372 384 372 402 386 402M358 392C368 392 368 410 384 410"/></g>
 <g><path class="l w" d="M70 136H352V446H70z"/><path d="M328 138H350V444H328z" fill="url(#h)"/><path class="l t" d="M328 136V446M70 158H328"/></g>
@@ -114,11 +180,38 @@ const FIG = `<svg viewBox="0 0 420 470" role="img" aria-label="Förenklad ritnin
 <g class="part" data-p="platta"><path class="l d" d="M104 346H296V354H104z"/><path class="l w" d="M100 338H300V346H100z"/></g><path class="l s" d="M118 354H282L272 368H128z"/>
 <g class="part" data-p="lucka"><path class="l" d="M82 170H318V434H82z"/><path class="l w" d="M300 284H312V318H300z"/><path class="l t" d="M100 300L150 200M100 330L170 190" opacity=".5"/></g>
 <g class="part" data-p="skarm"><path class="l d" d="M62 118L150 112L156 166L66 172z"/><path d="M71 125L143 120L148 159L74 164z" fill="#d9c79e"/><path class="l t" d="M80 134L112 132M80 142L104 140M118 132L140 130L142 152L120 154z"/></g>
-${[['ams', 330, 40], ['skarm', 60, 114], ['huvud', 256, 196], ['platta', 104, 352], ['lucka', 318, 270], ['baksida', 394, 332]].map(([p, x, y], i) => `<g class="pin" data-p="${p}" tabindex="0" role="button" transform="translate(${x} ${y})"><circle r="14"/><text y="1">${i + 1}</text></g>`).join('')}</svg>`;
+${pins([['ams', 330, 40], ['skarm', 60, 114], ['huvud', 256, 196], ['platta', 104, 352], ['lucka', 318, 270], ['baksida', 394, 332]])}</svg>`;
+K1.fig = `<svg viewBox="0 0 420 470" role="img" aria-label="Förenklad ritning av skrivaren framifrån">${DEFS}
+<ellipse cx="216" cy="454" rx="180" ry="10" fill="#2b1b0e" opacity=".28"/>
+<g class="part" data-p="baksida"><circle class="l s" cx="346" cy="318" r="62"/><circle class="l w" cx="346" cy="318" r="20"/><path class="l t" d="M346 268A50 50 0 0 1 396 318M346 368A50 50 0 0 0 392 338"/><path class="l" d="M396 288C410 220 396 130 356 104"/></g>
+<g><path class="l w" d="M70 82Q70 66 86 66H336Q352 66 352 82V432Q352 446 338 446H84Q70 446 70 432z"/><path d="M326 70H350V442H326z" fill="url(#h)"/><path class="l t" d="M326 68V446"/></g>
+<g class="part" data-p="lock"><path class="l s" d="M92 38H326L348 66H72z"/><path class="l t" d="M88 54H336"/></g>
+<path d="M88 88H310V378H88z" fill="#8a7450"/><path d="M88 88H310V378H88z" fill="url(#h)"/>
+<path class="l t" d="M100 90V376M298 90V376"/><g class="l t"><rect x="108" y="150" width="44" height="44" rx="6"/><circle cx="130" cy="172" r="16"/></g>
+<g class="part" data-p="huvud"><path class="l" d="M90 116H308M90 126H308"/><path class="l w" d="M192 104H242V166H192z"/><circle class="l s" cx="217" cy="134" r="14"/><path class="l d" d="M204 104V94H222"/><path class="l d" d="M208 166H226L220 182H214z"/></g>
+<g><path class="l s" d="M180 288L200 236L217 224L234 240L250 288z"/><path class="l t" d="M187 274H246M193 258H241M199 244H234"/></g>
+<g class="part" data-p="platta"><path class="l d" d="M108 298H290V308H108z"/><path class="l w" d="M102 288H296V298H102z"/></g><path class="l s" d="M126 308H272L262 320H136z"/>
+<g class="part" data-p="lucka"><path class="l" d="M82 82H316V384H82z"/><path class="l w" d="M298 212H310V250H298z"/><path class="l t" d="M98 220L150 110M98 250L170 100" opacity=".5"/></g>
+<g class="part" data-p="usb"><path class="l w" d="M96 402H132V424H96z"/><path class="l d" d="M104 409H124V417H104z"/></g>
+<g class="part" data-p="skarm"><path class="l d" d="M208 384L316 378L324 442L212 448z"/><path d="M216 391L309 386L315 434L220 440z" fill="#d9c79e"/><path class="l t" d="M226 402L262 400M226 412L252 410M272 400L302 398L304 424L275 426z"/></g>
+${pins([['lock', 82, 42], ['huvud', 252, 104], ['lucka', 318, 196], ['platta', 104, 304], ['skarm', 326, 396], ['usb', 90, 398], ['baksida', 396, 284]])}</svg>`;
+
+const FILFIG = `<svg viewBox="0 0 420 470" role="img" aria-label="Genomskuren utskrift med stöd, väggar, infill och brim">${DEFS}
+<ellipse cx="210" cy="352" rx="190" ry="8" fill="#2b1b0e" opacity=".28"/>
+<path class="l d" d="M24 334H396V348H24z"/>
+<g class="part" data-p="stod"><path class="l s" d="M96 334Q104 290 102 240L78 142H88L108 206L120 142H130L117 232Q116 290 128 334z"/><path class="l" d="M286 142V322M296 142V322M306 142V322M316 142V322M326 142V322M336 142V322M346 142V322M282 322H352M282 142H350"/><path class="l s" d="M280 322H354V334H280z"/></g>
+<path class="l w" d="M64 84H356V138H246V334H174V138H64z"/>
+<path class="l t" d="M76 103.0q7.0 -10 14 0q7.0 10 14 0q7.0 -10 14 0q7.0 10 14 0q7.0 -10 14 0q7.0 10 14 0q7.0 -10 14 0q7.0 10 14 0q7.0 -10 14 0q7.0 10 14 0q7.0 -10 14 0q7.0 10 14 0q7.0 -10 14 0q7.0 10 14 0q7.0 -10 14 0q7.0 10 14 0q7.0 -10 14 0q7.0 10 14 0q7.0 -10 14 0M76 117.0q7.0 10 14 0q7.0 -10 14 0q7.0 10 14 0q7.0 -10 14 0q7.0 10 14 0q7.0 -10 14 0q7.0 10 14 0q7.0 -10 14 0q7.0 10 14 0q7.0 -10 14 0q7.0 10 14 0q7.0 -10 14 0q7.0 10 14 0q7.0 -10 14 0q7.0 10 14 0q7.0 -10 14 0q7.0 10 14 0q7.0 -10 14 0q7.0 10 14 0"/><path class="l t" d="M186 144.0q6.0 -10 12 0q6.0 10 12 0q6.0 -10 12 0q6.0 10 12 0M186 156.0q6.0 10 12 0q6.0 -10 12 0q6.0 10 12 0q6.0 -10 12 0M186 168.0q6.0 -10 12 0q6.0 10 12 0q6.0 -10 12 0q6.0 10 12 0M186 180.0q6.0 10 12 0q6.0 -10 12 0q6.0 10 12 0q6.0 -10 12 0M186 192.0q6.0 -10 12 0q6.0 10 12 0q6.0 -10 12 0q6.0 10 12 0M186 204.0q6.0 10 12 0q6.0 -10 12 0q6.0 10 12 0q6.0 -10 12 0M186 216.0q6.0 -10 12 0q6.0 10 12 0q6.0 -10 12 0q6.0 10 12 0M186 228.0q6.0 10 12 0q6.0 -10 12 0q6.0 10 12 0q6.0 -10 12 0M186 240.0q6.0 -10 12 0q6.0 10 12 0q6.0 -10 12 0q6.0 10 12 0M186 252.0q6.0 10 12 0q6.0 -10 12 0q6.0 10 12 0q6.0 -10 12 0M186 264.0q6.0 -10 12 0q6.0 10 12 0q6.0 -10 12 0q6.0 10 12 0M186 276.0q6.0 10 12 0q6.0 -10 12 0q6.0 10 12 0q6.0 -10 12 0M186 288.0q6.0 -10 12 0q6.0 10 12 0q6.0 -10 12 0q6.0 10 12 0M186 300.0q6.0 10 12 0q6.0 -10 12 0q6.0 10 12 0q6.0 -10 12 0M186 312.0q6.0 -10 12 0q6.0 10 12 0q6.0 -10 12 0q6.0 10 12 0"/>
+<g class="part" data-p="hang"><path class="l" d="M64 138H174M246 138H356" stroke-width="4"/></g>
+<g class="part" data-p="vagg"><path class="l" d="M64 84H356V138H246V334H174V138H64z"/><path class="l" d="M70 90H350V132H240V328H180V132H70z"/></g>
+<g class="part" data-p="platta"><path class="l d" d="M174 326H246V334H174z"/></g>
+<g class="part" data-p="brim"><path class="l w" d="M146 328H174V334H146zM246 328H274V334H246z"/></g>
+<g class="part" data-p="tathet"><rect class="l w" x="14" y="386" width="54" height="54"/><path class="l t" d="M32.0 386V440M14 404.0H68M50.0 386V440M14 422.0H68"/><text class="lb" x="41.0" y="459">10 %</text><rect class="l w" x="82" y="386" width="54" height="54"/><path class="l t" d="M92.8 386V440M82 396.8H136M103.6 386V440M82 407.6H136M114.4 386V440M82 418.4H136M125.2 386V440M82 429.2H136"/><text class="lb" x="109.0" y="459">20 %</text><rect class="l w" x="150" y="386" width="54" height="54"/><path class="l t" d="M156.0 386V440M150 392.0H204M162.0 386V440M150 398.0H204M168.0 386V440M150 404.0H204M174.0 386V440M150 410.0H204M180.0 386V440M150 416.0H204M186.0 386V440M150 422.0H204M192.0 386V440M150 428.0H204M198.0 386V440M150 434.0H204"/><text class="lb" x="177.0" y="459">40 %</text></g><g class="part" data-p="monster"><rect class="l w" x="218" y="386" width="54" height="54"/><path class="l t" d="M228.8 386V440M218 396.8H272M239.6 386V440M218 407.6H272M250.4 386V440M218 418.4H272M261.2 386V440M218 429.2H272"/><text class="lb" x="245.0" y="459">Grid</text><rect class="l w" x="286" y="386" width="54" height="54"/><path class="l t" d="M286 390.5q4.5 -8 9 0q4.5 8 9 0q4.5 -8 9 0q4.5 8 9 0q4.5 -8 9 0q4.5 8 9 0M286 399.5q4.5 8 9 0q4.5 -8 9 0q4.5 8 9 0q4.5 -8 9 0q4.5 8 9 0q4.5 -8 9 0M286 408.5q4.5 -8 9 0q4.5 8 9 0q4.5 -8 9 0q4.5 8 9 0q4.5 -8 9 0q4.5 8 9 0M286 417.5q4.5 8 9 0q4.5 -8 9 0q4.5 8 9 0q4.5 -8 9 0q4.5 8 9 0q4.5 -8 9 0M286 426.5q4.5 -8 9 0q4.5 8 9 0q4.5 -8 9 0q4.5 8 9 0q4.5 -8 9 0q4.5 8 9 0M286 435.5q4.5 8 9 0q4.5 -8 9 0q4.5 8 9 0q4.5 -8 9 0q4.5 8 9 0q4.5 -8 9 0"/><text class="lb" x="313.0" y="459">Gyroid</text><rect class="l w" x="354" y="386" width="54" height="54"/><path class="l t" d="M354 402L374 416L370 440M374 416L388 398L384 386M388 398L408 408"/><text class="lb" x="381.0" y="459">Lightning</text></g>
+${pins([['platta', 210, 306], ['hang', 64, 112], ['stod', 84, 262], ['tathet', 109, 386], ['monster', 313, 386], ['vagg', 356, 84], ['brim', 262, 304]])}</svg>`;
 
 const $ = (s) => document.querySelector(s), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const slug = (s) => s.toLowerCase().replace(/å|ä/g, 'a').replace(/ö/g, 'o').replace(/ /g, '-');
-let book = null, tab = '', at = 0; // at = -1 är listan med alla steg
+let book = null, tab = '', at = 0, shown = ''; // at = -1 är listan med alla steg
 BOOKS.forEach((b) => { const e = el(b.kapitel ? 'button' : 'div', 'cover'); e.style.setProperty('--c', b.c); const t = el('span'); t.append(el('b', '', b.name)); e.append(t, el('i', '', b.kind), el('em', '', b.kapitel ? 'Öppna' : 'Under tryckning')); if (b.kapitel) e.onclick = () => go(b.id); $('#row').append(e); });
 const go = (id, t, n) => { location.hash = id ? [id, t && slug(t), t && (n < 0 ? 'alla' : n + 1)].filter(Boolean).join('/') : ''; if (!id) route(); };
 function route() {
@@ -126,12 +219,14 @@ function route() {
   $('#shelf').hidden = !!book; $('#book').hidden = $('#tabs').hidden = $('#toShelf').hidden = !book; if (!book) { document.title = 'Maskinparken · AFTN'; return; }
   const K = Object.keys(book.kapitel); tab = K.find((k) => slug(k) === t) || K[0]; const L = book.kapitel[tab]; at = parseInt(n) ? Math.max(0, Math.min(L.length - 1, parseInt(n) - 1)) : -1;
   document.title = book.name + ' · AFTN';
-  if (was !== book) { $('#name').textContent = book.name; $('#sub').textContent = book.sub; $('#fig').innerHTML = FIG; document.querySelectorAll('.pin').forEach((p) => { p.setAttribute('aria-label', book.del[p.dataset.p]); p.onclick = () => find(p.dataset.p); p.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); find(p.dataset.p); } }; }); }
+  if (was !== book) { $('#name').textContent = book.name; $('#sub').textContent = book.sub;  }
+  const F = tab === 'Filen' ? FILFIG : book.fig, del = tab === 'Filen' ? FILDEL : book.del;
+  if (shown !== F) { shown = F; $('#fig').innerHTML = F; document.querySelectorAll('.pin').forEach((p) => { p.setAttribute('aria-label', del[p.dataset.p]); p.onclick = () => find(p.dataset.p); p.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); find(p.dataset.p); } }; }); }
   $('#tabs').replaceChildren(...K.map((k) => { const b = el('button', '', k); b.setAttribute('aria-pressed', k === tab); b.onclick = () => go(book.id, k, -1); return b; }));
-  const part = at < 0 ? '' : L[at][2]; document.querySelectorAll('[data-p]').forEach((p) => p.classList.toggle('on', p.dataset.p === part)); $('#cap').textContent = part ? book.del[part] : at < 0 ? 'Tryck på ett steg för att slå upp det.' : 'Det här steget gör du vid datorn.';
-  const B = $('#body'); B.replaceChildren(el('h2', '', tab));
+  const part = at < 0 ? '' : L[at][2]; document.querySelectorAll('[data-p]').forEach((p) => p.classList.toggle('on', p.dataset.p === part)); $('#cap').textContent = part ? del[part] : at < 0 ? 'Tryck på ett steg för att slå upp det.' : 'Det här steget gör du vid datorn.';
+  const B = $('#body'); B.replaceChildren(el('h2', '', tab === 'Filament' ? 'Byta filament' : tab === 'Filen' ? 'Förbered filen' : tab));
   if (at < 0) { const u = el('ol', 'all'); L.forEach((s, i) => { const b = el('button'); b.append(el('i', '', i + 1), el('span', '', s[0])); b.onclick = () => go(book.id, tab, i); const li = el('li'); li.append(b); u.append(li); }); B.append(u); }
-  else { const [h, p, , w] = L[at], s = el('div', 'step'), d = el('div'); d.append(el('h3', '', h), el('p', '', p)); s.append(el('div', 'no', at + 1), d); B.append(s); if (w) B.append(el('p', 'warn', w)); }
+  else { const [h, p, , w, x] = L[at], s = el('div', 'step'), d = el('div'); d.append(el('h3', '', h), el('p', '', p)); if (typeof x === 'string') { const b = el('button', 'lnk', (x === 'Filen' ? 'Stöd, infill och brim' : 'Byta filament') + ' ›'); b.onclick = () => go(book.id, x, -1); d.append(b); } s.append(el('div', 'no', at + 1), d); B.append(s); if (Array.isArray(x)) { const t = el('table'); x.forEach((q, i) => { const tr = el('tr'); q.forEach((c, j) => tr.append(el(i && j ? 'td' : 'th', '', c))); t.append(tr); }); B.append(t); } if (w) B.append(el('p', 'warn', w)); }
   const last = at === L.length - 1, nk = K[K.indexOf(tab) + 1]; $('#where').hidden = at < 0; $('#where').textContent = `${at + 1} av ${L.length}, visa alla`; $('#where').onclick = () => go(book.id, tab, -1);
   $('#prev').disabled = at < 0; $('#prev').onclick = () => go(book.id, tab, at - 1); $('#next').textContent = at < 0 ? 'Börja ›' : last && nk ? nk + ' ›' : 'Nästa ›'; $('#next').disabled = last && !nk; $('#next').onclick = () => (last ? go(book.id, nk, -1) : go(book.id, tab, at + 1)); fit();
 }
