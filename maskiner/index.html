@@ -56,7 +56,7 @@ table{width:100%;border-collapse:collapse;font-size:.86em;line-height:1.15;margi
 @media(max-width:760px) and (max-height:700px) and (orientation:portrait){#book{grid-template-rows:27% 73%}#left h1{font-size:23px}}
 @media(max-height:480px){.pin circle{r:21px}.pin text{font-size:23px}.all{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}#nav button{min-height:38px}.pg{padding-top:8px}}
 @media(max-height:480px){table{margin-top:.1em;line-height:1.05}th,td{padding:.1em .5em .1em 0}.step:has(+table) .no{font-size:2em}.warn{margin-top:.4em;padding:.2em .6em .3em}}
-@media(max-width:400px){#tabs{gap:3px}#tabs button{font-size:14px;padding:0 2px}}
+@media(max-width:400px){#tabs{gap:3px}#tabs button{font-size:14px;padding:0 1px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -162,8 +162,62 @@ const K1 = {
       ['Lämna den klar för nästa', 'Tom platta, ditt USB-minne i fickan och inget fel på skärmen. Är något trasigt säger du till läraren eller en annan kunnig elev direkt.', 'usb']]
   }
 };
-const BOOKS = [X1, K1,
-  { name: 'xTool F1 Ultra', kind: 'Laser med band och rotationsaxel', c: '#28324a' },
+const F1 = {
+  id: 'f1-ultra', name: 'xTool F1 Ultra', sub: 'Laser för gravyr och skärning, med band och rotationsaxel', c: '#28324a', kind: 'Laser med band och rotationsaxel',
+  del: { holje: 'Det gröna skyddshöljet', lins: 'Linsen, under laserhuvudet', platta: 'Bottenplattan där materialet ligger', nod: 'Nödstoppet, på högra sidan', strom: 'Strömbrytaren, under nödstoppet', dosa: 'Styrdosan med pekskärm och Start/Stop', bak: 'Rökslangen på baksidan' },
+  kapitel: {
+    'Säkerhet': [
+      ['Läraren ska ha sagt ja', 'Det här är den farligaste maskinen i rummet. Kör den bara när läraren vet om det och aldrig när du är ensam i rummet. Du ska ha fått en genomgång först.', '', 'Är du under 18 får du bara använda lasern i undervisningen.'],
+      ['Höljet ska vara nere', 'Det gröna höljet stoppar laserljuset. Det ska vara helt stängt från start till stopp. Öppna det aldrig medan maskinen arbetar.', 'holje', 'Mixtra aldrig med spärren som känner av höljet.'],
+      ['Rätt skyddsglasögon', 'Går höljet inte att stänga helt, som med axeln eller bandet, ska alla i rummet ha laserglasögon märkta för både 445 och 1064 nm.', 'holje', 'Vanliga skyddsglasögon skyddar inte. Titta aldrig in i ljuset, inte heller i de små prickarna.'],
+      ['Gå aldrig därifrån', 'Trä, papper och akryl kan börja brinna. Stå kvar och titta hela tiden. Håll sprit, papper och spill borta och kolla att brandsläckaren finns nära.', 'platta'],
+      ['Röken ska ut', 'Slangen på baksidan ska vara ansluten och utsuget eller rökrenaren igång innan du startar.', 'bak'],
+      ['Om det brinner', 'Tryck på nödstoppet. Håll avstånd, varna de andra och hämta läraren. Släck bara om elden är liten och du kan göra det utan risk.', 'nod', 'Nödstoppet är inte en strömbrytare. Använd det bara vid fara.']],
+    'Material': [
+      ['Vad är det gjort av?', 'Du måste veta exakt vad materialet är innan det läggs i. Läs på förpackningen eller fråga den som köpte det.', 'platta', 'Vet du inte? Kör inte. Fråga läraren eller en annan kunnig elev.'],
+      ['Aldrig i lasern', 'PVC och vinyl, till exempel dekalplast och mycket konstläder. Röken är frätande och farlig att andas in. Inte heller polykarbonat eller okänd plast.', '', 'Gäller även små bitar och korta tester.'],
+      ['Blå eller infraröd?', 'Maskinen har två lasrar. Välj den som passar materialet.', '', '', [['Material', 'Laser', 'Tänk på'], ['Trä, kork, läder', 'Blå', 'Ryker och kan brinna'], ['Papper, kartong', 'Blå', 'Tar lätt eld'], ['Mörk akryl', 'Blå', 'Brinner lätt vid skärning'], ['Metall', 'Infraröd', 'Blir het, kan reflektera']]],
+      ['Gravera eller skära', 'Att gravera är att märka ytan. Ska du skära igenom trä eller akryl lägger du lamellplattan under, så att bottenplattan inte skadas.', 'platta'],
+      ['Gör ett prov först', 'Testa på en spillbit av samma material. Börja med de värden xTool Studio föreslår och ändra en sak i taget.', '']],
+    'Så gör du': [
+      ['Gör klart maskinen', 'Är nödstoppet intryckt vrider du det tills det hoppar ut. Slå på strömmen på högra sidan.', 'nod'],
+      ['Starta programmet', 'Koppla datorn med USB. Öppna xTool Studio, skapa ett nytt projekt och välj F1 Ultra. Välj Process on flat surface och sedan ditt material.', ''],
+      ['Kolla materialet', 'Du ska veta vad det är och vilken laser det ska ha. Osäker? Läs kapitlet:', 'platta', 'Aldrig PVC, vinyl eller okänd plast.', 'Material'],
+      ['Lägg i det', 'Lyft höljet. Lägg materialet plant så att den blå pricken hamnar på det. Tejpa fast lätta bitar så att de inte blåser iväg.', 'platta'],
+      ['Ställ in skärpan', 'Håll in Up eller Down på styrdosan tills den röda och den blå pricken ligger på varandra. Då är höjden rätt.', 'dosa'],
+      ['Placera motivet', 'Klicka på Refresh background så syns materialet i programmet. Lägg motivet på det. Välj laser, styrka och hastighet för varje del av motivet.', ''],
+      ['Stäng och starta', 'Dra ner höljet helt. Klicka på Process och Start. När det står Ready trycker du på Start/Stop på styrdosan.', 'holje', 'Stå kvar tills det är klart.'],
+      ['Ta ut det', 'Vänta tills röken har sugits ut. Lyft höljet och kolla att inget glöder. Låt metall svalna innan du tar i den.', 'platta']],
+    'Axel': [
+      ['Läraren ska vara med', 'Med axeln går höljet inte att stänga helt. Alla i rummet ska ha laserglasögon. Dra ner höljet så långt det går, högst 5 mm ovanför föremålet.', 'holje', 'Inga rätta glasögon, ingen körning.'],
+      ['Rullar eller chuck?', 'Raka saker som flaskor och muggar ligger på rullarna. Ringar, kulor och ojämna saker spänns fast i chucken. Rullarna har tre lägen:', 'axel', '', [['Läge', 'Diameter', 'Ställ axeln vid'], ['A', '3–50 mm', 'Linje 1'], ['B', '45–60 mm', 'Linje 2'], ['C', 'Över 60 mm', 'Linje 3'], ['Chuck', '', 'Linje 3']]],
+      ['Sätt dit axeln', 'Koppla kabeln till uttaget på maskinens högra sida. Ställ axeln på bottenplattan med framkanten längs rätt linje.', 'axel'],
+      ['Lägg i föremålet', 'Mellan rullarna eller fast i chucken. I xTool Studio väljer du Roller eller Chuck. Med chuck skriver du också in diametern, så mät noga.', 'axel'],
+      ['Ställ in skärpan', 'Den röda och den blå pricken ska ligga högst upp på föremålet. Gör de inte det flyttar du axeln. Klicka sedan på Auto-measure.', 'lins'],
+      ['Placera motivet', 'Uppdatera bakgrunden och dra den gröna linjen till prickarna. Lägg motivet under linjen. Det som hamnar i det grå fältet ovanför blir inte gjort.', ''],
+      ['Kolla och starta', 'Glasögonen på, händerna borta. Klicka på Process och Start, och tryck på Start/Stop när det står Ready.', 'dosa', 'Stick aldrig in handen medan axeln snurrar.']],
+    'Band': [
+      ['Läraren ska vara med', 'Med bandet går höljet inte att stänga helt. Alla i rummet ska ha laserglasögon. Dra ner höljet så långt det går, högst 5 mm ovanför materialet.', 'holje', 'Inga rätta glasögon, ingen körning.'],
+      ['Vad passar på bandet?', 'Många likadana saker som ska graveras, till exempel nyckelbrickor. Bandet klarar bara gravering, inte skärning.', 'band', 'Aldrig tunt papper eller tyg. Lasern går igenom och bränner bandet.'],
+      ['Lägg i ett prov', 'Välj Same design - batch processing i xTool Studio och sedan ditt material. Lägg en bit på bandet och ställ in skärpan med Up och Down.', 'band'],
+      ['Rama in provet', 'Uppdatera bakgrunden och lägg motivet på biten. Klicka på Next och dra rutan så att den sluter tätt runt den. Då hittar maskinen de andra bitarna.', ''],
+      ['Starta', 'Glasögonen på. Klicka på Process och Start, och tryck på Start/Stop på styrdosan när det står Ready.', 'dosa'],
+      ['Fyll på', 'Lägg nya bitar till höger, utanför det område där lasern arbetar. De får inte ligga vid kanten, röra varandra eller överlappa.', 'band', 'Håll händerna borta från laserområdet.'],
+      ['Stoppa', 'Bandet stannar självt när det inte har hittat något fem gånger i rad. Vill du stoppa tidigare trycker du två gånger på Start/Stop.', 'dosa']],
+    'Strul': [
+      ['Den startar inte', 'Kolla i tur och ordning: är nödstoppet utvridet, är strömmen på och är höljet helt stängt?', 'nod'],
+      ['Det blir inget märke', 'Ofta är det fel laser: blå till trä, infraröd till metall. Kolla också skärpan och att motivet har fått styrka och hastighet.', 'lins'],
+      ['Suddigt eller svagt', 'Ställ in skärpan igen. Blir det inte bättre kan linsen vara smutsig. Hämta läraren eller en annan kunnig elev.', 'lins'],
+      ['Den skär inte igenom', 'Kolla skärpan. Sänk sedan hastigheten lite och prova på en spillbit.', 'platta', 'Långsammare betyder varmare. Titta noga efter eld.'],
+      ['Det läcker rök', 'Stoppa. Fläkten eller slangen kan vara igensatt av damm. Hämta läraren eller en annan kunnig elev.', 'bak', 'Kör inte vidare.']],
+    'Städa': [
+      ['Kolla att inget glöder', 'Titta i materialet, på bottenplattan och i spillet. Släng inget varmt i papperskorgen.', 'platta'],
+      ['Ta bort spillet', 'Samla ihop alla småbitar och torka av damm på bottenplattan. Gammalt spill kan börja brinna vid nästa körning.', 'platta'],
+      ['Kolla linsen', 'Är den smutsig rengörs den med strömmen av, en luddfri duk och lite sprit. Det gör läraren eller en annan kunnig elev.', 'lins'],
+      ['Stäng av', 'Stäng av strömmen på högra sidan, inte med nödstoppet. Dra ner höljet.', 'strom']]
+  }
+};
+const BOOKS = [X1, K1, F1,
   { name: 'Two Trees', kind: 'Bordsmodell', c: '#4a3a1c' }];
 
 const DEFS = `<defs><radialGradient id="brass" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#f2d394"/><stop offset="1" stop-color="#b27c34"/></radialGradient><pattern id="h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><path d="M0 0V5" stroke="#2b1b0e" stroke-width=".9" opacity=".45"/></pattern></defs>`;
@@ -209,6 +263,30 @@ const FILFIG = `<svg viewBox="0 0 420 470" role="img" aria-label="Genomskuren ut
 <g class="part" data-p="tathet"><rect class="l w" x="14" y="386" width="54" height="54"/><path class="l t" d="M32.0 386V440M14 404.0H68M50.0 386V440M14 422.0H68"/><text class="lb" x="41.0" y="459">10 %</text><rect class="l w" x="82" y="386" width="54" height="54"/><path class="l t" d="M92.8 386V440M82 396.8H136M103.6 386V440M82 407.6H136M114.4 386V440M82 418.4H136M125.2 386V440M82 429.2H136"/><text class="lb" x="109.0" y="459">20 %</text><rect class="l w" x="150" y="386" width="54" height="54"/><path class="l t" d="M156.0 386V440M150 392.0H204M162.0 386V440M150 398.0H204M168.0 386V440M150 404.0H204M174.0 386V440M150 410.0H204M180.0 386V440M150 416.0H204M186.0 386V440M150 422.0H204M192.0 386V440M150 428.0H204M198.0 386V440M150 434.0H204"/><text class="lb" x="177.0" y="459">40 %</text></g><g class="part" data-p="monster"><rect class="l w" x="218" y="386" width="54" height="54"/><path class="l t" d="M228.8 386V440M218 396.8H272M239.6 386V440M218 407.6H272M250.4 386V440M218 418.4H272M261.2 386V440M218 429.2H272"/><text class="lb" x="245.0" y="459">Grid</text><rect class="l w" x="286" y="386" width="54" height="54"/><path class="l t" d="M286 390.5q4.5 -8 9 0q4.5 8 9 0q4.5 -8 9 0q4.5 8 9 0q4.5 -8 9 0q4.5 8 9 0M286 399.5q4.5 8 9 0q4.5 -8 9 0q4.5 8 9 0q4.5 -8 9 0q4.5 8 9 0q4.5 -8 9 0M286 408.5q4.5 -8 9 0q4.5 8 9 0q4.5 -8 9 0q4.5 8 9 0q4.5 -8 9 0q4.5 8 9 0M286 417.5q4.5 8 9 0q4.5 -8 9 0q4.5 8 9 0q4.5 -8 9 0q4.5 8 9 0q4.5 -8 9 0M286 426.5q4.5 -8 9 0q4.5 8 9 0q4.5 -8 9 0q4.5 8 9 0q4.5 -8 9 0q4.5 8 9 0M286 435.5q4.5 8 9 0q4.5 -8 9 0q4.5 8 9 0q4.5 -8 9 0q4.5 8 9 0q4.5 -8 9 0"/><text class="lb" x="313.0" y="459">Gyroid</text><rect class="l w" x="354" y="386" width="54" height="54"/><path class="l t" d="M354 402L374 416L370 440M374 416L388 398L384 386M388 398L408 408"/><text class="lb" x="381.0" y="459">Lightning</text></g>
 ${pins([['platta', 210, 306], ['hang', 64, 112], ['stod', 84, 262], ['tathet', 109, 386], ['monster', 313, 386], ['vagg', 356, 84], ['brim', 262, 304]])}</svg>`;
 
+const lasern = (kant, sak, siffror) => `<svg viewBox="0 0 420 470" role="img" aria-label="Förenklad ritning av lasern framifrån">${DEFS}
+<ellipse cx="210" cy="416" rx="180" ry="9" fill="#2b1b0e" opacity=".28"/>
+<g class="part" data-p="bak"><path class="l s" d="M312 330H350Q378 330 378 300V210Q378 186 398 186V206Q396 208 396 222V304Q396 350 350 350H312z"/><path class="l t" d="M330 330V350M344 330V350M379 296H396M378 276H396M378 256H396M378 236H396"/></g>
+<path class="l s" d="M104 70Q104 58 116 58H302Q314 58 314 70V392H104z"/><path d="M104 60H314V392H104z" fill="url(#h)"/>
+<path d="M124 214H294V384H124z" fill="#8a7450"/><path d="M124 214H294V384H124z" fill="url(#h)"/>
+<g class="part" data-p="platta"><path class="l d" d="M92 384H326V402H92z"/><path class="l t" d="M108 390H310" stroke-dasharray="1 12"/></g>
+<path class="l w" d="M124 76H294V214H124z"/><path class="l t" d="M140 196V208M152 196V208M164 196V208M176 196V208M242 196V208M254 196V208M266 196V208M278 196V208"/>
+<g class="part" data-p="lins"><path class="l d" d="M184 214H234L226 228H192z"/><path class="l t" d="M209 230V${kant}" stroke-dasharray="6 5"/></g>
+${sak}
+<g class="part" data-p="holje"><path d="M116 66H302V${kant - 6}H116z" fill="#5f7d3a" opacity=".24"/><path class="l" d="M116 66H302V${kant - 6}H116z"/><path class="l w" d="M186 ${kant - 24}H232V${kant - 14}H186z"/></g>
+<g class="part" data-p="nod"><path class="l d" d="M314 236H324V268H314z"/><path class="l s" d="M324 232H334Q342 252 334 272H324z"/></g>
+<g class="part" data-p="strom"><path class="l w" d="M314 288H324V312H314z"/></g>
+<g class="part" data-p="dosa"><path class="l" d="M104 372C60 372 56 392 58 420"/><path class="l d" d="M22 414H128L138 456H12z"/><path d="M32 420H94L97 444H27z" fill="#d9c79e"/><path class="l t" d="M104 422H118M106 430H121"/><path class="l w" d="M20 446H130L133 453H17z"/></g>
+${pins(siffror)}</svg>`;
+const LPIN = [['holje', 116, 92], ['lins', 209, 190], ['platta', 92, 380], ['nod', 340, 236], ['strom', 336, 302], ['dosa', 128, 420], ['bak', 388, 176]];
+F1.fig = lasern(384, '<path class="l w" d="M160 374H262V384H160z"/><path class="l t" d="M184 379H236"/>', LPIN);
+F1.extra = {
+  Axel: { fig: lasern(318, '<g class="part" data-p="axel"><path class="l d" d="M136 326H160V384H136z"/><path class="l s" d="M160 336H172V368H160z"/><path class="l w" d="M172 322H262Q270 322 270 332V372Q270 382 262 382H172z"/><path class="l t" d="M190 322V382M200 340H244M200 352H244M200 364H232"/><path class="l" d="M136 372C108 372 100 344 104 330"/></g>', [...LPIN, ['axel', 148, 312]]), del: { ...F1.del, axel: 'Rotationsaxeln med ett runt föremål' } },
+  Band: { fig: lasern(346, '<g class="part" data-p="band"><path class="l d" d="M34 362H386Q398 362 398 373T386 384H34Q22 384 22 373T34 362z"/><circle class="l w" cx="36" cy="373" r="6"/><circle class="l w" cx="384" cy="373" r="6"/><path class="l w" d="M52 351H84V362H52zM118 351H150V362H118zM193 351H225V362H193zM268 351H300V362H268zM346 351H378V362H346z"/><path class="l t" d="M250 340H222M228 335L222 340L228 345"/></g>', LPIN.map((p) => p[0] === 'platta' ? ['platta', 84, 402] : p[0] === 'dosa' ? ['dosa', 138, 432] : p).concat([['band', 362, 346]])), del: { ...F1.del, band: 'Bandet, bitarna går från höger till vänster' } }
+};
+[X1, K1].forEach((b) => { b.extra = { Filen: { fig: FILFIG, del: FILDEL } }; });
+const TITEL = { Filament: 'Byta filament', Filen: 'Förbered filen', Material: 'Välj material', Axel: 'Runda saker med rotationsaxeln', Band: 'Många likadana med bandet' };
+const LANK = { Filen: 'Stöd, infill och brim', Filament: 'Byta filament', Material: 'Välj material' };
+
 const $ = (s) => document.querySelector(s), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const slug = (s) => s.toLowerCase().replace(/å|ä/g, 'a').replace(/ö/g, 'o').replace(/ /g, '-');
 let book = null, tab = '', at = 0, shown = ''; // at = -1 är listan med alla steg
@@ -220,13 +298,13 @@ function route() {
   const K = Object.keys(book.kapitel); tab = K.find((k) => slug(k) === t) || K[0]; const L = book.kapitel[tab]; at = parseInt(n) ? Math.max(0, Math.min(L.length - 1, parseInt(n) - 1)) : -1;
   document.title = book.name + ' · AFTN';
   if (was !== book) { $('#name').textContent = book.name; $('#sub').textContent = book.sub;  }
-  const F = tab === 'Filen' ? FILFIG : book.fig, del = tab === 'Filen' ? FILDEL : book.del;
+  const { fig: F, del } = book.extra?.[tab] || book;
   if (shown !== F) { shown = F; $('#fig').innerHTML = F; document.querySelectorAll('.pin').forEach((p) => { p.setAttribute('aria-label', del[p.dataset.p]); p.onclick = () => find(p.dataset.p); p.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); find(p.dataset.p); } }; }); }
   $('#tabs').replaceChildren(...K.map((k) => { const b = el('button', '', k); b.setAttribute('aria-pressed', k === tab); b.onclick = () => go(book.id, k, -1); return b; }));
   const part = at < 0 ? '' : L[at][2]; document.querySelectorAll('[data-p]').forEach((p) => p.classList.toggle('on', p.dataset.p === part)); $('#cap').textContent = part ? del[part] : at < 0 ? 'Tryck på ett steg för att slå upp det.' : 'Det här steget gör du vid datorn.';
-  const B = $('#body'); B.replaceChildren(el('h2', '', tab === 'Filament' ? 'Byta filament' : tab === 'Filen' ? 'Förbered filen' : tab));
+  const B = $('#body'); B.replaceChildren(el('h2', '', TITEL[tab] || tab));
   if (at < 0) { const u = el('ol', 'all'); L.forEach((s, i) => { const b = el('button'); b.append(el('i', '', i + 1), el('span', '', s[0])); b.onclick = () => go(book.id, tab, i); const li = el('li'); li.append(b); u.append(li); }); B.append(u); }
-  else { const [h, p, , w, x] = L[at], s = el('div', 'step'), d = el('div'); d.append(el('h3', '', h), el('p', '', p)); if (typeof x === 'string') { const b = el('button', 'lnk', (x === 'Filen' ? 'Stöd, infill och brim' : 'Byta filament') + ' ›'); b.onclick = () => go(book.id, x, -1); d.append(b); } s.append(el('div', 'no', at + 1), d); B.append(s); if (Array.isArray(x)) { const t = el('table'); x.forEach((q, i) => { const tr = el('tr'); q.forEach((c, j) => tr.append(el(i && j ? 'td' : 'th', '', c))); t.append(tr); }); B.append(t); } if (w) B.append(el('p', 'warn', w)); }
+  else { const [h, p, , w, x] = L[at], s = el('div', 'step'), d = el('div'); d.append(el('h3', '', h), el('p', '', p)); if (typeof x === 'string') { const b = el('button', 'lnk', LANK[x] + ' ›'); b.onclick = () => go(book.id, x, -1); d.append(b); } s.append(el('div', 'no', at + 1), d); B.append(s); if (Array.isArray(x)) { const t = el('table'); x.forEach((q, i) => { const tr = el('tr'); q.forEach((c, j) => tr.append(el(i && j ? 'td' : 'th', '', c))); t.append(tr); }); B.append(t); } if (w) B.append(el('p', 'warn', w)); }
   const last = at === L.length - 1, nk = K[K.indexOf(tab) + 1]; $('#where').hidden = at < 0; $('#where').textContent = `${at + 1} av ${L.length}, visa alla`; $('#where').onclick = () => go(book.id, tab, -1);
   $('#prev').disabled = at < 0; $('#prev').onclick = () => go(book.id, tab, at - 1); $('#next').textContent = at < 0 ? 'Börja ›' : last && nk ? nk + ' ›' : 'Nästa ›'; $('#next').disabled = last && !nk; $('#next').onclick = () => (last ? go(book.id, nk, -1) : go(book.id, tab, at + 1)); fit();
 }
