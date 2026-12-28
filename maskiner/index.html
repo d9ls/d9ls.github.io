@@ -16,7 +16,7 @@ a{color:inherit}h1,h2,h3,p{margin:0;font-weight:400}
 :focus-visible{outline:2px solid var(--pale);outline-offset:3px;border-radius:3px}
 .pg :focus-visible{outline-color:var(--red)}
 #top{position:absolute;left:clamp(14px,4vw,48px);right:14px;top:4px;height:46px;display:flex;align-items:center;gap:20px}
-#top a,#top button{min-height:44px;display:flex;align-items:center;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+#top a,#top button{white-space:nowrap;min-height:44px;display:flex;align-items:center;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
 [hidden]{display:none!important}
 /* Hyllan */
 #shelf{position:absolute;inset:50px 0 0;display:flex;flex-direction:column;padding:0 clamp(16px,4vw,52px) 24px}
@@ -26,6 +26,7 @@ a{color:inherit}h1,h2,h3,p{margin:0;font-weight:400}
 .cover::after{content:"";position:absolute;inset:9px 9px 9px 19px;border:1px solid rgba(226,184,112,.55);border-radius:2px;pointer-events:none}
 .cover b{display:block;font-weight:400;font-size:clamp(20px,2.1vw,29px);line-height:1.05;overflow-wrap:anywhere;padding:6px 4px 0}.cover i{padding:0 4px;font-size:16px;line-height:1.15}.cover em{padding:0 4px 6px;font-style:normal;font-size:16px;color:#e9bf78}
 button.cover:hover{transform:translateY(-10px)}div.cover{filter:saturate(.45) brightness(.72)}
+#avd{display:flex;gap:10px;margin-top:12px}#avd button{min-height:44px;padding:0 16px;border:1px solid #8b6a3c;border-radius:6px;font-size:19px}#avd button[aria-pressed=true]{background:#dcc79c;color:var(--ink)}
 /* Boken */
 #book{position:absolute;inset:52px clamp(8px,4vw,48px) 62px;display:grid;grid-template-columns:1fr 1fr;color:var(--ink);box-shadow:0 22px 60px #000}
 .pg{position:relative;min-width:0;min-height:0;display:flex;flex-direction:column;padding:clamp(10px,3vh,28px) clamp(14px,2.6vw,38px) clamp(6px,1.6vh,16px)}
@@ -40,7 +41,7 @@ button.cover:hover{transform:translateY(-10px)}div.cover{filter:saturate(.45) br
 .step h3{font-size:1.45em;line-height:1.05;margin-bottom:.35em}.step p+p{margin-top:.5em}
 .warn{margin-top:.8em;border:2px solid var(--red);color:var(--red);padding:.4em .7em .5em;transform:rotate(-.6deg)}
 .all{list-style:none;margin:0;padding:0;font-size:.92em}.all button{display:grid;grid-template-columns:1.6em 1fr;width:100%;padding:.3em 0;border-bottom:1px dotted #7d5f35}.all i{font-style:normal;color:var(--red)}.all button:hover{background:rgba(107,33,21,.1)}
-#nav{display:flex;justify-content:space-between;align-items:center;gap:8px}#nav button{min-height:44px;padding:0 6px;font-size:20px}#nav button:disabled{opacity:.3;cursor:default}#where{font-style:italic;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+#nav{display:flex;justify-content:space-between;align-items:center;gap:8px}#nav button{white-space:nowrap;min-height:44px;padding:0 6px;font-size:20px}#nav button:disabled{opacity:.3;cursor:default}#where{font-style:italic;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
 #tabs{position:absolute;left:clamp(8px,4vw,48px);right:clamp(8px,4vw,48px);bottom:12px;height:50px;display:flex;justify-content:center;gap:clamp(4px,1vw,12px)}
 #tabs button{height:44px;padding:0 clamp(7px,1.6vw,20px);background:#8b7149;color:var(--ink);border-radius:0 0 8px 8px;white-space:nowrap;font-size:clamp(15px,1.7vw,19px)}#tabs button[aria-pressed=true]{background:#dcc79c;height:50px}
 table{width:100%;border-collapse:collapse;font-size:.86em;line-height:1.15;margin-top:.6em}th,td{text-align:left;font-weight:400;padding:.28em .5em .28em 0;border-bottom:1px dotted #7d5f35;vertical-align:top}tr:first-child th{font-style:italic;color:var(--red)}.lnk{min-height:44px;margin-top:.2em;color:var(--red);text-decoration:underline;text-underline-offset:4px}
@@ -56,21 +57,23 @@ table{width:100%;border-collapse:collapse;font-size:.86em;line-height:1.15;margi
 @media(max-width:760px) and (max-height:700px) and (orientation:portrait){#book{grid-template-rows:27% 73%}#left h1{font-size:23px}}
 @media(max-height:480px){.pin circle{r:21px}.pin text{font-size:23px}.all{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}#nav button{min-height:38px}.pg{padding-top:8px}}
 @media(max-height:480px){table{margin-top:.1em;line-height:1.05}th,td{padding:.1em .5em .1em 0}.step:has(+table) .no{font-size:2em}.warn{margin-top:.4em;padding:.2em .6em .3em}}
-@media(max-width:400px){#tabs{gap:3px}#tabs button{font-size:14px;padding:0 1px}}
+@media(max-height:480px){.cover b{font-size:15.5px!important;padding:6px 0 0!important}#avd{position:absolute;right:16px;top:-2px;margin:0}}
+@media(max-width:400px){#nav button{font-size:18px;padding:0 3px}#avd button{flex:1;padding:0 8px;text-align:center}#tabs{gap:3px}#tabs button{font-size:14px;padding:0 1px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<nav id="top"><a href="https://aftn.se/#makerspace">Tillbaka till Makerspace</a><button id="toShelf" hidden>Alla handböcker</button></nav>
-<main id="shelf"><h1>Maskinparken</h1><p>En handbok per maskin. Ta ner den du behöver.</p><div id="row"></div></main>
+<nav id="top"><a href="https://aftn.se/#makerspace">Tillbaka till Makerspace</a><button id="toShelf" hidden></button><button id="other"></button></nav>
+<main id="shelf"><h1 id="sh"></h1><p id="sp"></p><div id="avd" role="group" aria-label="Avdelning" hidden></div><div id="row"></div></main>
 <main id="book" hidden><section class="pg" id="left"><h1 id="name"></h1><p class="sub" id="sub"></p><div id="fig"></div><p id="cap"></p></section>
 <section class="pg" id="right"><div id="body" aria-live="polite"></div><div id="nav"><button id="prev">‹ Förra</button><button id="where"></button><button id="next">Nästa ›</button></div></section></main>
 <div id="tabs" role="group" aria-label="Kapitel" hidden></div>
 <script>
 // Kapitlet Filen är gemensamt för 3D-skrivarna. Femte fältet i ett steg: en tabell, eller namnet på ett kapitel att länka till.
+const till = (t, h) => ({ t, h });
 const FILDEL = { platta: 'Den plana foten mot plattan', hang: 'Överhäng: delar som sticker ut i luften', stod: 'Till vänster Tree, till höger Normal', tathet: 'Samma ruta med 10, 20 och 40 procent', monster: 'Mönstren Grid, Gyroid och Lightning', vagg: 'Väggarna, modellens skal', brim: 'Brim, en tunn kant runt foten' };
 const filen = (prog, val, spara) => [
-  ['Öppna modellen', `Dra in filen (STL eller 3MF) i ${prog}. Välj ${val}.`, '', 'Fel val ger fel temperatur eller fel storlek.'],
+  ['Öppna modellen', `Dra in filen (STL eller 3MF) i ${prog}. Välj ${val}.`, '', 'Fel val ger fel temperatur eller fel storlek.', till('Kom igång med ' + prog, prog.toLowerCase().replace(' ', '-'))],
   ['Vänd den rätt', 'Lägg den största plana ytan mot plattan. Då sitter den fast bättre och behöver mindre stöd. En krok skrivs ut liggande, annars kan den spricka mellan lagren.', 'platta'],
   ['Behövs stöd?', 'Tänk på bokstäver. Y klarar sig, för armarna lutar uppåt. T behöver stöd, för armarna sticker rakt ut i luften. Flackare än ungefär 30 grader från plattan: slå på Enable support.', 'hang'],
   ['Tree eller Normal', 'Tree passar figurer och runda former. Det går åt mindre plast och är lättare att ta bort. Normal passar stora, platta undersidor.', 'stod', 'On build plate only håller stödet borta från modellen. Kolla då att inget hänger fritt.'],
@@ -181,7 +184,7 @@ const F1 = {
       ['Gör ett prov först', 'Testa på en spillbit av samma material. Börja med de värden xTool Studio föreslår och ändra en sak i taget.', '']],
     'Så gör du': [
       ['Gör klart maskinen', 'Är nödstoppet intryckt vrider du det tills det hoppar ut. Slå på strömmen på högra sidan.', 'nod'],
-      ['Starta programmet', 'Koppla datorn med USB. Öppna xTool Studio, skapa ett nytt projekt och välj F1 Ultra. Välj Process on flat surface och sedan ditt material.', ''],
+      ['Starta programmet', 'Koppla datorn med USB. Öppna xTool Studio, skapa ett nytt projekt och välj F1 Ultra. Välj Process on flat surface och sedan ditt material.', '', '', till('Kom igång med xTool Studio', 'xtool-studio')],
       ['Kolla materialet', 'Du ska veta vad det är och vilken laser det ska ha. Osäker? Läs kapitlet:', 'platta', 'Aldrig PVC, vinyl eller okänd plast.', 'Material'],
       ['Lägg i det', 'Lyft höljet. Lägg materialet plant så att den blå pricken hamnar på det. Tejpa fast lätta bitar så att de inte blåser iväg.', 'platta'],
       ['Ställ in skärpan', 'Håll in Up eller Down på styrdosan tills den röda och den blå pricken ligger på varandra. Då är höjden rätt.', 'dosa'],
@@ -217,8 +220,273 @@ const F1 = {
       ['Stäng av', 'Stäng av strömmen på högra sidan, inte med nödstoppet. Dra ner höljet.', 'strom']]
   }
 };
-const BOOKS = [X1, K1, F1,
-  { name: 'Two Trees', kind: 'Bordsmodell', c: '#4a3a1c' }];
+const TTC = {
+  id: 'ttc450', name: 'TwoTrees TTC450', sub: 'CNC-fräs för trä och plast', c: '#4a3a1e', kind: 'CNC-fräs',
+  del: { spindel: 'Spindeln, motorn som snurrar fräsen', fras: 'Fräsen, det vassa verktyget', balk: 'Balken som bär spindeln', bit: 'Din bit, på offerskivan', klamma: 'Klämmorna som håller fast biten', nod: 'Nödstoppet, på styrlådan', skarm: 'Pekskärmen', lada: 'På lådans vänstra sida: strömknapp och minneskort' },
+  kapitel: {
+    'Säkerhet': [
+      ['Läraren ska ha sagt ja', 'Du ska ha fått en genomgång innan du fräser själv. Kör aldrig när du är ensam i rummet.', ''],
+      ['Glasögon och hörselskydd', 'En fräs kan gå av och flyga iväg. Alla som står nära ska ha skyddsglasögon. Maskinen låter mycket, så använd hörselskydd.', 'fras'],
+      ['Inget som kan fastna', 'Sätt upp långt hår. Ta av halsband, lösa snören och vida ärmar. Använd inte handskar när maskinen går.', 'spindel', 'Fräsen drar in tyg och hår på ett ögonblick.'],
+      ['Händerna borta', 'Stoppa spindeln och vänta tills den står helt still innan du mäter, flyttar något, byter fräs eller tar bort spån.', 'fras'],
+      ['Dammet är farligt', 'Ha dammsugare eller utsug igång hela tiden. MDF ger extra fint damm, så använd munskydd då. Blås aldrig bort spån med munnen.', 'bit'],
+      ['Stå kvar', 'Stå så att du når nödstoppet. En slö fräs eller en bana som går för långsamt kan bli så varm att träet börjar brinna.', 'nod'],
+      ['Om något går fel', 'Tryck på nödstoppet direkt. Det är bättre att stoppa en gång för mycket. Ryker eller brinner det: varna de andra och hämta läraren.', 'nod']],
+    'Fräs': [
+      ['Vilken fräs?', 'Fräsens form bestämmer hur spåret ser ut.', 'fras', '', [['Fräs', 'Bra till'], ['Rak (pinnfräs)', 'Skära ut, plana bottnar'], ['V-fräs', 'Text och gravyr'], ['Kulfräs', 'Runda 3D-former']]],
+      ['Vilket material?', 'Börja med plywood eller furu. Det är lättast att lyckas med.', 'bit', '', [['Material', 'Tänk på'], ['Plywood, furu', 'Bäst att börja med'], ['MDF', 'Munskydd och utsug'], ['Akryl', 'Smälter om det går för långsamt'], ['Aluminium', 'Bara tillsammans med läraren'], ['Stål, sten, glas', 'Nej']]],
+      ['Stäng av först', 'Stäng av strömmen innan du byter fräs. Den får inte kunna starta när du har fingrarna där.', 'lada', 'Fräsen är vass även när den står still. Håll i skaftet.'],
+      ['Välj rätt hylsa', 'Fräsen sitter i en hylsa som heter ER11. Hylsan ska ha samma mått som skaftet, till exempel 3,175 eller 6 mm. Tryck fast hylsan i muttern först.', 'spindel'],
+      ['Sätt i fräsen', 'Skjut in ungefär halva fräsen. Hylsan ska hålla om det släta skaftet, aldrig om den vassa delen.', 'fras'],
+      ['Dra åt', 'Använd båda nycklarna. Dra lätt i fräsen och känn att den sitter fast.', 'spindel', 'Lägg undan nycklarna innan du slår på strömmen.']],
+    'Filen': [
+      ['Från ritning till fräsbana', 'Rita i till exempel FreeCAD eller Fusion. Programmet gör om ritningen till en bana som fräsen följer. Filen heter G-kod och slutar på .nc.', '', '', till('Välj program', 'cam')],
+      ['Ställ in rätt fräs', 'Skriv in samma sort och diameter som fräsen du ska använda. Annars blir spåret för brett eller för smalt.', 'fras'],
+      ['Ta lite i taget', 'Fräs djupet i flera varv. Börja med halva fräsens diameter per varv. I trä med en tunn fräs är 300 mm i minuten en lugn start.', 'fras', 'För djupt i ett enda varv är det vanligaste sättet att bryta en fräs.'],
+      ['Lämna flikar', 'Ska du skära ut en form lägger du till flikar (tabs). Det är små bryggor som håller biten på plats tills du är klar. Annars kan den lossna och kastas iväg.', 'bit'],
+      ['Välj nollpunkt', 'Nollpunkten är där banan börjar. Använd bitens vänstra hörn närmast dig, och ovansidan för höjden. Kom ihåg den, du behöver den vid maskinen.', 'bit'],
+      ['Kolla banan', 'Titta på simuleringen. Allt ska få plats inom 45 × 45 cm, och banan får inte gå där klämmorna sitter.', 'klamma'],
+      ['Spara på minneskortet', 'Spara .nc-filen på maskinens microSD-kort. Ge den ett kort namn utan å, ä och ö.', 'lada']],
+    'Så gör du': [
+      ['Gör dig redo', 'Glasögon och hörselskydd på. Håret uppsatt, inga handskar. Dammsugaren på plats.', '', 'Osäker? Läs Säkerhet först.'],
+      ['Kolla filen', 'Rätt fräs, djup i flera varv och flikar? Första gången? Läs om:', '', '', 'Filen'],
+      ['Spänn fast biten', 'Lägg en offerskiva under så att du inte fräser i bordet. Sätt klämmor på flera sidor och dra åt. Ta i biten: den får inte röra sig alls.', 'klamma', 'Starta aldrig om biten sitter löst.'],
+      ['Sätt i rätt fräs', 'Det ska vara samma fräs som i filen. Så här byter du:', 'fras', '', 'Fräs'],
+      ['Slå på', 'Sätt i minneskortet. Vrid ut nödstoppet om det är intryckt. Tryck på strömknappen på lådans vänstra sida. Skärmen tänds.', 'lada'],
+      ['Kör till nollpunkten', 'Tryck på Control. Flytta fräsen till hörnet du valde i filen. Sänk den långsamt tills ett papper precis fastnar mellan fräsen och biten.', 'skarm', 'Spindeln ska stå still. Ta små steg på slutet.'],
+      ['Spara nollpunkten', 'Tryck på XY Clear och sedan Z Clear. Höj fräsen lite och ta bort papperet.', 'skarm'],
+      ['Välj fil', 'Tryck på Sculpture och välj din fil. Kolla en sista gång att inga nycklar eller andra saker ligger kvar på bordet.', 'skarm'],
+      ['Starta', 'Starta dammsugaren. Tryck på Sculpture igen. Ha handen vid nödstoppet under det första varvet och titta och lyssna.', 'nod', 'Låter det skrikigt eller hugger det: stoppa.'],
+      ['Ta loss biten', 'Vänta tills spindeln står helt still. Stäng av strömmen. Borsta bort spånen, lossa klämmorna och skär av flikarna.', 'bit']],
+    'Strul': [
+      ['Fräsen gick av', 'Nödstopp. Plocka upp alla bitar. Det beror oftast på för djupt varv, lös bit eller en fräs som sticker ut för långt.', 'fras', 'Bitarna är vassa. Ta dem inte med fingrarna.'],
+      ['Biten rör sig', 'Stoppa direkt. Spänn fast den bättre och sätt nollpunkten på nytt. Annars hamnar resten av banan fel.', 'klamma'],
+      ['Det ryker', 'Stoppa och kolla att inget glöder. Fräsen kan vara slö, eller så går den för långsamt framåt så att den gnider i stället för att skära.', 'fras', 'Kolla också dammsugaren, glöd kan leva kvar i den.'],
+      ['Den fräser på fel ställe', 'Stoppa. Oftast är nollpunkten i maskinen en annan än i filen. Kolla vilket hörn du valde och nolla om.', 'skarm'],
+      ['Inget händer', 'Kolla i tur och ordning: är nödstoppet utvridet, är strömmen på och sitter kortet i? Hittas inte filen, kolla att den slutar på .nc.', 'lada'],
+      ['Den kör in i något', 'Nödstopp. Hämta läraren eller en annan kunnig elev. Fräsen och nollpunkten måste kontrolleras innan ni kör igen.', 'nod']],
+    'Städa': [
+      ['Stäng av', 'Vänta tills spindeln står still och stäng av strömmen.', 'lada'],
+      ['Ta ur fräsen', 'Lossa den med nycklarna och lägg den i sitt fodral. Säg till om den är slö eller skadad.', 'fras'],
+      ['Dammsug', 'Dammsug bordet, balken och skruvarna. Använd borste där det sitter fast. Blås inte med munnen.', 'balk'],
+      ['Lämna den klar för nästa', 'Tomt bord och klämmorna på plats. Ta med din bit och ditt spill. Är offerskivan slut säger du till läraren.', 'klamma']]
+  }
+};
+// Programmen: två hyllor, #cad och #cam. Femte fältet kan också vara [text, adress] via till() för en länk till en annan bok.
+const BAMBU = {
+  id: 'bambu-studio', avd: 'cam', lic: 'Gratis från tillverkaren', name: 'Bambu Studio', sub: 'Programmet till Bambu Lab X1 Carbon', c: '#5a2318', kind: 'Till X1 Carbon',
+  del: { flikar: 'Flikarna Prepare, Preview och Device', panel: 'Skrivare, filament och inställningar', yta: 'Byggplattan med din modell', kor: 'Slice plate och Print plate', lager: 'Lagerreglaget' },
+  kapitel: {
+    'Installera': [
+      ['Ladda ner', 'Hämta Bambu Studio på bambulab.com, under Software. Det är gratis och finns till Windows, Mac och Linux.', '', 'Hämta alltid program från tillverkaren, inte från sidor som dyker upp i sökningen.'],
+      ['Första starten', 'Guiden frågar efter region: välj Europe. Kryssa för X1 Carbon och munstycke 0.4, och sedan de filament ni har. Säg ja till nätverkstillägget, annars kan du inte skicka till skrivaren.', '']],
+    'Anslut': [
+      ['Samma nätverk', 'Datorn och skrivaren ska vara på samma wifi. Gästnätverk fungerar ofta inte. Fråga läraren vilket nät skrivaren sitter på.', ''],
+      ['Konto eller kod?', 'Det finns två sätt att ansluta. Läraren vet vilket ni använder.', '', '', [['', 'Med konto', 'LAN Only (kod)'], ['Filen går', 'via Bambus servrar', 'direkt till skrivaren'], ['Kräver', 'samma konto som skrivaren', 'kod från skrivarens skärm'], ['Utskriftshistorik', 'Ja', 'Nej']]],
+      ['Med konto', 'Logga in i Bambu Studio med det konto som skrivaren är kopplad till. Öppna fliken Device. Skrivaren ska ligga i listan.', 'flikar'],
+      ['Med kod', 'På skrivaren: Settings och LAN Only. Där står IP-adress och kod. I programmet: Device, No printer, Bind with Access Code. Skriv in båda.', 'flikar', 'Koden fungerar som ett lösenord. Dela den inte. Ett microSD-kort måste sitta i skrivaren.'],
+      ['Kolla att det funkar', 'Under Device ska du se skrivarens temperatur och vad som sitter i AMS:en. Det kan ta upp till en minut.', 'flikar']],
+    'Första filen': [
+      ['Välj skrivare', 'Öppna Prepare. Överst i panelen väljer du X1 Carbon, munstycke 0.4 och den byggplatta som ligger i skrivaren.', 'panel'],
+      ['Hämta filamentet', 'Klicka på synkknappen vid Filament. Då visas det som sitter i AMS:en. Jämför med etiketterna på rullarna.', 'panel', 'Stämmer det inte: ändra på skrivaren innan du går vidare.'],
+      ['Lägg in modellen', 'Dra in en STL- eller 3MF-fil på plattan. Vänd den så att största plana ytan ligger nedåt.', 'yta'],
+      ['Välj inställning', '0.20 mm Standard passar det mesta. Stöd, infill och brim ställer du in i samma panel. Läs mer i handboken:', 'panel', '', till('Stöd, infill och brim', 'x1-carbon/filen/alla')],
+      ['Slice plate', 'Knappen ligger uppe till höger. Programmet räknar ut hur skrivaren ska gå och öppnar Preview.', 'kor'],
+      ['Granska', 'Dra i lagerreglaget nerifrån och upp. Börjar något i luften saknas stöd. Kolla också tid och gram.', 'lager'],
+      ['Print plate', 'Välj skrivare och kolla att varje filament pekar på rätt fack i AMS:en. Tryck på Print. Gå till skrivaren och se till att plattan är tom.', 'kor', '', till('Så gör du vid skrivaren', 'x1-carbon/sa-gor-du/alla')]],
+    'Strul': [
+      ['Skrivaren syns inte', 'Kolla att skrivaren är på och att datorn är på samma wifi. Vänta en minut och starta om programmet. Hjälper det inte: anslut med IP-adress och kod.', 'flikar'],
+      ['Utskriften startar inte', 'Använder ni LAN Only måste det sitta ett microSD-kort i skrivaren. Kolla också om skärmen på skrivaren väntar på ett svar.', 'kor'],
+      ['Varning om filament', 'Filen är gjord för en annan sort än den som sitter i. Klicka inte bort varningen. Byt sort i programmet eller byt rulle.', 'panel'],
+      ['Knappen är grå', 'Modellen ligger utanför plattan, eller så är filen inte slicad än. Flytta modellen och tryck på Slice plate igen.', 'yta']]
+  }
+};
+const CREALITY = {
+  id: 'creality-print', avd: 'cam', lic: 'Gratis från tillverkaren', name: 'Creality Print', sub: 'Programmet till Creality K1', c: '#24483a', kind: 'Till Creality K1',
+  del: { flikar: 'Flikarna för att förbereda, granska och se skrivaren', panel: 'Skrivare, filament och inställningar', yta: 'Byggplattan med din modell', kor: 'Slice plate och Send print', lager: 'Lagerreglaget' },
+  kapitel: {
+    'Installera': [
+      ['Ladda ner', 'Hämta Creality Print på creality.com/download. Det är gratis och finns till Windows och Mac.', '', 'Hämta alltid program från tillverkaren, inte från sidor som dyker upp i sökningen.'],
+      ['Första starten', 'Välj språk och region. Välj sedan K1 och munstycke 0.4 i listan.', '', 'Välj K1, inte K1 Max eller K1C. De har andra mått och inställningar.']],
+    'Anslut': [
+      ['Enklast: USB-minne', 'Med ett USB-minne behöver du inte ansluta något alls. Det fungerar alltid. Hoppa till Första filen om ni gör så.', ''],
+      ['Samma nätverk', 'Vill du skicka direkt ska datorn och skrivaren vara på samma nät. På skrivarens skärm: Settings och Network. Skriv upp IP-adressen.', ''],
+      ['Lägg till skrivaren', 'Öppna fliken Device. Sök efter skrivare i nätet, eller välj att lägga till manuellt och skriv in IP-adressen.', 'flikar']],
+    'Första filen': [
+      ['Välj skrivare', 'Överst i panelen väljer du K1 och munstycke 0.4.', 'panel'],
+      ['Välj filament', 'Välj samma sort som sitter i skrivaren. Läs på etiketten, gissa inte.', 'panel', '', till('Byta filament', 'k1/filament/alla')],
+      ['Lägg in modellen', 'Dra in en STL- eller 3MF-fil på plattan. Vänd den så att största plana ytan ligger nedåt.', 'yta'],
+      ['Välj inställning', '0.20 mm passar det mesta. Stöd, infill och brim ställer du in i samma panel. Läs mer i handboken:', 'panel', '', till('Stöd, infill och brim', 'k1/filen/alla')],
+      ['Slice plate', 'Knappen ligger nere till höger. Programmet räknar ut hur skrivaren ska gå och visar resultatet.', 'kor'],
+      ['Granska', 'Dra i lagerreglaget nerifrån och upp. Börjar något i luften saknas stöd. Kolla också tid och gram.', 'lager'],
+      ['Spara på USB-minne', 'Klicka på pilen bredvid Send print och välj Export G-code. Välj USB-minnet och spara. Mata ut minnet innan du drar ur det.', 'kor', '', till('Så gör du vid skrivaren', 'k1/sa-gor-du/alla')],
+      ['Eller skicka direkt', 'Klicka på Send print, välj skrivaren i listan och tryck på One-click Print. Kolla först att plattan är tom.', 'kor']],
+    'Strul': [
+      ['Skrivaren hittas inte', 'Kolla att båda är på samma nät och att IP-adressen inte har ändrats. Går det inte: använd USB-minne.', 'flikar'],
+      ['Filen syns inte', 'Filen på minnet ska sluta på .gcode. En STL kan skrivaren inte läsa. Prova annars ett annat minne.', ''],
+      ['Slice går inte', 'Du måste ha valt en skrivare, och modellen måste ligga helt på plattan.', 'yta'],
+      ['Måtten blir fel', 'Är modellen pytteliten eller enorm är filen ofta gjord i tum. Skala om den tills måtten stämmer.', 'yta']]
+  }
+};
+const XTOOL = {
+  id: 'xtool-studio', avd: 'cam', lic: 'Gratis från tillverkaren', name: 'xTool Studio', sub: 'Programmet till xTool F1 Ultra', c: '#28324a', kind: 'Till xTool F1 Ultra',
+  del: { enhet: 'Select device, här ansluter du lasern', ritverktyg: 'Verktygen för bild, text och former', yta: 'Ritytan, med en bild av materialet', panel: 'Läge, material och värden', kor: 'Process' },
+  kapitel: {
+    'Installera': [
+      ['Ladda ner', 'Hämta xTool Studio på xtool.com/pages/software. Det är gratis och finns till Windows och Mac.', '', 'Hämta inte xTool Creative Space (XCS). Det är det gamla programmet och uppdateras inte längre.'],
+      ['Klarar datorn det?', 'Du behöver minst Windows 10 eller macOS 11 och 8 GB minne. Med 16 GB går det smidigare.', ''],
+      ['Byt språk', 'Klicka på kugghjulet uppe till höger och välj Settings. Språket ligger under General.', '']],
+    'Anslut': [
+      ['Koppla in kabeln', 'Slå på lasern och koppla datorn med USB-kabeln. Den går in på maskinens högra sida.', ''],
+      ['Välj lasern', 'Klicka på New project. Klicka sedan på Select device till höger, Connect Device och namnet på lasern.', 'enhet'],
+      ['Wifi, om ni vill', 'När kabeln sitter i: öppna Device settings, Basic info och Wi-Fi setting. Välj nät. Sedan kan ni ansluta utan kabel, om datorn är på samma nät.', 'enhet'],
+      ['Kolla skydden', 'Under Device settings ska de här vara på: Flame alarm, Stops when moved och Stops when enclosure opened.', 'enhet', 'Stäng aldrig av dem. De stoppar lasern vid eld, om den flyttas eller om höljet öppnas.']],
+    'Första filen': [
+      ['Välj läge', 'Till höger väljer du Process on flat surface för platta saker. För axeln och bandet finns egna lägen.', 'panel'],
+      ['Välj material', 'Klicka på Unknown Material och välj ditt material. Då fylls värdena i. De är gjorda för xTools egna material, så gör ett prov på en spillbit.', 'panel', 'Aldrig PVC, vinyl eller okänd plast.', till('Välj material', 'f1-ultra/material/alla')],
+      ['Hämta bilden', 'Lägg i materialet och ställ in skärpan på maskinen. Klicka på Refresh background. Nu ser du materialet på ritytan.', 'yta'],
+      ['Rita eller hämta motiv', 'Använd verktygen till vänster för text, former och bilder. Håll motivet innanför materialets kant.', 'ritverktyg'],
+      ['Ställ in varje del', 'Klicka på en del av motivet. Välj blå eller infraröd laser, styrka och hastighet. Gör om det för varje del.', 'panel', 'En del utan värden blir inte gjord.'],
+      ['Process', 'Klicka på Process och titta på förhandsvisningen. Resten gör du vid maskinen, med höljet stängt:', 'kor', '', till('Så gör du vid lasern', 'f1-ultra/sa-gor-du/alla')]],
+    'Strul': [
+      ['Lasern hittas inte', 'Är lasern på? Sitter kabeln i ordentligt? Starta om både lasern och programmet, och kolla att du har senaste versionen.', 'enhet'],
+      ['En del av motivet saknas', 'Den delen har inga värden, eller ligger utanför ytan. Klicka på den och kolla i panelen.', 'panel'],
+      ['Motivet hamnar snett', 'Skärpan måste ställas in före Refresh background. Gör båda igen, i den ordningen.', 'yta']]
+  }
+};
+const GRONT = { lage: 'Menyn där du byter arbetsbänk', band: 'Verktygsraden', trad: 'Listan med allt du har gjort', yta: 'Modellen' };
+const FREECAD = {
+  id: 'freecad', avd: 'cad', lic: 'Öppen källkod', name: 'FreeCAD', sub: 'Rita 3D-delar med exakta mått', c: '#5a2318', kind: '3D-delar till skrivare och fräs', del: GRONT,
+  kapitel: {
+    'Installera': [
+      ['Ladda ner', 'Hämta FreeCAD på freecad.org. Det är öppen källkod, helt gratis och kräver inget konto. Det finns till Windows, Mac och Linux.', ''],
+      ['Så är det uppbyggt', 'FreeCAD är indelat i arbetsbänkar. Varje bänk har sina egna verktyg. Du behöver bara två: Part Design för att rita och CAM för att fräsa.', 'lage', 'Hittar du inte ett verktyg står du nästan alltid i fel bänk.']],
+    'Rita': [
+      ['Börja en ny del', 'Skapa ett nytt dokument. Välj bänken Part Design i listan och klicka på Create body.', 'lage'],
+      ['Börja en skiss', 'Klicka på Create sketch och välj XY-planet. Nu ritar du platt, rakt uppifrån.', 'band'],
+      ['Rita och sätt mått', 'Rita formen med linjer, rektanglar och cirklar. Ge varje del ett mått i millimeter. När allt är låst blir skissen grön.', 'yta', 'Linjerna måste sitta ihop hela vägen runt.'],
+      ['Gör den tjock', 'Stäng skissen. Klicka på Pad och skriv in höjden.', 'band'],
+      ['Gör hål', 'Klicka på en yta och välj Create sketch. Rita en cirkel med mått, stäng skissen och klicka på Pocket. Through all går rakt igenom.', 'band'],
+      ['Ändra i efterhand', 'Dubbelklicka på ett steg i listan för att ändra måttet. Resten följer med. Spara ofta.', 'trad']],
+    'Exportera': [
+      ['Välj format', 'Markera din Body i listan. Välj sedan File och Export.', 'trad', '', [['Till', 'Format'], ['3D-skrivaren', '3MF eller STL'], ['Lasern', 'SVG eller DXF'], ['Fräsen', 'Stanna i FreeCAD']]],
+      ['Vidare till CAM', 'Nu öppnar du filen i programmet som hör till din maskin.', '', '', till('Alla CAM-program', 'cam')]],
+    'Strul': [
+      ['Pad går inte', 'Skissen är inte sluten. Leta efter ett hörn där två linjer inte sitter ihop.', 'yta'],
+      ['Skissen blir röd', 'Två mått säger emot varandra. Ta bort det senaste måttet du lade till.', 'yta'],
+      ['Verktyget är borta', 'Du står i fel arbetsbänk. Byt i listan.', 'lage'],
+      ['Filen blir tom', 'Inget var markerat när du exporterade. Klicka på din Body i listan och gör om.', 'trad']]
+  }
+};
+const INKSCAPE = {
+  id: 'inkscape', avd: 'cad', lic: 'Öppen källkod', name: 'Inkscape', sub: 'Rita platta motiv till lasern', c: '#28324a', kind: 'Platta motiv till lasern',
+  del: { matt: 'Raden med läge och mått', ritverktyg: 'Verktygen för former, linjer och text', yta: 'Ritytan', panel: 'Färger, linjer och inställningar' },
+  kapitel: {
+    'Installera': [
+      ['Ladda ner', 'Hämta Inkscape på inkscape.org. Det är öppen källkod, helt gratis och kräver inget konto. Det finns till Windows, Mac och Linux.', ''],
+      ['Ställ in millimeter', 'Öppna File och Document Properties. Välj mm som enhet och skriv in materialets mått som sidstorlek.', 'panel', 'Glömmer du det här får motivet ofta fel storlek i lasern.']],
+    'Rita': [
+      ['Former och text', 'Verktygen ligger till vänster. Håll ner Ctrl när du drar, så blir cirkeln rund och rektangeln kvadratisk.', 'ritverktyg'],
+      ['Sätt exakta mått', 'Markera en form och skriv in bredd och höjd i raden ovanför ritytan. Kolla att det står mm.', 'matt'],
+      ['Gör linjer av en bild', 'Dra in bilden och markera den. Välj Path och Trace Bitmap. Ta bort originalbilden efteråt. Tydliga svartvita bilder fungerar bäst.', 'yta', 'Använd egna bilder eller sådana du får använda.'],
+      ['Sätt ihop former', 'Markera former som går in i varandra och välj Path och Union. Annars skär lasern linjerna där de korsas.', 'yta'],
+      ['Gör text till former', 'Markera texten och välj Path och Object to Path. Då ser den likadan ut i alla datorer.', 'yta', 'Spara en kopia först. Efteråt går texten inte att skriva om.']],
+    'Exportera': [
+      ['Spara som SVG', 'Välj File, Save As och Plain SVG. Den går att öppna direkt i xTool Studio.', '', '', till('Vidare i xTool Studio', 'xtool-studio/forsta-filen/alla')],
+      ['Till fräsen: DXF', 'Välj File, Save As och Desktop Cutting Plotter (DXF). Välj mm. Filen kan du öppna i FreeCAD eller Fusion.', '']],
+    'Strul': [
+      ['Fel storlek', 'Mät en sak i xTool Studio. Stämmer den inte är dokumentet i pixlar. Byt till mm i Document Properties och spara igen.', 'panel'],
+      ['Texten ser konstig ut', 'Du glömde Object to Path. Gå tillbaka till kopian och gör det steget.', 'yta'],
+      ['Linjen bränns två gånger', 'Två former ligger ovanpå varandra. Klicka på en, flytta den och se om det finns en till under.', 'yta']]
+  }
+};
+const FUSIONCAD = {
+  id: 'fusion', avd: 'cad', lic: 'Gratis för skolan', name: 'Fusion', sub: 'Rita 3D-delar, från Autodesk', c: '#4a3a1e', kind: '3D-delar, rita och fräs i samma program', del: { ...GRONT, lage: 'Menyn där du byter mellan Design och Manufacture' },
+  kapitel: {
+    'Installera': [
+      ['Skaffa licensen', 'Logga in på autodesk.com/education med skolans Autodesk-konto. Fusion är gratis för elever och lärare, men inte öppen källkod.', '', 'Du måste ha ett konto och internet. Vill du slippa det: välj FreeCAD.'],
+      ['Installera', 'Ladda ner och logga in i programmet. Kolla att det står mm som enhet under Document Settings i listan till vänster.', 'trad']],
+    'Rita': [
+      ['Börja en skiss', 'Klicka på Create Sketch och välj ett plan. Rita formen med linjer, rektanglar och cirklar.', 'band'],
+      ['Sätt mått', 'Tryck på D, klicka på en linje och skriv måttet i millimeter. Blå linjer är lösa, svarta är låsta.', 'yta'],
+      ['Gör den tjock', 'Klicka på Finish Sketch. Tryck på E, klicka på formen och skriv in höjden.', 'band'],
+      ['Gör hål', 'Rita en cirkel på en yta. Tryck på E och dra nedåt genom delen. Då väljer Fusion Cut.', 'yta'],
+      ['Mått med namn', 'Under Modify och Change Parameters kan du ge mått egna namn, till exempel tjocklek. Ändra ett värde så följer allt med.', 'band']],
+    'Exportera': [
+      ['Till 3D-skrivaren', 'Högerklicka på din del i listan och välj Save As Mesh. Välj 3MF.', 'trad', '', till('Alla CAM-program', 'cam')],
+      ['Till lasern', 'Högerklicka på skissen i listan och välj Save As DXF. Öppna filen i xTool Studio.', 'trad', '', till('Vidare i xTool Studio', 'xtool-studio/forsta-filen/alla')],
+      ['Till fräsen', 'Stanna i Fusion och byt till Manufacture.', 'lage', '', till('Vidare i Fusion CAM', 'fusion-cam')]],
+    'Strul': [
+      ['E gör ingenting', 'Formen är inte sluten. En sluten form får en svag färg inuti. Leta efter en glipa.', 'yta'],
+      ['Allt flyttar sig', 'Skissen saknar mått. Lås linjerna med mått tills de är svarta.', 'yta'],
+      ['Licensen har gått ut', 'Skollicensen måste förnyas ibland. Logga in på autodesk.com/education och förnya den.', '']]
+  }
+};
+const FREECAM = {
+  id: 'freecad-cam', avd: 'cam', lic: 'Öppen källkod', name: 'FreeCAD CAM', sub: 'Gör fräsbanor till TwoTrees TTC450', c: '#5a2318', kind: 'Till TTC450', del: { ...GRONT, trad: 'Listan med ditt Job, fräsen och banorna', yta: 'Din bit och fräsbanan' },
+  kapitel: {
+    'Fräsbanan': [
+      ['Byt till CAM', 'Öppna din del i FreeCAD och välj arbetsbänken CAM i listan. Har du inte ritat än?', 'lage', '', till('Rita i FreeCAD', 'freecad/rita/alla')],
+      ['Gör ett Job', 'Välj CAM och Job, och markera din del. Allt som hör till fräsningen samlas i ditt Job.', 'band'],
+      ['Skriv in biten', 'Under Setup skriver du in måtten på din riktiga bit (Stock). Sätt nollpunkten på ovansidan, i vänstra hörnet närmast dig.', 'yta', 'Mät biten med skjutmått. Gissa inte tjockleken.'],
+      ['Välj grbl', 'Under Output väljer du grbl som Processor och ger filen ett namn som slutar på .nc.', 'trad'],
+      ['Lägg in fräsen', 'Välj din fräs i biblioteket. Kolla diametern. Skriv in hastigheten, till exempel 300 mm i minuten i trä.', 'trad'],
+      ['Välj bana', 'Klicka på ytan eller kanten du vill fräsa och välj sedan bana.', 'band', '', [['Du vill', 'Välj'], ['Tömma en yta', 'Pocket Shape'], ['Skära runt en form', 'Profile'], ['Gravera en linje', 'Engrave']]],
+      ['Ta lite i taget', 'Sätt Step Down till halva fräsens diameter. Då går den ner i flera varv.', 'trad'],
+      ['Lägg till flikar', 'Ska biten skäras loss: markera banan och välj Path Dressup och Tag. Då blir det små bryggor som håller biten kvar.', 'yta'],
+      ['Simulera', 'Starta CAM Simulator och spela upp. Ser det fel ut här blir det fel i maskinen också.', 'yta'],
+      ['Post Process', 'Klicka på Post Process och spara .nc-filen. Lägg den på maskinens minneskort.', 'band', '', till('Så gör du vid fräsen', 'ttc450/sa-gor-du/alla')]],
+    'Strul': [
+      ['Banan blir tom', 'Du markerade fel sak. Klicka på bottnen av en ficka för Pocket Shape och på ytterkanten för Profile.', 'yta'],
+      ['Den går på fel sida', 'Kolla inställningen Cut Side i banan. Outside skär runt en form, Inside skär ur ett hål.', 'trad'],
+      ['Maskinen läser inte filen', 'Kolla att grbl är valt under Output och att filen slutar på .nc.', 'trad']]
+  }
+};
+const FUSIONCAM = {
+  id: 'fusion-cam', avd: 'cam', lic: 'Gratis för skolan', name: 'Fusion CAM', sub: 'Gör fräsbanor till TwoTrees TTC450', c: '#4a3a1e', kind: 'Till TTC450',
+  del: { lage: 'Menyn där du byter till Manufacture', band: 'Verktygsraden: Setup, 2D, Simulate och Post Process', trad: 'Listan med dina steg', yta: 'Din bit och fräsbanan' },
+  kapitel: {
+    'Fräsbanan': [
+      ['Byt till Manufacture', 'Öppna din ritning i Fusion. Uppe till vänster står det Design. Byt till Manufacture. Har du inte ritat än?', 'lage', '', till('Rita i Fusion', 'fusion/rita/alla')],
+      ['Gör en Setup', 'Klicka på Setup. Skriv in måtten på din riktiga bit under Stock. Sätt nollpunkten på ovansidan, i vänstra hörnet närmast dig.', 'band', 'Mät biten med skjutmått. Gissa inte tjockleken.'],
+      ['Lägg in fräsen', 'Öppna Tool Library och lägg till din fräs: sort, diameter och antal skär. Spara den, så finns den nästa gång.', 'band'],
+      ['Välj bana', 'Banorna ligger under 2D.', 'band', '', [['Du vill', 'Välj'], ['Tömma en yta', '2D Pocket'], ['Skära runt en form', '2D Contour'], ['Gravera en linje', 'Trace'], ['Gravera med V-fräs', 'Engrave']]],
+      ['Ta lite i taget', 'Slå på Multiple Depths under Passes. Skriv in halva fräsens diameter som största djup. Börja med 300 mm i minuten i trä.', 'trad'],
+      ['Lägg till flikar', 'Ska biten skäras loss kryssar du i Tabs i 2D Contour. Minst tre flikar runt om.', 'yta'],
+      ['Simulera', 'Klicka på Simulate och spela upp. Rött betyder krock. Rätta felet, gissa inte att det går bra.', 'yta'],
+      ['Post Process', 'Välj grbl som Post och mm som enhet. Spara. Filen ska sluta på .nc. Lägg den på maskinens minneskort.', 'band', '', till('Så gör du vid fräsen', 'ttc450/sa-gor-du/alla')]],
+    'Strul': [
+      ['Måtten blir fel', 'Kolla att både ritningen och Post Process är i millimeter, inte tum.', 'band'],
+      ['Maskinen läser inte filen', 'Filen ska vara gjord med grbl som Post och sluta på .nc. Gör om Post Process.', 'band'],
+      ['Biten lossnade', 'Lägg till flikar (Tabs) i 2D Contour och spänn fast biten på fler ställen.', 'yta']]
+  }
+};
+const CANDLE = {
+  id: 'candle', avd: 'cam', lic: 'Öppen källkod', name: 'Candle', sub: 'Kör TwoTrees TTC450 från datorn', c: '#24483a', kind: 'Kör TTC450 via USB',
+  del: { yta: 'Banan i 3D', kod: 'G-koden, rad för rad', knappar: 'Knappar för att flytta och nolla', kor: 'Open och Send' },
+  kapitel: {
+    'Installera': [
+      ['Behöver du Candle?', 'Oftast inte. Det enklaste är att lägga filen på minneskortet och starta på fräsens skärm. Candle är bra när du vill se banan medan fräsen går.', '', '', till('Utan dator', 'ttc450/sa-gor-du/alla')],
+      ['Ladda ner', 'Candle är öppen källkod och finns på github.com/Denvi/Candle, under Releases. Det följer också med på fräsens minneskort.', ''],
+      ['Drivrutinen', 'Hittar datorn inte fräsen behöver du drivrutinen CH340. Den gör att USB-kabeln fungerar.', '']],
+    'Anslut': [
+      ['Koppla in', 'Slå på fräsen och koppla in USB-kabeln i styrlådan.', ''],
+      ['Välj port', 'Öppna inställningarna i Candle. Välj rätt COM-port och hastigheten 115200.', 'knappar'],
+      ['Stäng av viloläget', 'Datorn får inte somna eller starta om mitt i. Stäng av viloläget och stäng andra program.', '', 'Somnar datorn stannar fräsen mitt i biten.']],
+    'Köra': [
+      ['Öppna filen', 'Klicka på Open och välj din .nc-fil. Kolla att banan ser ut som du tänkt dig.', 'kor'],
+      ['Flytta till nollpunkten', 'Använd pilarna för att köra fräsen till det hörn du valde i filen. Ta små steg på slutet.', 'knappar'],
+      ['Nolla', 'Tryck på Zero XY och sedan Zero Z. Höj fräsen lite efteråt.', 'knappar'],
+      ['Skicka', 'Glasögon, hörselskydd och dammsugare på. Tryck på Send och gå till fräsen.', 'kor', 'Stå vid nödstoppet, inte vid datorn. Abort i programmet är ingen ersättning för nödstoppet.']],
+    'Strul': [
+      ['Den ansluter inte', 'Oftast är det fel COM-port. Dra ur kabeln, sätt i den igen och se vilken port som dyker upp.', 'knappar'],
+      ['Den rör sig åt fel håll', 'Stoppa och hämta läraren eller en annan kunnig elev. Kör inte vidare.', 'knappar'],
+      ['Den stannar mitt i', 'Kolla om datorn har somnat eller om kabeln har glappat. Nolla om innan du startar igen.', 'kod']]
+  }
+};
+const BOOKS = [X1, K1, F1, TTC,
+  { name: 'Skärplotter', kind: 'Skär vinyl och papper', c: '#4d2440' }, { name: 'Värmepress', kind: 'Tryck på tyg', c: '#5c3a16' },
+  FREECAD, INKSCAPE, FUSIONCAD, BAMBU, CREALITY, XTOOL, FREECAM, FUSIONCAM, CANDLE];
 
 const DEFS = `<defs><radialGradient id="brass" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#f2d394"/><stop offset="1" stop-color="#b27c34"/></radialGradient><pattern id="h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><path d="M0 0V5" stroke="#2b1b0e" stroke-width=".9" opacity=".45"/></pattern></defs>`;
 const pins = (l) => l.map(([p, x, y], i) => `<g class="pin" data-p="${p}" tabindex="0" role="button" transform="translate(${x} ${y})"><circle r="14"/><text y="1">${i + 1}</text></g>`).join('');
@@ -283,28 +551,68 @@ F1.extra = {
   Axel: { fig: lasern(318, '<g class="part" data-p="axel"><path class="l d" d="M136 326H160V384H136z"/><path class="l s" d="M160 336H172V368H160z"/><path class="l w" d="M172 322H262Q270 322 270 332V372Q270 382 262 382H172z"/><path class="l t" d="M190 322V382M200 340H244M200 352H244M200 364H232"/><path class="l" d="M136 372C108 372 100 344 104 330"/></g>', [...LPIN, ['axel', 148, 312]]), del: { ...F1.del, axel: 'Rotationsaxeln med ett runt föremål' } },
   Band: { fig: lasern(346, '<g class="part" data-p="band"><path class="l d" d="M34 362H386Q398 362 398 373T386 384H34Q22 384 22 373T34 362z"/><circle class="l w" cx="36" cy="373" r="6"/><circle class="l w" cx="384" cy="373" r="6"/><path class="l w" d="M52 351H84V362H52zM118 351H150V362H118zM193 351H225V362H193zM268 351H300V362H268zM346 351H378V362H346z"/><path class="l t" d="M250 340H222M228 335L222 340L228 345"/></g>', LPIN.map((p) => p[0] === 'platta' ? ['platta', 84, 402] : p[0] === 'dosa' ? ['dosa', 138, 432] : p).concat([['band', 362, 346]])), del: { ...F1.del, band: 'Bandet, bitarna går från höger till vänster' } }
 };
+TTC.fig = `<svg viewBox="0 0 420 470" role="img" aria-label="Förenklad ritning av CNC-fräsen snett framifrån">${DEFS}
+<ellipse cx="214" cy="432" rx="190" ry="10" fill="#2b1b0e" opacity=".28"/>
+<path class="l s" d="M122 236H328L384 404H92z"/><path class="l d" d="M92 404H384V420H92z"/>
+<path class="l t" d="M174 236L156 404M225 236L238 404M276 236L312 404"/><path d="M122 236H328L384 404H92z" fill="url(#h)" opacity=".5"/>
+<path class="l d" d="M328 226H344L404 392V420H384z"/><path class="l t" d="M340 236L396 398"/>
+<g class="part" data-p="bit"><path class="l w" d="M168 282H290L312 362H156z"/><path class="l t" d="M196 300H262M190 318H250M186 338H226"/></g>
+<g class="part" data-p="klamma"><path class="l d" d="M142 296L176 292V302L142 308zM132 346L166 342V352L132 358zM284 292L318 296V308L286 302zM300 342L336 346V358L302 352z"/></g>
+<g class="part" data-p="balk"><path class="l s" d="M98 112H122V240H98zM328 112H352V240H328z"/><path class="l w" d="M90 120H360V168H90z"/><path class="l t" d="M90 132H360M90 144H360M90 156H360"/><path class="l d" d="M66 130H90V158H66z"/></g>
+<g class="part" data-p="spindel"><path class="l d" d="M214 34H254V66H214z"/><path class="l s" d="M204 66H264V190H204z"/><path class="l w" d="M212 176H256V246H212z"/><path class="l t" d="M212 190H256M212 200H256M212 210H256"/><path class="l d" d="M222 246H246L242 264H226z"/></g>
+<g class="part" data-p="fras"><path class="l w" d="M230 264H238V292L234 300L230 292z"/><path class="l t" d="M230 276L238 270M230 286L238 280"/></g>
+<path class="l s" d="M84 226H122L92 396V420H36V396z"/><path d="M84 226H122L92 396H36z" fill="url(#h)"/>
+<g class="part" data-p="lada"><path class="l w" d="M65 294L42 374L28 370L51 290z"/><circle class="l d" cx="50" cy="310" r="5"/><path class="l d" d="M45 332L41 346L36 345L40 330z"/></g>
+<g class="part" data-p="nod"><path class="l d" d="M62 334H88V342H62z"/><ellipse class="l s" cx="75" cy="328" rx="17" ry="10"/><path class="l t" d="M66 328H84"/></g>
+<g class="part" data-p="skarm"><path class="l d" d="M44 382L122 376L130 432L50 440z"/><path d="M54 389L114 384L120 425L58 431z" fill="#d9c79e"/><path class="l t" d="M62 398L86 396M62 408L82 406M94 396L108 395L110 414L96 415z"/></g>
+${pins([['spindel', 278, 88], ['fras', 256, 282], ['balk', 346, 104], ['bit', 296, 330], ['klamma', 330, 284], ['nod', 100, 318], ['skarm', 134, 392], ['lada', 26, 306]])}</svg>`;
+TTC.lank = { Filen: 'Djup, flikar och nollpunkt' };
 [X1, K1].forEach((b) => { b.extra = { Filen: { fig: FILFIG, del: FILDEL } }; });
-const TITEL = { Filament: 'Byta filament', Filen: 'Förbered filen', Material: 'Välj material', Axel: 'Runda saker med rotationsaxeln', Band: 'Många likadana med bandet' };
-const LANK = { Filen: 'Stöd, infill och brim', Filament: 'Byta filament', Material: 'Välj material' };
+const TITEL = { Filament: 'Byta filament', Filen: 'Förbered filen', Material: 'Välj material', Axel: 'Runda saker med rotationsaxeln', Band: 'Många likadana med bandet', Anslut: 'Anslut till maskinen', 'Fräs': 'Välj och byt fräs' };
+const LANK = { Filen: 'Stöd, infill och brim', Filament: 'Byta filament', Material: 'Välj material', 'Fräs': 'Välj och byt fräs' };
+// Programfönstren är förenklade ritningar, inte bilder av programmen
+const fonster = (namn, sak, siffror) => `<svg viewBox="0 0 420 470" role="img" aria-label="Förenklad ritning av fönstret i ${namn}">${DEFS}
+<ellipse cx="210" cy="430" rx="130" ry="9" fill="#2b1b0e" opacity=".28"/><path class="l d" d="M184 372H236L246 418H174z"/><path class="l s" d="M140 416H280V428H140z"/>
+<rect class="l d" x="8" y="72" width="404" height="304" rx="10"/><rect class="l" x="20" y="84" width="380" height="280" style="fill:#cdb68c"/><path class="l t" d="M20 116H400"/>${sak}${pins(siffror)}</svg>`;
+const knapp = (x, y, w, h, c = 'w') => `<rect class="l ${c}" x="${x}" y="${y}" width="${w}" height="${h}" rx="4"/>`;
+const falt = (x, y, w, n, g = 26) => Array.from({ length: n }, (_, i) => `<rect class="l t w" x="${x}" y="${y + i * g}" width="${w}" height="16" rx="3" style="opacity:1"/><path class="l t" d="M${x + 7} ${y + 8 + i * g}H${x + w * .62}"/>`).join('');
+const plattan = (x) => `<path class="l s" d="M${x + 34} 220H${x + 186}L${x + 220} 320H${x}z"/><path class="l t" d="M${x + 72} 220L${x + 55} 320M${x + 110} 220V320M${x + 148} 220L${x + 165} 320M${x + 22} 254H${x + 198}M${x + 12} 286H${x + 208}"/><path class="l w" d="M${x + 78} 284V196L${x + 110} 164L${x + 142} 196V284z"/><path class="l t" d="M${x + 78} 212H${x + 142}M${x + 78} 230H${x + 142}M${x + 78} 248H${x + 142}M${x + 78} 266H${x + 142}"/>`;
+const slicer = (namn, v) => { const px = v ? 26 : 286, cx = v ? 146 : 30, lx = v ? 380 : 270;
+  return fonster(namn, `<g class="part" data-p="flikar">${knapp(28, 90, 54, 20)}${knapp(86, 90, 54, 20, 's')}${knapp(144, 90, 54, 20, 's')}</g><g class="part" data-p="panel">${knapp(px, 124, 108, v ? 232 : 172, 's')}${falt(px + 8, 134, 92, v ? 8 : 6)}</g><g class="part" data-p="yta">${plattan(cx)}</g><g class="part" data-p="lager"><path class="l" d="M${lx} 150V330"/>${knapp(lx - 7, 200, 14, 12, 'd')}</g><g class="part" data-p="kor">${v ? knapp(266, 90, 60, 20, 'd') + knapp(332, 90, 60, 20, 'd') : knapp(286, 304, 108, 22, 'd') + knapp(286, 332, 108, 22, 'd')}</g>`,
+    [['flikar', 112, 122], ['panel', px + 104, 134], ['yta', cx + 40, 312], ['lager', lx, 342], ['kor', v ? 330 : 284, v ? 122 : 330]]); };
+BAMBU.fig = slicer('Bambu Studio', true); CREALITY.fig = slicer('Creality Print', false);
+XTOOL.fig = fonster('xTool Studio', `<g class="part" data-p="ritverktyg">${knapp(26, 124, 34, 232, 's')}<circle class="l w" cx="43" cy="148" r="9"/><rect class="l w" x="34" y="172" width="18" height="18"/><path class="l" d="M35 210H51M43 210V228M34 262L43 244L52 262zM34 284Q43 272 52 288"/></g><g class="part" data-p="yta"><path class="l s" d="M84 160H258V320H84z"/><path class="l t" d="M84 190Q170 176 258 194M84 226Q160 240 258 222M84 262Q180 250 258 268M84 296Q170 306 258 292"/><circle class="l w" cx="171" cy="240" r="38"/><path class="l" d="M171 214L179 232H197L183 244L188 262L171 251L154 262L159 244L145 232H163z"/></g><g class="part" data-p="enhet">${knapp(286, 124, 108, 26, 'd')}<path d="M296 137H352" stroke="#dccaa2" stroke-width="2"/></g><g class="part" data-p="panel">${knapp(286, 156, 108, 160, 's')}${falt(294, 166, 92, 5, 28)}</g><g class="part" data-p="kor">${knapp(286, 326, 108, 28, 'd')}</g>`,
+  [['enhet', 280, 124], ['ritverktyg', 66, 132], ['yta', 84, 326], ['panel', 280, 200], ['kor', 280, 344]]);
+const cad = (namn, yta) => fonster(namn, `<g class="part" data-p="lage">${knapp(28, 90, 66, 34, 'd')}<path d="M36 107H70M76 104L81 110L86 104" fill="none" stroke="#dccaa2" stroke-width="2"/></g><g class="part" data-p="band">${knapp(100, 90, 294, 34, 's')}${[112, 146, 180, 214, 248, 282, 316, 350].map((x) => knapp(x, 97, 22, 20)).join('')}</g><g class="part" data-p="trad">${knapp(28, 132, 92, 224, 's')}<path class="l t" d="M40 150H100M50 170H104M50 190H96M60 210H108M60 230H102M50 250H98"/></g>${yta}`,
+  [['lage', 40, 134], ['band', 246, 134], ['trad', 124, 300], ['yta', 340, 316]]);
+const BANA = `<g class="part" data-p="yta"><path class="l s" d="M150 232L300 200L386 262L232 312z"/><path class="l s" d="M150 232V256L232 338V312zM232 312V338L386 288V262z"/><path class="l w" d="M200 240L292 222L334 258L240 284z"/><path class="l t" d="M212 243L288 229L318 256L244 275zM226 246L282 236L302 254L248 266z"/><path class="l d" d="M262 150H280V212L271 226L262 212z"/></g>`;
+const DEL3D = `<g class="part" data-p="yta"><path class="l s" d="M150 226L296 192L388 246L238 288z"/><path class="l s" d="M150 226V270L238 334V288zM238 288V334L388 290V246z"/><ellipse class="l d" cx="266" cy="240" rx="38" ry="17"/><path class="l t" d="M150 212L296 178M146 206L154 218M292 172L300 184M400 252V294M394 252H406M394 294H406"/></g>`;
+FREECAD.fig = cad('FreeCAD', DEL3D); FUSIONCAD.fig = cad('Fusion', DEL3D); FREECAM.fig = cad('FreeCAD', BANA); FUSIONCAM.fig = cad('Fusion', BANA);
+INKSCAPE.fig = fonster('Inkscape', `<g class="part" data-p="matt">${knapp(28, 90, 364, 20, 's')}${[36, 104, 172, 240].map((x) => knapp(x, 93, 56, 14)).join('')}</g><g class="part" data-p="ritverktyg">${knapp(26, 124, 34, 232, 's')}<path class="l w" d="M36 134L52 148L44 150L48 160L43 162L40 152L34 156z"/><rect class="l w" x="34" y="174" width="18" height="18"/><circle class="l w" cx="43" cy="212" r="9"/><path class="l" d="M34 252Q38 232 52 236M35 270H51M43 270V288"/></g><g class="part" data-p="yta"><path class="l w" d="M84 150H268V326H84z"/><path class="l s" d="M176 176C214 176 236 204 236 238C236 274 210 300 176 300C142 300 116 274 116 238C116 204 138 176 176 176z"/><path class="l" d="M150 262V214L176 244L202 214V262"/><path class="l t" d="M108 168H244V308H108z" stroke-dasharray="4 4"/></g><g class="part" data-p="panel">${knapp(286, 124, 108, 232, 's')}${falt(294, 134, 92, 8)}</g>`,
+  [['matt', 330, 122], ['ritverktyg', 66, 132], ['yta', 84, 334], ['panel', 280, 200]]);
+CANDLE.fig = fonster('Candle', `<g class="part" data-p="yta">${knapp(28, 92, 240, 176, 's')}<path class="l t" d="M60 230L150 256L244 214L150 188z"/><path class="l" d="M96 222L150 238L206 212L150 198zM118 220L150 229L182 213L150 206z"/></g><g class="part" data-p="kod">${knapp(28, 276, 240, 80)}<path class="l t" d="M40 290H150M40 304H190M40 318H132M40 332H176M40 346H120"/></g><g class="part" data-p="knappar">${knapp(278, 92, 114, 190, 's')}${knapp(286, 102, 46, 22)}${knapp(338, 102, 46, 22)}${knapp(320, 146, 30, 30)}${knapp(286, 180, 30, 30)}${knapp(320, 180, 30, 30, 'd')}${knapp(354, 180, 30, 30)}${knapp(320, 214, 30, 30)}</g><g class="part" data-p="kor">${knapp(278, 294, 114, 26, 'd')}${knapp(278, 328, 114, 26, 'd')}</g>`,
+  [['yta', 262, 104], ['kod', 262, 290], ['knappar', 284, 262], ['kor', 284, 342]]);
 
 const $ = (s) => document.querySelector(s), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const slug = (s) => s.toLowerCase().replace(/å|ä/g, 'a').replace(/ö/g, 'o').replace(/ /g, '-');
 let book = null, tab = '', at = 0, shown = ''; // at = -1 är listan med alla steg
-BOOKS.forEach((b) => { const e = el(b.kapitel ? 'button' : 'div', 'cover'); e.style.setProperty('--c', b.c); const t = el('span'); t.append(el('b', '', b.name)); e.append(t, el('i', '', b.kind), el('em', '', b.kapitel ? 'Öppna' : 'Under tryckning')); if (b.kapitel) e.onclick = () => go(b.id); $('#row').append(e); });
+const AVD = { cad: ['CAD, rita', 'Här ritar du saken. Filen tar du sedan med till CAM.'], cam: ['CAM, kör', 'Här gör du om ritningen till något som maskinen kan följa.'] };
+const hylla = (p) => { $('#sh').textContent = p ? 'Programmen' : 'Maskinparken'; $('#sp').textContent = p ? AVD[p][1] : 'En handbok per maskin. Ta ner den du behöver.'; $('#avd').hidden = !p; $('#avd').replaceChildren(...Object.keys(AVD).map((k) => { const b = el('button', '', AVD[k][0]); b.setAttribute('aria-pressed', k === p); b.onclick = () => { location.hash = k; }; return b; })); $('#row').replaceChildren(); BOOKS.filter((b) => (b.avd || '') === p).forEach((b) => { const e = el(b.kapitel ? 'button' : 'div', 'cover'); e.style.setProperty('--c', b.c); const t = el('span'); t.append(el('b', '', b.name)); e.append(t, el('i', '', b.kind), el('em', '', b.lic || (b.kapitel ? 'Öppna' : 'Under tryckning'))); if (b.kapitel) e.onclick = () => go(b.id); $('#row').append(e); }); };
 const go = (id, t, n) => { location.hash = id ? [id, t && slug(t), t && (n < 0 ? 'alla' : n + 1)].filter(Boolean).join('/') : ''; if (!id) route(); };
 function route() {
   const [id, t, n] = location.hash.slice(1).split('/'), was = book; book = BOOKS.find((b) => b.id && b.id === id) || null;
-  $('#shelf').hidden = !!book; $('#book').hidden = $('#tabs').hidden = $('#toShelf').hidden = !book; if (!book) { document.title = 'Maskinparken · AFTN'; return; }
+  $('#shelf').hidden = !!book; $('#book').hidden = $('#tabs').hidden = $('#toShelf').hidden = !book; const p = book ? book.avd || '' : AVD[id] ? id : id === 'program' ? 'cad' : ''; $('#toShelf').textContent = p ? p.toUpperCase() + '-hyllan' : 'Alla handböcker'; $('#toShelf').onclick = () => { location.hash = p; }; $('#other').hidden = !!book; $('#other').textContent = p ? 'Handböckerna' : 'Programmen'; $('#other').onclick = () => { location.hash = p ? '' : 'cad'; };
+  if (!book) { hylla(p); document.title = (p ? 'Programmen, ' + p.toUpperCase() : 'Maskinparken') + ' · AFTN'; return; }
   const K = Object.keys(book.kapitel); tab = K.find((k) => slug(k) === t) || K[0]; const L = book.kapitel[tab]; at = parseInt(n) ? Math.max(0, Math.min(L.length - 1, parseInt(n) - 1)) : -1;
   document.title = book.name + ' · AFTN';
   if (was !== book) { $('#name').textContent = book.name; $('#sub').textContent = book.sub;  }
   const { fig: F, del } = book.extra?.[tab] || book;
   if (shown !== F) { shown = F; $('#fig').innerHTML = F; document.querySelectorAll('.pin').forEach((p) => { p.setAttribute('aria-label', del[p.dataset.p]); p.onclick = () => find(p.dataset.p); p.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); find(p.dataset.p); } }; }); }
   $('#tabs').replaceChildren(...K.map((k) => { const b = el('button', '', k); b.setAttribute('aria-pressed', k === tab); b.onclick = () => go(book.id, k, -1); return b; }));
-  const part = at < 0 ? '' : L[at][2]; document.querySelectorAll('[data-p]').forEach((p) => p.classList.toggle('on', p.dataset.p === part)); $('#cap').textContent = part ? del[part] : at < 0 ? 'Tryck på ett steg för att slå upp det.' : 'Det här steget gör du vid datorn.';
+  const part = at < 0 ? '' : L[at][2]; document.querySelectorAll('[data-p]').forEach((p) => p.classList.toggle('on', p.dataset.p === part)); $('#cap').textContent = part ? del[part] : at < 0 ? 'Tryck på ett steg för att slå upp det.' : book.avd ? '' : 'Det här steget gör du vid datorn.';
   const B = $('#body'); B.replaceChildren(el('h2', '', TITEL[tab] || tab));
   if (at < 0) { const u = el('ol', 'all'); L.forEach((s, i) => { const b = el('button'); b.append(el('i', '', i + 1), el('span', '', s[0])); b.onclick = () => go(book.id, tab, i); const li = el('li'); li.append(b); u.append(li); }); B.append(u); }
-  else { const [h, p, , w, x] = L[at], s = el('div', 'step'), d = el('div'); d.append(el('h3', '', h), el('p', '', p)); if (typeof x === 'string') { const b = el('button', 'lnk', LANK[x] + ' ›'); b.onclick = () => go(book.id, x, -1); d.append(b); } s.append(el('div', 'no', at + 1), d); B.append(s); if (Array.isArray(x)) { const t = el('table'); x.forEach((q, i) => { const tr = el('tr'); q.forEach((c, j) => tr.append(el(i && j ? 'td' : 'th', '', c))); t.append(tr); }); B.append(t); } if (w) B.append(el('p', 'warn', w)); }
+  else { const [h, p, , w, x] = L[at], s = el('div', 'step'), d = el('div'); d.append(el('h3', '', h), el('p', '', p)); if (typeof x === 'string') { const b = el('button', 'lnk', ((book.lank || {})[x] || LANK[x]) + ' ›'); b.onclick = () => go(book.id, x, -1); d.append(b); } else if (x && x.h) { const b = el('button', 'lnk', x.t + ' ›'); b.onclick = () => { location.hash = x.h; }; d.append(b); } s.append(el('div', 'no', at + 1), d); B.append(s); if (Array.isArray(x)) { const t = el('table'); x.forEach((q, i) => { const tr = el('tr'); q.forEach((c, j) => tr.append(el(i && j ? 'td' : 'th', '', c))); t.append(tr); }); B.append(t); } if (w) B.append(el('p', 'warn', w)); }
   const last = at === L.length - 1, nk = K[K.indexOf(tab) + 1]; $('#where').hidden = at < 0; $('#where').textContent = `${at + 1} av ${L.length}, visa alla`; $('#where').onclick = () => go(book.id, tab, -1);
   $('#prev').disabled = at < 0; $('#prev').onclick = () => go(book.id, tab, at - 1); $('#next').textContent = at < 0 ? 'Börja ›' : last && nk ? nk + ' ›' : 'Nästa ›'; $('#next').disabled = last && !nk; $('#next').onclick = () => (last ? go(book.id, nk, -1) : go(book.id, tab, at + 1)); fit();
 }
@@ -312,7 +620,7 @@ function route() {
 function find(p) { const L = book.kapitel[tab], n = L.length, i = [...Array(n).keys()].map((k) => (at + 1 + k) % n).find((k) => L[k][2] === p); if (i != null) return go(book.id, tab, i); for (const k in book.kapitel) { const j = book.kapitel[k].findIndex((s) => s[2] === p); if (j >= 0) return go(book.id, k, j); } }
 // Texten blir så stor som sidan tillåter, så inget behöver scrollas
 function fit() { if (!book) return; const B = $('#body'); let f = Math.min(27, Math.max(20, innerWidth * .021)); do { B.style.setProperty('--f', f + 'px'); f -= .5; } while (B.scrollHeight > B.clientHeight && f > 13); }
-$('#toShelf').onclick = () => go(''); addEventListener('hashchange', route); addEventListener('resize', fit); document.fonts?.ready.then(fit);
+addEventListener('hashchange', route); addEventListener('resize', fit); document.fonts?.ready.then(fit);
 addEventListener('keydown', (e) => { if (!book) return; if (e.key === 'ArrowRight') $('#next').click(); if (e.key === 'ArrowLeft') $('#prev').click(); });
 let sx = null; $('#book').addEventListener('pointerdown', (e) => { sx = [e.clientX, e.clientY]; }); $('#book').addEventListener('pointerup', (e) => { if (!sx) return; const dx = e.clientX - sx[0], dy = e.clientY - sx[1]; sx = null; if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy)) $(dx < 0 ? '#next' : '#prev').click(); });
 route();
