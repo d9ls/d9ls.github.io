@@ -52,7 +52,7 @@ header p{margin:.35em 0 0;max-width:34em;font-size:clamp(16px,2.6vh,20px)}
 #note p{margin:0;font-size:19px;line-height:1.25}
 #shut{min-height:44px;margin-top:4px;text-decoration:underline;text-underline-offset:4px}
 [hidden]{display:none!important}
-.gift .tag{font-size:calc(var(--tagf,20px)*.88);line-height:1.08;padding-top:5px}
+.gift .tag{font-size:max(12px,calc(var(--tagf,20px)*.64));line-height:1.08;padding:4px 9px 4px 20px}.gift .tag::before{left:9px;width:5px;height:5px;margin-top:-2px}
 .gift .tag i{display:block;font-size:.86em}
 .steam{position:absolute;left:24%;bottom:74%;width:42%;overflow:visible;fill:none;stroke:#e9d8b8;stroke-width:2.6;stroke-linecap:round;opacity:.3;pointer-events:none}
 .steam path{stroke-dasharray:26 60;animation:steam 5s linear infinite}
@@ -133,12 +133,12 @@ const live = () => (open ? slips : things);
 function layout(jump) {
   W = innerWidth; H = innerHeight; roof = $('header').getBoundingClientRect().bottom + 2; const wide = W > H * 1.1, head = Math.max(roof, wide ? H * .17 : H * .19), foot = 50, area = H - head - foot, tagf = Math.max(17, Math.min(26, Math.min(W, H) * .034)), tag = tagf * 1.2 + 12;
   document.documentElement.style.setProperty('--tagf', tagf + 'px');
-  const spots = wide ? [[.17, .3], [.47, .24], [.8, .3], [.2, .77], [.46, .78], [.68, .84], [.885, .8]] : [[.27, .11], [.74, .13], [.27, .38], [.74, .41], [.27, .66], [.27, .93], [.74, .84]];
+  const spots = wide ? [[.17, .3], [.47, .24], [.8, .3], [.2, .77], [.5, .78], [.785, .86], [.905, .86]] : [[.27, .13], [.74, .15], [.27, .49], [.74, .52], [.27, .86], [.74, .78], [.74, .96]];
   const s = wide ? Math.min(W * .25, area * .54 - tag) : Math.min(W * .43, area / 3.5 - tag);
   things.forEach((b, i) => {
-    const mine = open === b.a, k = b.a.k * (wide ? 1 : .97); let size = s * k * SIZE;
+    const mine = open === b.a, k = b.a.k * (wide ? 1 : .97); let size = s * k * SIZE * (b.a.who ? .8 : 1);
     if (mine) size = wide ? Math.min(W * .34, H * .62) : Math.min(W * .4, H * .21);
-    b.w = b.a.ar >= 1 ? size : size * b.a.ar; b.h = b.w / b.a.ar; b.tag = b.a.who ? tagf * 1.75 + 14 : tag;
+    b.w = b.a.ar >= 1 ? size : size * b.a.ar; b.h = b.w / b.a.ar; b.tag = b.a.who ? tagf * 1.3 + 10 : tag;
     if (!open) { b.gx = spots[i][0] * W - b.w / 2; b.gy = head + spots[i][1] * area - (b.h + tag) / 2; }
     else if (mine) { b.gx = wide ? W * .2 - b.w / 2 : W - b.w - 14; b.gy = wide ? H * .54 - b.h / 2 : 14; }
     else { const d = i < things.findIndex((t) => t.a === open) ? -1 : 1; b.gx = d < 0 ? -b.w * .6 : W - b.w * .4; b.gy = b.y; }
