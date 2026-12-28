@@ -484,9 +484,35 @@ const CANDLE = {
       ['Den stannar mitt i', 'Kolla om datorn har somnat eller om kabeln har glappat. Nolla om innan du startar igen.', 'kod']]
   }
 };
+const TINKER = {
+  id: 'tinkercad', avd: 'cad', lic: 'Gratis, i webbläsaren', name: 'Tinkercad', sub: 'Bygg 3D av färdiga former, från Autodesk', c: '#24483a', kind: 'Lättast att börja med',
+  del: { yta: 'Arbetsplanet, där du bygger', former: 'Formerna du drar in', band: 'Knapparna för att gruppera och rada upp', export: 'Export' },
+  kapitel: {
+    'Kom in': [
+      ['Inget att installera', 'Tinkercad går i webbläsaren på tinkercad.com. Det är gratis men inte öppen källkod. Använd dator och mus, det går lättare än med telefon.', ''],
+      ['Med klasskod', 'Har läraren gjort en klass går du till tinkercad.com/joinclass. Skriv in koden och ditt smeknamn. Då behövs inget eget konto.', '', 'Skriv smeknamnet exakt som läraren har gjort. Använd samma nästa gång, annars hittar du inte dina saker.'],
+      ['Börja', 'Klicka på Create och välj 3D Design.', '']],
+    'Bygga': [
+      ['Dra in en form', 'Till höger finns lådor, cylindrar, text och mycket mer. Dra ut en på det blå rutnätet.', 'former'],
+      ['Sätt måtten', 'Klicka på formen och sedan på en vit prick. Då syns måttet i millimeter. Klicka på siffran och skriv ditt eget.', 'yta'],
+      ['Flytta och lyft', 'Dra formen för att flytta den. Den svarta pilen ovanpå lyfter den. Tryck på D för att ställa den på rutnätet igen.', 'yta', 'En del som svävar går inte att skriva ut. Tryck på D när du är osäker.'],
+      ['Gör hål', 'Dra in en form och välj Hole. Ställ den så att den går igenom det du vill göra hål i. Den blir randig och genomskinlig.', 'former'],
+      ['Gruppera', 'Markera alla delar och tryck på Ctrl och G. Då blir de en enda sak och hålen skärs ut. Vill du ändra: Ctrl, Shift och G.', 'band'],
+      ['Rada upp', 'Markera två delar och tryck på L. Klicka på prickarna för att centrera dem mot varandra.', 'band']],
+    'Exportera': [
+      ['Till 3D-skrivaren', 'Gruppera först. Klicka på Export uppe till höger och välj STL.', 'export', '', till('Alla CAM-program', 'cam')],
+      ['Till lasern', 'Välj Export och SVG. Du får formen precis där den står på rutnätet, som ett platt snitt.', 'export', '', till('Vidare i xTool Studio', 'xtool-studio/forsta-filen/alla')],
+      ['När det blir för enkelt', 'Behöver du exakta mått som går att ändra i efterhand, eller fräsbanor? Då är det dags för ett större program.', '', '', till('Vidare till FreeCAD', 'freecad')]],
+    'Strul': [
+      ['Hålet syns inte', 'Du måste gruppera hålet med delen. Markera båda och tryck på Ctrl och G.', 'band'],
+      ['Designen är borta', 'Du är nog inloggad på ett annat sätt än förra gången. Prova klasskoden och samma smeknamn.', ''],
+      ['Filen går inte att importera', 'Tinkercad tar STL, OBJ och SVG på högst 25 MB.', ''],
+      ['Fel storlek', 'Rutnätet är i millimeter. En vanlig nyckelring är ungefär 50 mm lång. Jämför med en linjal.', 'yta']]
+  }
+};
 const BOOKS = [X1, K1, F1, TTC,
   { name: 'Skärplotter', kind: 'Skär vinyl och papper', c: '#4d2440' }, { name: 'Värmepress', kind: 'Tryck på tyg', c: '#5c3a16' },
-  FREECAD, INKSCAPE, FUSIONCAD, BAMBU, CREALITY, XTOOL, FREECAM, FUSIONCAM, CANDLE];
+  TINKER, FREECAD, INKSCAPE, FUSIONCAD, BAMBU, CREALITY, XTOOL, FREECAM, FUSIONCAM, CANDLE];
 
 const DEFS = `<defs><radialGradient id="brass" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#f2d394"/><stop offset="1" stop-color="#b27c34"/></radialGradient><pattern id="h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><path d="M0 0V5" stroke="#2b1b0e" stroke-width=".9" opacity=".45"/></pattern></defs>`;
 const pins = (l) => l.map(([p, x, y], i) => `<g class="pin" data-p="${p}" tabindex="0" role="button" transform="translate(${x} ${y})"><circle r="14"/><text y="1">${i + 1}</text></g>`).join('');
@@ -587,6 +613,8 @@ const cad = (namn, yta) => fonster(namn, `<g class="part" data-p="lage">${knapp(
   [['lage', 40, 134], ['band', 246, 134], ['trad', 124, 300], ['yta', 340, 316]]);
 const BANA = `<g class="part" data-p="yta"><path class="l s" d="M150 232L300 200L386 262L232 312z"/><path class="l s" d="M150 232V256L232 338V312zM232 312V338L386 288V262z"/><path class="l w" d="M200 240L292 222L334 258L240 284z"/><path class="l t" d="M212 243L288 229L318 256L244 275zM226 246L282 236L302 254L248 266z"/><path class="l d" d="M262 150H280V212L271 226L262 212z"/></g>`;
 const DEL3D = `<g class="part" data-p="yta"><path class="l s" d="M150 226L296 192L388 246L238 288z"/><path class="l s" d="M150 226V270L238 334V288zM238 288V334L388 290V246z"/><ellipse class="l d" cx="266" cy="240" rx="38" ry="17"/><path class="l t" d="M150 212L296 178M146 206L154 218M292 172L300 184M400 252V294M394 252H406M394 294H406"/></g>`;
+TINKER.fig = fonster('Tinkercad', `<g class="part" data-p="band">${knapp(28, 90, 262, 20, 's')}${[36, 62, 88, 190, 216, 242].map((x) => knapp(x, 93, 20, 14)).join('')}</g><g class="part" data-p="export">${knapp(320, 90, 72, 20, 'd')}</g><g class="part" data-p="yta"><path class="l s" d="M96 210H214L276 326H34z"/><path class="l t" d="M120 210L82 326M143 210L130 326M167 210L180 326M190 210L228 326M84 232H226M70 260H241M54 290H257"/><path class="l w" d="M104 236H176V288H104zM104 236L122 218H194L176 236M194 218V270L176 288"/><path class="l d" d="M206 262V232C206 222 236 222 236 232V262C236 272 206 272 206 262z"/><path class="l" d="M206 232C206 242 236 242 236 232"/><path class="l t" d="M104 300H176M104 295V305M176 295V305"/></g><g class="part" data-p="former">${knapp(298, 124, 94, 232, 's')}${knapp(308, 136, 32, 32)}<circle class="l w" cx="366" cy="152" r="16"/><path class="l w" d="M308 218L324 186L340 218zM350 194C350 184 382 184 382 194V212C382 222 350 222 350 212z"/><path class="l" d="M312 240H336M324 240V266M350 194C350 204 382 204 382 194"/><rect class="l" x="350" y="238" width="32" height="30" stroke-dasharray="4 4"/>${knapp(308, 284, 32, 32)}<circle class="l w" cx="366" cy="300" r="16"/></g>`,
+  [['yta', 44, 338], ['former', 292, 200], ['band', 140, 122], ['export', 356, 122]]);
 FREECAD.fig = cad('FreeCAD', DEL3D); FUSIONCAD.fig = cad('Fusion', DEL3D); FREECAM.fig = cad('FreeCAD', BANA); FUSIONCAM.fig = cad('Fusion', BANA);
 INKSCAPE.fig = fonster('Inkscape', `<g class="part" data-p="matt">${knapp(28, 90, 364, 20, 's')}${[36, 104, 172, 240].map((x) => knapp(x, 93, 56, 14)).join('')}</g><g class="part" data-p="ritverktyg">${knapp(26, 124, 34, 232, 's')}<path class="l w" d="M36 134L52 148L44 150L48 160L43 162L40 152L34 156z"/><rect class="l w" x="34" y="174" width="18" height="18"/><circle class="l w" cx="43" cy="212" r="9"/><path class="l" d="M34 252Q38 232 52 236M35 270H51M43 270V288"/></g><g class="part" data-p="yta"><path class="l w" d="M84 150H268V326H84z"/><path class="l s" d="M176 176C214 176 236 204 236 238C236 274 210 300 176 300C142 300 116 274 116 238C116 204 138 176 176 176z"/><path class="l" d="M150 262V214L176 244L202 214V262"/><path class="l t" d="M108 168H244V308H108z" stroke-dasharray="4 4"/></g><g class="part" data-p="panel">${knapp(286, 124, 108, 232, 's')}${falt(294, 134, 92, 8)}</g>`,
   [['matt', 330, 122], ['ritverktyg', 66, 132], ['yta', 84, 334], ['panel', 280, 200]]);
