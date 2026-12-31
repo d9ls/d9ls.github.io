@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<title>Snowboardspelet</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Lottar fram snowboardtrick till dig och laget. Fem liv var. Fungerar utan täckning.">
+<meta name="theme-color" content="#eaf0f3">
+<meta property="og:title" content="Snowboardspelet">
+<meta property="og:description" content="Lottar fram snowboardtrick till dig och laget. Fem liv var.">
+<meta property="og:image" content="https://aftn.se/snowboard/delning.png">
+<meta property="og:url" content="https://aftn.se/snowboard/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+@font-face{font-family:Skylt;font-weight:600;src:url(600.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Skylt;font-weight:800;src:url(800.woff2) format("woff2");font-display:swap}
+:root{--snow:#eaf0f3;--drift:#d3dee4;--ink:#14191d;--soft:#4a5862;--c0:#17753d;--c1:#1b57a6;--c2:#bf2a26;--c3:#17191c}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:var(--snow);color:var(--ink);font:600 20px/1.2 Skylt,"Arial Narrow",sans-serif;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button,input{font:inherit;color:inherit;border-radius:0}
+button{border:0;background:none;padding:0;cursor:pointer;user-select:none;-webkit-user-select:none}
+button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:4px solid #f2a900;outline-offset:2px}
+#app{height:100dvh;max-width:1000px;margin:auto}
+.view{height:100%;display:flex;flex-direction:column;gap:10px;padding:calc(12px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
+h1,h2{font-weight:800;line-height:.92;letter-spacing:-.01em}
+.sym{width:1em;height:1em;flex:none;display:block}
+.big{min-height:clamp(52px,10dvh,84px);padding:0 18px;font-weight:800;font-size:clamp(24px,4.6dvh,36px);background:var(--ink);color:#fff;width:100%}
+.big:active{transform:translateY(2px)}
+.link{min-height:44px;padding:0 4px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+.row{display:flex;align-items:center;gap:10px}
+.row.apart{justify-content:space-between}
+
+/* Start */
+.home .top{position:relative;flex:1 1 150px;min-height:92px;max-height:270px;margin:calc(-12px - env(safe-area-inset-top)) -16px 0;overflow:hidden}
+.home .top svg{position:absolute;inset:0;width:100%;height:100%}
+.home h1{position:absolute;left:16px;bottom:8px;font-size:clamp(38px,min(12vw,9dvh),76px)}
+.riders{display:grid;grid-auto-rows:minmax(38px,56px);gap:6px;flex:0 1 auto;min-height:0}
+.rider{display:flex;background:#fff;min-width:0}
+.rider input{flex:1;min-width:0;border:0;background:none;padding:0 12px;font-size:22px}
+.rider .lvl{display:flex;align-items:center;gap:8px;width:92px;padding:0 10px;color:#fff;font-weight:800}
+.rider .out{width:44px;font-size:26px;color:var(--soft)}
+.hint{color:var(--soft);font-size:17px}
+
+/* Skylten */
+.sign{color:#fff;transition:background-color .2s}
+.l0{background:var(--c0)}.l1{background:var(--c1)}.l2{background:var(--c2)}.l3{background:var(--c3)}
+body.b0{background:var(--c0)}body.b1{background:var(--c1)}body.b2{background:var(--c2)}body.b3{background:var(--c3)}
+.who{font-size:clamp(24px,4.4dvh,34px);font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lives{display:flex;gap:5px}
+.lives i{width:11px;height:30px;border-radius:6px;background:currentColor}
+.lives i.gone{background:none;box-shadow:inset 0 0 0 2px currentColor;opacity:.5}
+.face{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:clamp(6px,1.6dvh,16px)}
+.kind{display:flex;align-items:center;gap:10px;font-size:clamp(20px,3.4dvh,28px);font-weight:800}
+.fit{flex:0 1 auto;min-height:0;height:46%;display:flex;align-items:center}
+.fit h2{width:100%;overflow-wrap:normal}
+.desc{font-size:clamp(19px,3.2dvh,28px);max-width:26em}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sign .big{background:#fff;color:var(--ink)}
+.sign .big.no{background:none;color:#fff;box-shadow:inset 0 0 0 3px #fff}
+
+/* Resultat och listor */
+.verdict{font-size:clamp(40px,min(16vw,13dvh),130px)}
+.board{display:grid;gap:4px;grid-auto-rows:minmax(30px,56px);min-height:0}
+.board>div{display:flex;align-items:center;gap:12px;background:#fff;padding:0 12px;min-width:0}
+.board b{font-weight:800;font-size:24px;margin-left:auto}
+.board .who{font-size:22px}
+.board .out{opacity:.5}
+.board .lives{gap:3px;margin-left:auto}.board .lives+b{margin-left:0;min-width:2.4em;text-align:right}
+.board .lives i{width:7px;height:18px}
+.board.many{gap:3px;grid-auto-rows:clamp(23px,4.6dvh,46px)}.board.many .who,.board.many b{font-size:clamp(17px,2.6dvh,22px)}
+.fill{flex:1;min-height:0}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.tabs button{min-height:46px;display:flex;align-items:center;justify-content:center;gap:6px;color:#fff;font-weight:800}
+.tabs button[aria-pressed=false]{background:#fff;color:var(--ink)}
+.tricks{display:grid;gap:6px;align-content:start;grid-auto-rows:62px;overflow:hidden}
+.tricks button{display:flex;align-items:center;gap:12px;background:#fff;padding:0 12px;text-align:left;min-width:0;width:100%}
+.tricks span{min-width:0;flex:1}.tricks em,.tricks strong{display:block;font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tricks strong{font-weight:800;font-size:22px}.tricks em{color:var(--soft);font-size:16px}
+label{display:grid;gap:4px;font-size:17px;color:var(--soft)}
+label input{height:50px;border:0;background:#fff;padding:0 12px;font-size:22px;color:var(--ink);width:100%}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));margin:auto;max-width:460px;background:#f2a900;color:var(--ink);padding:14px 16px;font-size:20px;visibility:hidden;opacity:0;transition:.2s}
+#toast.on{visibility:visible;opacity:1}
+
+/* Liggande telefon */
+@media (orientation:landscape) and (max-height:560px){
+  .home{display:grid;grid-template-columns:2fr 3fr;grid-template-rows:1fr auto auto;column-gap:16px}
+  .home .top{grid-row:1/4;max-height:none;margin:calc(-12px - env(safe-area-inset-top)) 0 calc(-12px - env(safe-area-inset-bottom)) calc(-16px - env(safe-area-inset-left))}
+  .home h1{font-size:min(6.2vw,60px);padding-left:env(safe-area-inset-left)}
+  .home .mid{align-self:center}
+  .riders{grid-template-columns:1fr 1fr}
+  .crowd .mid .hint{display:none}.crowd .riders{grid-auto-rows:34px;gap:4px}.crowd h1{font-size:32px}
+  .home>.hint{grid-column:2}.home{row-gap:4px;grid-template-rows:1fr auto auto auto}.home .top{grid-row:1/5}
+  .rider .lvl{width:78px;padding:0 8px}.rider .out{width:34px}
+  .board{grid-template-columns:1fr 1fr}
+  .big{min-height:50px}
+  .board.many{grid-auto-rows:26px}
+  .form{display:grid;grid-template-columns:1fr 1fr;align-content:start}
+  .form .row.apart{grid-column:1/3}
+}
+@media (max-height:600px) and (orientation:portrait){.mid .hint{display:none}.crowd .top{flex-basis:20px;min-height:20px}.crowd .mid{flex:none}.crowd .riders{grid-auto-rows:30px;gap:3px}.crowd h1{font-size:34px}.crowd{gap:6px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="toast" role="status"></div>
+<script>
+{
+// Tricken: [namn, nivå, poäng, beskrivning]. Nivå 0 grön, 1 blå, 2 röd, 3 svart
+const FIRST = [
+  ['Tvärstopp', 0, 40, 'Ställ brädan tvärs och stanna helt.'],
+  ['Åk switch', 0, 50, 'Fem svängar med andra foten först.'],
+  ['Manual', 0, 60, 'Lyft nosen och åk på tailen i två sekunder.'],
+  ['Flat 180', 0, 70, 'Vrid brädan ett halvt varv på snön, utan att hoppa.'],
+  ['Ollie', 0, 100, 'Tryck ifrån med tailen och lyft hela brädan.'],
+  ['Nollie', 1, 120, 'Som en ollie, men tryck ifrån med nosen.'],
+  ['50-50', 1, 130, 'Glid rakt längs boxen med brädan i åkriktningen.'],
+  ['Boardslide', 1, 140, 'Glid med brädan tvärs över boxen eller railen.'],
+  ['Frontside 180', 1, 150, 'Halvt varv i luften. Bröstet vänds nedåt backen först.'],
+  ['Backside 180', 1, 150, 'Halvt varv i luften. Ryggen vänds nedåt backen först.'],
+  ['Indy', 2, 200, 'Bakre handen tar tåkanten, mellan bindningarna.'],
+  ['Melon', 2, 200, 'Främre handen tar hälkanten, mellan bindningarna.'],
+  ['Nosegrab', 2, 220, 'Främre handen tar tag i nosen.'],
+  ['Frontside 360', 2, 250, 'Ett helt varv. Bröstet vänds nedåt backen först.'],
+  ['Backside 360', 2, 250, 'Ett helt varv. Ryggen vänds nedåt backen först.'],
+  ['Stalefish', 2, 260, 'Bakre handen tar hälkanten, bakom bakre benet.'],
+  ['Cab 360', 2, 270, 'Åk in switch och snurra ett helt varv frontside.'],
+  ['Method', 2, 280, 'Främre handen tar hälkanten. Dra upp brädan bakom dig.'],
+  ['Frontside 540', 3, 400, 'Ett och ett halvt varv frontside.'],
+  ['Backside 720', 3, 500, 'Två hela varv backside.'],
+  ['McTwist', 3, 550, 'Inverterad backside 540 i halfpipe.'],
+  ['Double Cork 1080', 3, 700, 'Tre varv med två lutade rotationer.'],
+  ['Cab Double Cork 1080', 3, 750, 'Samma sak, men du åker in switch.'],
+  ['Frontside Triple Cork 1440', 3, 900, 'Fyra varv med tre lutade rotationer.']
+].map(([name, level, pts, desc], i) => ({ id: i + 1, name, level, pts, desc }));
+const LEVELS = ['Grön', 'Blå', 'Röd', 'Svart'], ODDS = [3, 3, 2, 1], LIVES = 5, MAX = 8, KEY = 'aftn-snowboard';
+const SHAPES = ['<circle cx="12" cy="12" r="10"/>', '<path d="M3 3h18v18H3z"/>', '<path d="M12 2l11 20H1z"/>', '<path d="M12 0l11 12-11 12L1 12z"/>'];
+const calm = matchMedia('(prefers-reduced-motion: reduce)'), app = document.querySelector('#app');
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
+const sym = (l, c = 'currentColor') => `<svg class="sym" viewBox="0 0 24 24" fill="${c}" aria-hidden="true">${SHAPES[l]}</svg>`;
+const num = (n) => n.toLocaleString('sv-SE');
+
+let S = { riders: [{ name: '', level: 1 }], tricks: FIRST, best: null, game: null };
+try { const old = JSON.parse(localStorage.getItem(KEY)); if (old && Array.isArray(old.riders) && old.riders.length && Array.isArray(old.tricks) && old.tricks.length) S = { ...S, ...old }; } catch { /* börjar om från början */ }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* privat läge: spelet fungerar ändå */ } };
+let view = 'home', filter = 0, page = 0, form = null, rolling = 0, undo = null;
+
+// ---- Spelet
+const pool = (level) => S.tricks.filter((t) => t.level <= level);
+function draw(g) {
+  const r = g.riders[g.turn], all = pool(r.level); if (!all.length) return;
+  const fresh = all.filter((t) => !g.seen.includes(t.id)), from = fresh.length ? fresh : all.filter((t) => t.id !== (g.trick || {}).id);
+  const bag = (from.length ? from : all).flatMap((t) => Array(ODDS[t.level]).fill(t));
+  g.trick = bag[Math.floor(Math.random() * bag.length)];
+  g.seen = [...g.seen, g.trick.id].slice(-6);
+}
+function start(riders) {
+  const bad = riders.find((r) => !pool(r.level).length);
+  if (bad) return say(`${bad.name} har inga trick att lotta. Lägg till trick eller höj nivån.`);
+  S.game = { riders: riders.map((r) => ({ name: r.name, level: r.level, pts: 0, lives: LIVES, done: 0 })), turn: 0, trick: null, seen: [], result: null, over: false };
+  undo = null; draw(S.game); go('game', true);
+}
+function answer(made) {
+  const g = S.game; undo = JSON.stringify(g); const r = g.riders[g.turn];
+  if (made) { r.pts += g.trick.pts; r.done++; } else r.lives--;
+  g.result = made ? 'made' : 'missed'; g.over = !upcoming(g); if (g.over) record(g); go('game');
+}
+// Alla får lika många försök: med lag tar det slut när varvet är klart och högst en har liv kvar
+function upcoming(g) {
+  const n = g.riders.length, alive = g.riders.filter((r) => r.lives > 0).length; if (!alive) return null;
+  for (let i = 1; i <= n; i++) { const k = g.turn + i; if (g.riders[k % n].lives > 0) return k >= n && n > 1 && alive < 2 ? null : { i: k % n }; }
+  return null;
+}
+const ranked = (g) => [...g.riders].sort((a, b) => b.pts - a.pts || b.lives - a.lives);
+function record(g) { const w = ranked(g)[0]; g.before = S.best; g.isBest = w.pts > 0 && (!S.best || w.pts > S.best.pts); if (g.isBest) S.best = { name: w.name, pts: w.pts }; }
+
+// ---- Vyerna
+const lives = (r) => `<span class="lives" role="img" aria-label="${r.lives} av ${LIVES} liv kvar">${Array.from({ length: LIVES }, (_, i) => `<i${i < r.lives ? '' : ' class="gone"'}></i>`).join('')}</span>`;
+const board = (list) => `<div class="board${list.length > 4 ? ' many' : ''}">${list.map((r) => `<div${r.lives ? '' : ' class="out"'}><span class="who">${esc(r.name)}</span>${lives(r)}<b>${num(r.pts)}</b></div>`).join('')}</div>`;
+const MAP = `<svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><path fill="#b9cbd5" d="M0 0h400v200H0z"/><path fill="#d3dee4" d="M0 120L70 62l42 34 62-74 58 62 40-30 128 96v50H0z"/><path fill="#f6f9fa" d="M40 200L174 22l52 56 28 14 90 108z"/><path fill="#d3dee4" d="M174 22l52 56-22 4-14 24-12-26-14 8z"/><g fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path stroke="#17191c" d="M175 30c4 24-10 34-4 58s-14 40-8 112"/><path stroke="#bf2a26" d="M175 30c18 26 6 40 24 58s4 46 22 112"/><path stroke="#1b57a6" d="M175 30c26 30 28 48 48 64s14 44 50 106"/><path stroke="#17753d" d="M171 88c-20 10-14 30-36 38s-8 30-46 74"/></g><g fill="#51717f"><path d="M262 128l7 16h-14zM276 140l7 16h-14zM292 156l7 16h-14zM282 116l6 14h-12zM112 118l6 14h-12zM98 134l7 16H91zM318 172l7 16h-14z"/></g></svg>`;
+const V = {
+  home() {
+    const g = S.game && !S.game.over;
+    return `<section class="view home${S.riders.length > 4 ? ' crowd' : ''}"><div class="top">${MAP}</div>
+      <div class="mid" style="display:grid;gap:8px;min-height:0"><h1 style="position:static">Snowboardspelet</h1>
+      <p class="hint">Klara tricket eller tappa ett liv. Välj varje åkares svåraste nivå.</p>
+      <div class="riders">${S.riders.map((r, i) => `<div class="rider"><input data-name="${i}" maxlength="16" value="${esc(r.name)}" placeholder="Åkare ${i + 1}" aria-label="Namn på åkare ${i + 1}" autocomplete="off" enterkeyhint="done"><button class="lvl l${r.level}" data-do="level" data-i="${i}" aria-label="Svåraste nivå: ${LEVELS[r.level]}. Tryck för att byta.">${sym(r.level)}${LEVELS[r.level]}</button>${S.riders.length > 1 ? `<button class="out" data-do="drop" data-i="${i}" aria-label="Ta bort åkare ${i + 1}">×</button>` : ''}</div>`).join('')}</div></div>
+      <div class="row apart"><button class="link" data-do="add"${S.riders.length >= MAX ? ' disabled' : ''}>Lägg till åkare</button><button class="link" data-do="list">Tricken</button></div>
+      <div class="${g ? 'pair' : ''}">${g ? '<button class="big" data-do="resume">Fortsätt</button>' : ''}<button class="big" data-do="start"${g ? ' style="background:#fff;color:var(--ink)"' : ''}>${g ? 'Nytt spel' : 'Starta'}</button></div>
+      <div class="row apart hint" style="display:flex">${S.best ? `<span>Rekord: ${esc(S.best.name)}, ${num(S.best.pts)}</span>` : '<span></span>'}<a href="/" style="color:inherit">aftn.se</a></div></section>`;
+  },
+  game() {
+    const g = S.game, r = g.riders[g.turn], t = g.trick;
+    if (g.over) return V.end();
+    if (g.result) {
+      const n = g.riders[upcoming(g).i], made = g.result === 'made';
+      return `<section class="view"><div class="row apart"><button class="link" data-do="undo">Ångra</button><button class="link" data-do="home">Pausa</button></div>
+        <div class="fill" style="display:flex;flex-direction:column;justify-content:center;gap:6px"><h2 class="verdict">${made ? '+' + num(t.pts) : 'Ett liv mindre'}</h2><p class="desc">${esc(r.name)} ${made ? 'klarade' : 'missade'} ${esc(t.name)}.${r.lives ? '' : ' Alla liv är slut.'}</p></div>
+        ${board(g.riders)}<button class="big" data-do="next">${g.riders.length > 1 ? 'Nästa: ' + esc(n.name) : 'Nästa trick'}</button></section>`;
+    }
+    return `<section class="view sign"><div class="row apart"><span class="who">${esc(r.name)}</span>${lives(r)}</div><div class="row apart"><span>${num(r.pts)} poäng</span><button class="link" data-do="home">Pausa</button></div>
+      <div class="face"><div class="kind"><span id="mark">${sym(t.level)}</span><span id="kind">${LEVELS[t.level]}, ${num(t.pts)} poäng</span></div><div class="fit"><h2 id="trick" aria-live="polite">${esc(t.name)}</h2></div><p class="desc" id="desc">${esc(t.desc)}</p></div>
+      <button class="link" data-do="swap" style="align-self:start">Byt trick, kostar inget</button>
+      <div class="pair"><button class="big no" data-do="missed">Missade</button><button class="big" data-do="made">Klarade</button></div></section>`;
+  },
+  end() {
+    const g = S.game, l = ranked(g), solo = l.length === 1, tie = !solo && l[0].pts === l[1].pts && l[0].lives === l[1].lives;
+    return `<section class="view"><div class="row apart"><button class="link" data-do="undo">Ångra</button><button class="link" data-do="home">Till start</button></div><div class="fill" style="display:flex;flex-direction:column;justify-content:center;gap:8px"><h2 class="verdict" style="font-size:clamp(44px,min(15vw,13dvh),110px);overflow-wrap:anywhere">${solo ? num(l[0].pts) + ' poäng' : tie ? 'Oavgjort' : esc(l[0].name) + ' vann'}</h2><p class="desc">${solo ? `${l[0].done} klarade trick innan liven tog slut.` : `${num(l[0].pts)} poäng och ${l[0].done} klarade trick.`}${g.isBest ? ' Nytt rekord!' : ''}</p></div>
+      ${solo ? '' : board(l)}<button class="big" data-do="again">Spela igen</button></section>`;
+  },
+  list() {
+    return `<section class="view"><div class="row apart"><h1 style="font-size:40px">Tricken</h1><button class="link" data-do="home">Klar</button></div>
+      <div class="tabs">${LEVELS.map((n, i) => `<button class="${i === filter ? 'l' + i : ''}" data-do="tab" data-i="${i}" aria-pressed="${i === filter}">${sym(i, i === filter ? '#fff' : `var(--c${i})`)}${n}</button>`).join('')}</div>
+      <div class="fill tricks" id="rows"></div>
+      <div class="row apart" id="pager"></div>
+      <button class="big" data-do="new">Nytt trick</button><button class="link" data-do="reset">Återställ originaltricken</button></section>`;
+  },
+  form() {
+    return `<section class="view form"><div class="row apart"><h1 style="font-size:36px">${form.id ? 'Ändra trick' : 'Nytt trick'}</h1><button class="link" data-do="list">Avbryt</button></div>
+      <label>Namn<input data-f="name" maxlength="28" value="${esc(form.name)}" autocomplete="off"></label><label>Beskrivning<input data-f="desc" maxlength="70" value="${esc(form.desc)}" autocomplete="off"></label>
+      <div class="tabs">${LEVELS.map((n, i) => `<button class="${i === form.level ? 'l' + i : ''}" data-do="flevel" data-i="${i}" aria-pressed="${i === form.level}">${sym(i, i === form.level ? '#fff' : `var(--c${i})`)}${n}</button>`).join('')}</div>
+      <label>Poäng<input data-f="pts" inputmode="numeric" maxlength="4" value="${esc(form.pts)}"></label>
+      <button class="big" data-do="keep">Spara</button>${form.id ? '<button class="link" data-do="kill">Ta bort tricket</button>' : ''}</section>`;
+  }
+};
+function rows() {
+  const box = document.querySelector('#rows'); if (!box) return; const list = S.tricks.filter((t) => t.level === filter).sort((a, b) => a.pts - b.pts), wide = innerWidth > 700, per = Math.max(1, Math.floor((box.clientHeight + 6) / 68)) * (wide ? 2 : 1), pages = Math.max(1, Math.ceil(list.length / per)); page = Math.min(page, pages - 1);
+  box.style.gridTemplateColumns = wide ? '1fr 1fr' : '1fr';
+  box.innerHTML = list.slice(page * per, (page + 1) * per).map((t) => `<button data-do="edit" data-i="${t.id}"><span><strong>${esc(t.name)}</strong><em>${esc(t.desc)}</em></span><b>${num(t.pts)}</b></button>`).join('') || '<p class="desc">Inga trick på den här nivån än.</p>';
+  document.querySelector('#pager').innerHTML = pages > 1 ? `<button class="link" data-do="page" data-i="-1"${page ? '' : ' disabled'}>Förra</button><span>${page + 1} av ${pages}</span><button class="link" data-do="page" data-i="1"${page < pages - 1 ? '' : ' disabled'}>Nästa</button>` : '';
+}
+// Tricknamnet blir så stort som skylten tillåter
+function fit() {
+  const h = document.querySelector('#trick'); if (!h) return; const box = h.parentNode; let lo = 24, hi = 220;
+  while (hi - lo > 1) { const m = (lo + hi) / 2; h.style.fontSize = m + 'px'; if (h.scrollWidth <= box.clientWidth && h.offsetHeight <= box.clientHeight) lo = m; else hi = m; } h.style.fontSize = lo + 'px';
+}
+function paint(level) { const c = level == null ? '' : 'b' + level; document.body.className = c; document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.body).backgroundColor; }
+function show(t) { const q = (s) => document.querySelector(s); q('#trick').textContent = t.name; q('#mark').innerHTML = sym(t.level); q('#kind').textContent = `${LEVELS[t.level]}, ${num(t.pts)} poäng`; q('#desc').textContent = t.desc; paint(t.level); fit(); }
+function go(v, roll) {
+  clearInterval(rolling); rolling = 0; view = v; save(); const g = S.game, sign = v === 'game' && !g.result && !g.over; app.innerHTML = V[v](); paint(sign ? g.trick.level : null); rows(); fit();
+  if (sign && roll && !calm.matches) {
+    const names = pool(g.riders[g.turn].level); let n = 7; const spin = () => { n--; if (n) show(names[Math.floor(Math.random() * names.length)]); else { clearInterval(rolling); rolling = 0; show(g.trick); } };
+    document.querySelector('#trick').removeAttribute('aria-live'); rolling = setInterval(spin, 75); spin();
+  }
+}
+let hush; function say(t) { const e = document.querySelector('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(hush); hush = setTimeout(() => e.classList.remove('on'), 3200); }
+
+const named = () => S.riders.map((r, i) => ({ name: r.name.trim() || 'Åkare ' + (i + 1), level: r.level }));
+let sure = ''; const twice = (k, t) => { if (sure === k) { sure = ''; return true; } sure = k; say(t); setTimeout(() => { if (sure === k) sure = ''; }, 3200); return false; };
+const DO = {
+  level(i) { S.riders[i].level = (S.riders[i].level + 1) % 4; go('home'); document.querySelector(`[data-do=level][data-i="${i}"]`).focus(); },
+  drop(i) { S.riders.splice(i, 1); go('home'); },
+  add() { S.riders.push({ name: '', level: S.riders[S.riders.length - 1].level }); go('home'); document.querySelector(`[data-name="${S.riders.length - 1}"]`).focus(); },
+  start() { if (S.game && !S.game.over && !twice('start', 'Det pausade spelet försvinner. Tryck igen för att starta nytt.')) return; start(named()); },
+  resume() { go('game'); }, home() { go('home'); },
+  again() { start(S.game.riders); },
+  made() { if (!rolling) answer(true); }, missed() { if (!rolling) answer(false); },
+  swap() { if (!rolling) { draw(S.game); go('game', true); } },
+  next() { const g = S.game; g.turn = upcoming(g).i; g.result = null; undo = null; draw(g); go('game', true); },
+  undo() { if (!undo) return say('Det går inte att ångra längre.'); if (S.game.over && S.game.isBest) S.best = S.game.before; S.game = JSON.parse(undo); undo = null; go('game'); },
+  list() { form = null; go('list'); }, tab(i) { filter = i; page = 0; go('list'); }, page(i) { page += i; rows(); },
+  new() { form = { id: 0, name: '', desc: '', level: filter, pts: [60, 140, 250, 500][filter] }; go('form'); },
+  edit(i) { form = { ...S.tricks.find((t) => t.id === i) }; go('form'); },
+  flevel(i) { form.level = i; go('form'); },
+  keep() {
+    const name = form.name.trim(), pts = Math.round(Number(form.pts)); if (!name) return say('Skriv ett namn på tricket.'); if (!(pts >= 1 && pts <= 9999)) return say('Poängen ska vara mellan 1 och 9999.');
+    const t = { id: form.id || Math.max(0, ...S.tricks.map((x) => x.id)) + 1, name, desc: form.desc.trim(), level: form.level, pts }; S.tricks = form.id ? S.tricks.map((x) => (x.id === t.id ? t : x)) : [...S.tricks, t]; filter = t.level; DO.list(); say('Sparat.');
+  },
+  kill() { if (S.tricks.length < 2) return say('Minst ett trick måste finnas kvar.'); if (!twice('kill', 'Tryck igen för att ta bort tricket.')) return; S.tricks = S.tricks.filter((t) => t.id !== form.id); DO.list(); },
+  reset() { if (!twice('reset', 'Dina egna trick försvinner. Tryck igen för att återställa.')) return; S.tricks = FIRST; page = 0; go('list'); say('Originaltricken är tillbaka.'); }
+};
+app.addEventListener('click', (e) => { const b = e.target.closest('[data-do]'); if (b && !b.disabled) DO[b.dataset.do](Number(b.dataset.i)); });
+app.addEventListener('input', (e) => { const d = e.target.dataset; if (d.name) { S.riders[d.name].name = e.target.value; save(); } else if (d.f) form[d.f] = e.target.value; });
+app.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('input')) e.target.blur(); });
+addEventListener('resize', () => { rows(); fit(); });
+document.fonts.ready.then(fit);
+go(S.game && !S.game.over ? 'game' : 'home');
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
