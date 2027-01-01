@@ -1,0 +1,14 @@
+.samlat{position:absolute;translate:-50% -50%;width:22%;height:11%;display:flex;justify-content:center;align-items:center;gap:.5em;font-size:clamp(1rem,1.6vw,1.45rem);color:var(--tan);text-shadow:0 1px 5px #000}
+.trave{position:relative;width:clamp(2rem,4vw,4.2rem);aspect-ratio:5/7}.trave .kortet{position:absolute;inset:0}
+.samlat .dold{width:clamp(2rem,4vw,4.2rem);rotate:90deg;margin-left:.6em;box-shadow:0 0 0 2px #ffd98c,0 0 16px #c8944a}
+.trumf{position:absolute;left:50%;top:29%;translate:-50% -50%;text-align:center;color:var(--tan);font-style:italic;font-size:clamp(1rem,1.5vw,1.35rem);line-height:1.1}
+.trumf svg{display:block;width:clamp(2.2rem,4.6vw,4.4rem);margin:0 auto .1em;filter:drop-shadow(0 0 1px #f8ebca) drop-shadow(0 0 10px rgba(248,235,202,.75))}
+.högen{left:50%}.slagtal{top:60.5%}.lagd.under{filter:brightness(.72)}.lagd.överst{box-shadow:0 0 0 3px #ffd98c,0 0 22px #ffc261}
+.avtrumf{position:absolute;left:50%;top:43%;translate:-50% -50%;width:18%;z-index:7;animation:visatrumf 3.4s ease both}.avtrumf .kortet{width:100%}
+@keyframes visatrumf{0%{transform:rotateY(180deg) scale(.5);opacity:0}22%{transform:none;opacity:1}82%{transform:none;opacity:1}100%{transform:translateY(-70%) scale(.4);opacity:0}}
+/* Mobilen */
+#mbordet{min-height:6.8rem;display:flex;gap:.45rem;justify-content:center;align-items:flex-start}#mbordet>div{width:min(19vw,4.5rem);text-align:center;font-size:.98rem;line-height:1.1}#mbordet span{display:block;margin-top:.25rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#mbordet .överst .kortet{box-shadow:0 0 0 3px #ffd98c}#mbordet .under .kortet{filter:brightness(.72)}
+#mbordet p{align-self:center;font-style:italic;color:var(--tan)}
+#mtrumf{display:flex;align-items:center;gap:.5rem;justify-content:space-between;border-block:1px solid rgba(200,148,74,.35);padding:.3rem .1rem .4rem;font-size:1.15rem}#mtrumf svg{width:1.5rem;vertical-align:-.35rem;margin-left:.3rem;filter:drop-shadow(0 0 1px #f8ebca) drop-shadow(0 0 4px rgba(248,235,202,.8))}
+#mhand button.trumfkort .kortet{box-shadow:0 0 0 2px #c8944a,0 2px 6px rgba(0,0,0,.5)}#mhand button.vald.trumfkort .kortet{box-shadow:0 0 0 3px #ffd98c,0 8px 18px rgba(0,0,0,.6)}
+.lista{padding:.8rem 1rem 1rem;display:grid;gap:.3rem;font-size:1.12rem}.lista div{display:flex;justify-content:space-between;gap:.6rem}.lista .nu{text-decoration:underline;text-underline-offset:4px}.lista i{opacity:.85}

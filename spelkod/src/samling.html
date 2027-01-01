@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <!-- seo: ändra i seo/sidor.txt -->
 <title>Sällskapsspel på tv:n med mobilen som hand</title>
-<meta name="description" content="Sällskapsspel på stor skärm med mobilerna som händer. Fia, Plump, Vändtia, Yatzy, Sänka skepp och poker, utan konto eller app.">
+<meta name="description" content="Sällskapsspel på stor skärm med mobilerna som händer. Fia, Plump, Vändtia, Yatzy, Skitgubbe, Sänka skepp och poker, utan konto eller app.">
 <link rel="canonical" href="https://aftn.se/sallskapsspel/">
 <meta property="og:title" content="Sällskapsspel på tv:n med mobilen som hand">
-<meta property="og:description" content="Sällskapsspel på stor skärm med mobilerna som händer. Fia, Plump, Vändtia, Yatzy, Sänka skepp och poker, utan konto eller app.">
+<meta property="og:description" content="Sällskapsspel på stor skärm med mobilerna som händer. Fia, Plump, Vändtia, Yatzy, Skitgubbe, Sänka skepp och poker, utan konto eller app.">
 <meta property="og:url" content="https://aftn.se/sallskapsspel/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Akademin för tillämpad nyfikenhet">
@@ -32,7 +32,7 @@ main{width:min(100%,66rem);margin-inline:auto;padding:max(1.2rem,env(safe-area-i
 .ask h2{font-size:2.3rem} .ask p{line-height:1.25} .ask small{font-style:italic;font-size:1.05rem}
 .bild{height:10.5rem;display:flex;justify-content:center;align-items:center;margin-bottom:.3rem}
 .bild .figur{font-size:clamp(2.5rem,10.5vw,3.5rem);margin-inline:-.1em}.bild .figur:nth-child(2n){translate:0 .18em}
-.bild .kortet{width:clamp(4.4rem,20vw,5.6rem);margin-inline:-.75rem}.bild .kortet:nth-child(1){rotate:-13deg;translate:0 .4rem}.bild#b-poker .kortet:nth-child(2){rotate:9deg;translate:0 .2rem}.bild .kortet:nth-child(3){rotate:13deg;translate:0 .4rem}
+.bild .kortet{width:clamp(4.4rem,20vw,5.6rem);margin-inline:-.75rem}.bild .kortet:nth-child(1){rotate:-13deg;translate:0 .4rem}.bild#b-poker .kortet:nth-child(2),.bild#b-gubbe .kortet:nth-child(2){rotate:9deg;translate:0 .2rem}.bild .kortet:nth-child(3){rotate:13deg;translate:0 .4rem}
 .bild .tarning{--t:clamp(5.4rem,24vw,6.6rem)}.bild .tarning:nth-child(2){translate:0 1.6rem}
 .bild .plump{width:4.6rem;height:4.6rem;margin-left:1rem;align-self:flex-end}
 </style>
@@ -48,6 +48,7 @@ main{width:min(100%,66rem);margin-inline:auto;padding:max(1.2rem,env(safe-area-i
 <li><a class="ask" href="../yatzy/"><div class="blad"><div class="bild tarn" id="b-yatzy" aria-hidden="true"></div><h2>Yatzy</h2><p>Fem tärningar och ett protokoll. Spela i tur och ordning, eller alla på en gång.</p><small>2 till 5 spelare</small></div></a></li>
 <li><a class="ask" href="../sanka-skepp/"><div class="blad"><div class="bild" id="b-skepp" aria-hidden="true"></div><h2>Sänka skepp</h2><p>Göm flottan i mobilen och skjut på sjökortet. En mot en, eller två lag.</p><small>2 till 4 spelare</small></div></a></li>
 <li><a class="ask" href="../poker/"><div class="blad"><div class="bild" id="b-poker" aria-hidden="true"></div><h2>Poker</h2><p>Texas Hold'em eller femkortspoker med byte. Bara låtsasmarker, sist kvar vinner.</p><small>2 till 5 spelare</small></div></a></li>
+<li><a class="ask" href="../skitgubbe/"><div class="blad"><div class="bild" id="b-gubbe" aria-hidden="true"></div><h2>Skitgubbe</h2><p>Samla bra kort i dueller och bli sedan av med dem. Den som sitter kvar är skitgubbe.</p><small>2 till 4 spelare, bäst för 3</small></div></a></li>
 </ul>
 <p class="dov">Är ni för få går det att fylla på med datorspelare. Läs mer om <a href="../fia/guide/">hur ni spelar tillsammans</a>, eller <a href="../fia/test/">testa era enheter</a> om anslutningen krånglar.</p>
 </main>
@@ -65,6 +66,7 @@ $('b-plump').append(...[12, 24, 36].map(c => Kort.make(c))); $('b-plump').insert
 for (const n of [6, 5, 6]) { const d = el('div', { className: 'tarning' }); $('b-yatzy').append(d); new Die(d).set(n); }
 $('b-skepp').innerHTML = `<svg viewBox="-1 -4 52 24" style="width:min(100%,19rem)">${skrov(5, 0, 0, '#8a5a32')}${skrov(3, 12, 11, '#a9743f')}<g stroke="#8f2413" stroke-width="1.6" stroke-linecap="round"><path d="M12.500 2.500l5 5M17.500 2.500l-5 5"/></g><g fill="none" stroke="#3d5a5c" stroke-width=".7"><circle cx="5" cy="15" r="1.200"/><circle cx="5" cy="15" r="2.800"/><circle cx="46.500" cy="14" r="1.200"/><circle cx="46.500" cy="14" r="2.800"/></g></svg>`;
 $('b-poker').append(Kort.make(12), Kort.make(25)); $('b-poker').insertAdjacentHTML('beforeend', `<div style="width:8.5rem;margin-left:1.4rem;align-self:flex-end">${marker(1865)}</div>`);
+$('b-gubbe').append(Kort.make(9), Kort.make(22)); $('b-gubbe').insertAdjacentHTML('beforeend', plumpen(5));
 $('b-vandtia').append(Kort.back(), Kort.make(21), Kort.back());
 </script>
 </body>

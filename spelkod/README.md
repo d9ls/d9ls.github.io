@@ -13,7 +13,7 @@ En skärm är bordet, mobilerna är händerna. Allt körs i webbläsaren, direkt
 ## Hur det hänger ihop
 
 - `net.js` ansluter enheterna (PeerJS, WebRTC). `rum.js` sköter startsida, lobby, värd och spelare för alla spel utom fia, som har sin egen variant.
-- Varje spel har en regelfil utan skärm och nätverk: `engine.js` (fia), `plump.js`, `vandtia.js`, `yatzy.js`, `skepp.js`, `poker.js`. Reglerna körs bara hos värden. `view(S, plats)` bestämmer vad en spelare får veta, så inget hemligt skickas till fel mobil.
+- Varje spel har en regelfil utan skärm och nätverk: `engine.js` (fia), `plump.js`, `vandtia.js`, `yatzy.js`, `skepp.js`, `poker.js`, `skitgubbe.js`. Reglerna körs bara hos värden. `view(S, plats)` bestämmer vad en spelare får veta, så inget hemligt skickas till fel mobil.
 - `bord.js` har pjäser, tärning och ljud. `bordet.js` är det runda kortbordet, `kortlek.js` korten och `skrivbord.js` bakgrunden.
 
 ## Lägga till ett spel

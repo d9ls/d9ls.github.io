@@ -3234,7 +3234,8 @@ const Kort = (() => {
     return `<svg viewBox="0 0 100 140" aria-hidden="true" fill="${f}" font-family="Baskerville,Times New Roman,Tinos,serif">${mid}${cor}<g transform="rotate(180 50 70)">${cor}</g></svg>`;
   }
   const BACK = `<svg viewBox="0 0 100 140" aria-hidden="true" fill="none" stroke="#e0b878"><rect x="7" y="7" width="86" height="126" rx="3" stroke-width="1.500"/><rect x="11" y="11" width="78" height="118" stroke-width=".7"/><path d="${cog(30, 12)}" transform="translate(50 70)" stroke-width="1.500"/><circle cx="50" cy="70" r="17"/><path d="M50 53V87M33 70H67M38 58L62 82M62 58L38 82"/><circle cx="50" cy="70" r="5" fill="#5b1c10"/><path d="M14 14L26 26M86 14L74 26M14 126L26 114M86 126L74 114"/></svg>`;
-  return { svg, make: (c, cls = '') => el('div', { className: 'kortet ' + cls, innerHTML: svg(c), role: 'img', ariaLabel: Plump.cardName(c) }), back: () => el('div', { className: 'kortet baksida', innerHTML: BACK }) };
+  const symbol = s => `<svg viewBox="-11 -12 22 24" role="img" aria-label="${['spader', 'hjärter', 'klöver', 'ruter'][s]}" fill="${col(s)}">${S[s]}</svg>`;
+  return { symbol, svg, make: (c, cls = '') => el('div', { className: 'kortet ' + cls, innerHTML: svg(c), role: 'img', ariaLabel: Plump.cardName(c) }), back: () => el('div', { className: 'kortet baksida', innerHTML: BACK }) };
 })();
 // Bläckplumpen: samma spelare och giv får alltid samma fläck
 function plumpen(seed) {
