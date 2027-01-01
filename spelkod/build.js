@@ -4,11 +4,11 @@ const R = f => fs.readFileSync(path.join(__dirname, f), 'utf8'), ROT = path.join
 // källa i src/ → plats på aftn.se, och vägen därifrån till typsnitten i /fia/
 const SIDOR = {
   fia: ['fia', ''], test: ['fia/test', '../'], guide: ['fia/guide', '../'], samling: ['sallskapsspel', '../fia/'],
-  plump: ['plump', '../fia/'], vandtia: ['vandtia', '../fia/'], yatzy: ['yatzy', '../fia/'],
+  plump: ['plump', '../fia/'], vandtia: ['vandtia', '../fia/'], yatzy: ['yatzy', '../fia/'], skepp: ['sanka-skepp', '../fia/'],
 };
 const libs = ('/* PeerJS, MIT-licens, peerjs.com */\n' + R('node_modules/peerjs/dist/peerjs.min.js').replace(/\/\/# sourceMappingURL.*/g, '') + '\n/* qrcode-generator, MIT-licens, Kazuhiko Arase */\n' + R('node_modules/qrcode-generator/dist/qrcode.js')).replace(/<\/script/gi, '<\\/script');
 // Raden /*NAMN*/ i en sida byts mot filen här
-const DELAR = { FIACSS: 'fia.css', PLUMPCSS: 'plump.css', VANDTIACSS: 'vandtia.css', YATZYCSS: 'yatzy.css', NET: 'net.js', ENGINE: 'engine.js', PLUMP: 'plump.js', VANDTIA: 'vandtia.js', YATZY: 'yatzy.js', RUM: 'rum.js', BORD: 'bord.js', BORDET: 'bordet.js', KORT: 'kortlek.js', KORTGRAV: 'kortgrav.js', SKRIVBORD: 'skrivbord.js' };
+const DELAR = { FIACSS: 'fia.css', PLUMPCSS: 'plump.css', VANDTIACSS: 'vandtia.css', YATZYCSS: 'yatzy.css', SKEPPCSS: 'skepp.css', NET: 'net.js', ENGINE: 'engine.js', PLUMP: 'plump.js', VANDTIA: 'vandtia.js', YATZY: 'yatzy.js', SKEPP: 'skepp.js', SKROV: 'skrov.js', RUM: 'rum.js', BORD: 'bord.js', BORDET: 'bordet.js', KORT: 'kortlek.js', KORTGRAV: 'kortgrav.js', SKRIVBORD: 'skrivbord.js' };
 for (const [k, [ut, typsnitt]] of Object.entries(SIDOR)) {
   let h = R(`src/${k}.html`).replace('/*BASE*/', () => R('src/base.css').replaceAll('/*ROT*/', typsnitt)).replace('/*LIBS*/', () => libs);
   for (const [namn, fil] of Object.entries(DELAR)) h = h.replace(`/*${namn}*/`, () => R('src/' + fil));

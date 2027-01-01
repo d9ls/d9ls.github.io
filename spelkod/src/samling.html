@@ -31,6 +31,7 @@ main{width:min(100%,66rem);margin-inline:auto;padding:max(1.2rem,env(safe-area-i
 <li><a class="ask" href="../plump/"><div class="blad"><div class="bild" id="b-plump" aria-hidden="true"></div><h2>Plump</h2><p>Gissa hur många stick du tar. Missar du blir det bläck i protokollet.</p><small>2 till 5 spelare</small></div></a></li>
 <li><a class="ask" href="../vandtia/"><div class="blad"><div class="bild" id="b-vandtia" aria-hidden="true"></div><h2>Vändtia</h2><p>Bli av med korten först. Tian vänder högen, och någon sitter alltid kvar.</p><small>2 till 5 spelare</small></div></a></li>
 <li><a class="ask" href="../yatzy/"><div class="blad"><div class="bild tarn" id="b-yatzy" aria-hidden="true"></div><h2>Yatzy</h2><p>Fem tärningar och ett protokoll. Spela i tur och ordning, eller alla på en gång.</p><small>2 till 5 spelare</small></div></a></li>
+<li><a class="ask" href="../sanka-skepp/"><div class="blad"><div class="bild" id="b-skepp" aria-hidden="true"></div><h2>Sänka skepp</h2><p>Göm flottan i mobilen och skjut på sjökortet. En mot en, eller två lag.</p><small>2 till 4 spelare</small></div></a></li>
 </ul>
 <p class="dov">Är ni för få går det att fylla på med datorspelare. Läs mer om <a href="../fia/guide/">hur ni spelar tillsammans</a>, eller <a href="../fia/test/">testa era enheter</a> om anslutningen krånglar.</p>
 </main>
@@ -38,12 +39,14 @@ main{width:min(100%,66rem);margin-inline:auto;padding:max(1.2rem,env(safe-area-i
 /*PLUMP*/
 /*RUM*/
 /*BORD*/
+/*SKROV*/
 /*KORT*/
 /*KORTGRAV*/
 /*SKRIVBORD*/
 $('b-fia').innerHTML = [0, 1, 2, 3].map(s => badge(s)).join('');
 $('b-plump').append(...[12, 24, 36].map(c => Kort.make(c))); $('b-plump').insertAdjacentHTML('beforeend', plumpen(8));
 for (const n of [6, 5, 6]) { const d = el('div', { className: 'tarning' }); $('b-yatzy').append(d); new Die(d).set(n); }
+$('b-skepp').innerHTML = `<svg viewBox="-1 -4 52 24" style="width:min(100%,19rem)">${skrov(5, 0, 0, '#8a5a32')}${skrov(3, 12, 11, '#a9743f')}<g stroke="#8f2413" stroke-width="1.6" stroke-linecap="round"><path d="M12.500 2.500l5 5M17.500 2.500l-5 5"/></g><g fill="none" stroke="#3d5a5c" stroke-width=".7"><circle cx="5" cy="15" r="1.200"/><circle cx="5" cy="15" r="2.800"/><circle cx="46.500" cy="14" r="1.200"/><circle cx="46.500" cy="14" r="2.800"/></g></svg>`;
 $('b-vandtia').append(Kort.back(), Kort.make(21), Kort.back());
 </script>
 </body>

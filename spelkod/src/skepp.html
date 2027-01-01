@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sänka skepp</title>
+<meta name="description" content="Sänka skepp på stor skärm, med flottan gömd i mobilen. En mot en eller två lag.">
+<style>
+/*BASE*/
+/*FIACSS*/
+/*PLUMPCSS*/
+/*SKEPPCSS*/
+</style>
+</head>
+<body>
+<main id="val" class="mitt">
+  <p><a href="../sallskapsspel/">Alla sällskapsspel</a></p>
+  <div class="stapel"><h1>Sänka skepp <span class="beta">Beta</span></h1><p>Göm din flotta i mobilen och hitta motståndarens på sjökortet. Stora skärmen visar skotten, men aldrig var skeppen ligger.</p></div>
+  <p id="fil" class="varning" hidden>Sidan är öppnad som fil eller förhandsvisning. Du kan titta på datorspelare, men mobilerna kan ansluta först när du öppnar den från aftn.se.</p>
+  <div class="stapel"><button id="nytt" class="stor">Visa sjökorten här</button><button id="fortsatt" hidden>Fortsätt senaste partiet</button></div>
+  <form id="anslut" class="stapel"><div><label for="kod">Rumskod från stora skärmen</label><input id="kod" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="5"></div><button>Gå med som spelare</button></form>
+  <section class="stapel"><h2>Regler</h2>
+    <p>Båda sidor har fem skepp på 5, 4, 3, 3 och 2 rutor. De får ligga intill varandra men inte överlappa.</p>
+    <p>Ni turas om att skjuta. Alla får veta om skottet träffade, och när ett skepp är sänkt visas det på kortet. Den som först sänker hela den andra flottan vinner.</p>
+    <p>Är ni fler än två delar ni flotta i lag och turas om att skjuta.</p></section>
+  <p class="dov"><a href="../fia/guide/">Så spelar ni tillsammans</a>. Det fungerar likadant som i fia.<br>Krånglar anslutningen? <a href="../fia/test/">Testa dina enheter</a>.</p>
+</main>
+
+<main id="lobby" class="lobby" hidden>
+  <section class="stapel"><div class="qr" id="qr"></div><div class="kod" id="lkod"></div><p id="lstatus" role="status" class="dov"></p></section>
+  <section class="stapel" style="gap:1.3rem">
+    <h1>Skanna och gå med</h1>
+    <ul class="platser" id="platser"></ul>
+    <fieldset><legend>Lag, tryck för att byta sida</legend><div class="lag"><div id="lag0"></div><span>mot</span><div id="lag1"></div></div></fieldset>
+    <fieldset><legend>Regler</legend><div class="valj" id="regler"><button data-m="ett">Originalet</button><button data-m="igen">Skjut igen vid träff</button><button data-m="salva">Salva</button></div><p id="regeltext" class="dov" style="margin-top:.5rem"></p></fieldset>
+    <div class="rad"><button id="starta" class="stor">Starta partiet</button><span id="starthint" class="dov"></span></div>
+  </section>
+</main>
+
+<main id="bord" class="slag" hidden>
+  <div class="topp"><div class="skugga"><div class="namnlapp blad"><span id="turfigur"></span><div><h1 id="turnamn"></h1><p id="turtext"></p></div></div></div></div>
+  <div class="hav" id="plan"></div>
+  <div class="stapel" style="gap:.3rem;justify-items:center">
+    <ul class="logg" id="logg" aria-live="polite"></ul>
+    <div id="borta" class="rad" hidden></div>
+    <div class="fot"><span>Rum <b id="bkod"></b></span><button id="ljud"></button><button id="avsluta">Avsluta partiet</button><span id="slut" hidden><button id="igen" class="stor">Spela igen</button></span></div>
+  </div>
+</main>
+
+<main id="namnval" class="mitt" hidden>
+  <div><h1>Vad heter du?</h1><p>Namnet visas på stora skärmen.</p></div>
+  <form id="namnform" class="stapel"><div><label for="namn">Namn</label><input id="namn" type="text" maxlength="14" autocomplete="given-name" required></div><button class="stor">Gå med</button></form>
+</main>
+
+<main id="hand" class="hand" hidden>
+  <div class="jag" id="jag"></div>
+  <p id="mfel" class="varning" role="status" hidden></p>
+  <div id="spel" class="stapel" style="gap:.8rem">
+    <div class="nu-ruta"><h1 id="mrubrik"></h1><p id="mtext" aria-live="polite"></p></div>
+    <div id="mstort"></div>
+    <div id="mval" class="stapel val3"></div>
+    <div id="mlitet"></div>
+  </div>
+</main>
+<script>/*LIBS*/</script>
+<script>
+/*NET*/
+/*SKEPP*/
+/*RUM*/
+/*BORD*/
+/*SKROV*/
+/*SKRIVBORD*/
+const G = Skepp, och = L => L.length > 1 ? L.slice(0, -1).join(', ') + ' och ' + L[L.length - 1] : L[0] || '';
+const lag = (v, k) => v.players.filter(p => p.side === k), stor = s => s.replace(/^./, c => c.toUpperCase());
+/* ---------- Sjökortet ---------- */
+const skepp = (s, i, färg, cls = '') => `<g class="${cls}" transform="translate(${s.x * 10 + (s.v ? 10 : 0)} ${s.y * 10})${s.v ? ' rotate(90)' : ''}">${skrov(G.LEN[i], 0, 0, färg)}</g>`;
+const kryss = (c, cls = '') => `<g transform="translate(${c % 10 * 10 + 5} ${(c / 10 | 0) * 10 + 5})"><g class="${cls}"><circle r="3.700" fill="#8f2413"/><circle r="3.700" fill="none" stroke="#3d0d05" stroke-width=".5"/><path d="M-1.800-1.800L1.800 1.800M1.800-1.800L-1.800 1.800" stroke="#f6e0b8" stroke-width="1.100" stroke-linecap="round"/></g></g>`;
+const plums = (c, cls = '') => `<g transform="translate(${c % 10 * 10 + 5} ${(c / 10 | 0) * 10 + 5})"><g class="${cls}" fill="none" stroke="#2f4d50" stroke-width=".7"><circle r="1.100" fill="#2f4d50"/><circle r="2.500"/><circle r="3.800" stroke-dasharray="2 1.300" stroke-width=".5"/></g></g>`;
+// sd: en sida ur vyn. val: markerade rutor. nya: rutor som just träffats
+function sjökort(sd, { val = [], nya = [], dolj = [], ljus = null, rutor = false, flotta = true } = {}) {
+  let h = `<svg class="sjökort" viewBox="-9 -9 112 112" role="${rutor ? 'group' : 'img'}" aria-label="Sjökort" font-family="IM Fell English,Georgia,serif"><rect x="-9" y="-9" width="112" height="112" fill="#cdb483"/><rect x="-9" y="-9" width="112" height="112" fill="url(#hkant)"/><rect width="100" height="100" fill="#b9bd9c"/><rect width="100" height="100" fill="url(#vågor)"/>`;
+  for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8; h += `<path d="M71 68L${(71 + Math.cos(a) * 140).toFixed(1)} ${(68 + Math.sin(a) * 140).toFixed(1)}" stroke="#7a4a2a" stroke-width=".22" opacity=".45" clip-path="url(#hklipp)"/>`; }
+  h += `<g transform="translate(71 68)" opacity=".5" stroke="#4a2f16" stroke-width=".3"><circle r="11" fill="none"/><circle r="8.500" fill="none"/>${[0, 90, 180, 270].map(r => `<path transform="rotate(${r})" d="M0-14L2-2H-2Z" fill="#7a2a18"/>`).join('')}${[45, 135, 225, 315].map(r => `<path transform="rotate(${r})" d="M0-10L1.600-1.600H-1.600Z" fill="#cdb483"/>`).join('')}</g>`;
+  h += `<g fill="none" stroke="#4a2f16" stroke-width=".7" opacity=".42" stroke-linecap="round"><path d="M12 30c3-7 8-7 10 0M24 30c3-9 9-9 11 0M37 30c2-5 6-5 7 0M12 30c-2 1-4 0-5-3-1-2 1-5 3-4 2 0 2 2 1 3"/><path d="M9 32h37" stroke-dasharray="2 2"/><circle cx="8.500" cy="24.500" r=".4"/></g>`;
+  h += `<g stroke="#4a2f16" stroke-width=".25" opacity=".75">${Array.from({ length: 11 }, (_, i) => `<path d="M${i * 10} 0V100M0 ${i * 10}H100"/>`).join('')}</g><rect width="100" height="100" fill="none" stroke="#3a2410" stroke-width=".9"/><rect x="-7.500" y="-7.500" width="109" height="109" fill="none" stroke="#3a2410" stroke-width=".4"/>`;
+  h += `<g fill="#2b1a0c" font-size="5.400" text-anchor="middle">${Array.from({ length: 10 }, (_, i) => `<text x="${i * 10 + 5}" y="-1.800">${'ABCDEFGHIJ'[i]}</text><text x="-3.900" y="${i * 10 + 6.8}">${i + 1}</text>`).join('')}</g>`;
+  if (sd.fleet && flotta) sd.fleet.forEach((s, i) => { if (!sd.sunk[i]) h += (ljus === i ? `<rect x="${s.x * 10 + .4}" y="${s.y * 10 + .4}" width="${(s.v ? 1 : G.LEN[i]) * 10 - .8}" height="${(s.v ? G.LEN[i] : 1) * 10 - .8}" rx="2" fill="#ffe09a" opacity=".85"/>` : '') + skepp(s, i, ljus === i ? '#b87a3c' : '#8a5a32'); });
+  sd.sunk.forEach((s, i) => { if (s && !dolj.includes('s' + i)) h += skepp(s, i, '#54382a', nya.includes('s' + i) ? 'sjunker' : ''); });
+  for (const s of sd.shots) if (!dolj.includes(s.c)) h += (s.hit ? kryss : plums)(s.c, nya.includes(s.c) ? 'nytt' : '');
+  for (const c of val) h += `<g transform="translate(${c % 10 * 10 + 5} ${(c / 10 | 0) * 10 + 5})" fill="none" stroke="#8f2413" stroke-width="1"><rect x="-5" y="-5" width="10" height="10" fill="#ffe09a" fill-opacity=".6" stroke="none"/><circle r="3.300"/><path d="M0-5V-2M0 5V2M-5 0H-2M5 0H2"/></g>`;
+  if (rutor) { const skjutna = new Set(sd.shots.map(s => s.c)); for (let c = 0; c < 100; c++) if (!skjutna.has(c)) h += `<rect class="ruta" x="${c % 10 * 10}" y="${(c / 10 | 0) * 10}" width="10" height="10" data-c="${c}" role="button" tabindex="0" aria-label="${G.ruta(c)}"/>`; }
+  return h + '</svg>';
+}
+document.body.insertAdjacentHTML('afterbegin', `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="vågor" width="12" height="6" patternUnits="userSpaceOnUse"><path d="M0 3C2 1 4 1 6 3S10 5 12 3" fill="none" stroke="#5f7a72" stroke-width=".35" opacity=".55"/></pattern><clipPath id="hklipp"><rect width="100" height="100"/></clipPath><radialGradient id="hkant"><stop offset=".55" stop-color="#5a3a18" stop-opacity="0"/><stop offset="1" stop-color="#5a3a18" stop-opacity=".5"/></radialGradient></defs></svg>`);
+const flottan = sd => `<div class="flotta" aria-hidden="true">${G.LEN.map((n, i) => `<svg viewBox="0 -.5 ${n * 10} 11" class="${sd.sunk[i] ? 'död' : ''}">${skrov(n, 0, 0, sd.sunk[i] ? '#54382a' : '#a9743f')}</svg>`).join('')}</div>`;
+const skottext = ev => ev.shots.length === 1 ? `${G.ruta(ev.shots[0].c)}: ${ev.shots[0].sunk !== null ? G.NAMN[ev.shots[0].sunk] + ' är sänkt!' : ev.shots[0].hit ? 'träff!' : 'plums'}` : (() => { const t = ev.shots.filter(s => s.hit).length, s = ev.shots.filter(s => s.sunk !== null).map(s => G.NAMN[s.sunk]); return `${t ? t === 1 ? 'en träff' : t + ' träffar' : 'bara plums'} av ${ev.shots.length} skott${s.length ? ', ' + och(s) + ' sänkt' : ''}`; })();
+
+/* ---------- Stora skärmen ---------- */
+let visad = -1; const logg = [];
+const säg = t => { logg.unshift(t); logg.length = Math.min(logg.length, 2); $('logg').replaceChildren(...logg.map(x => el('li', { textContent: x }))); };
+function kartor(v, opt = [{}, {}]) {
+  const box = $('plan'); document.body.classList.add('spelar'); if (!box.querySelector('.sida2')) box.replaceChildren(...[0, 1].map(k => el('div', { className: 'sida2', id: 'hav' + k }, el('h2'), el('div', { className: 'kortet2' }), el('div'))));
+  for (const k of [0, 1]) { const s = $('hav' + k), sd = v.sides[k], L = lag(v, k); s.children[0].innerHTML = L.map(p => badge(p.seat)).join(''); s.children[0].append(el('span', { textContent: och(L.map(p => p.name)) }), el('small', { textContent: v.phase === 'place' ? (sd.ready ? 'redo' : 'placerar skeppen') : (n => n > 1 ? n + ' skepp kvar' : n ? 'ett skepp kvar' : 'inga skepp kvar')(sd.sunk.filter(x => !x).length) }));
+    s.children[1].innerHTML = sjökort(sd, opt[k]); s.children[1].classList.toggle('mål', v.phase === 'play' && v.at !== k); s.children[2].innerHTML = flottan(sd); }
+}
+async function skjut(från, till, c) {
+  const A = $('hav' + från).children[1].getBoundingClientRect(), B = $('hav' + till).children[1].getBoundingClientRect(), O = $('plan').getBoundingClientRect(), px = (c % 10 * 10 + 14) / 112, py = ((c / 10 | 0) * 10 + 14) / 112;
+  const x0 = A.left + A.width / 2 - O.left, y0 = A.top + A.height / 2 - O.top, x1 = B.left + B.width * px - O.left, y1 = B.top + B.height * py - O.top, k = el('div', { className: 'kula' }); $('plan').append(k); Snd.skott();
+  await tween(520, t => { const h = 4 * t * (1 - t); k.style.left = x0 + (x1 - x0) * t + 'px'; k.style.top = y0 + (y1 - y0) * t - h * O.height * .22 + 'px'; k.style.transform = `scale(${.7 + h * 1.1})`; }); k.remove();
+}
+async function scen(v, fort, api) {
+  const ev = v.ev, ny = ev && ev.seq === v.seq && visad === v.seq - 1 && !fort && $('plan').querySelector('.sida2'); visad = v.seq; const namn = s => v.players.find(p => p.seat === s).name;
+  if (v.phase !== 'over') $('plan').querySelector('.diplom')?.remove(); if (ev?.do === 'start') logg.length = 0;
+  if (ny && ev.do === 'go') { kartor(v); Snd.goal(); säg('Flottorna är på plats. ' + namn(v.turn) + ' skjuter först.'); await sleep(700); }
+  if (ny && ev.do === 'ready') Snd.step(5);
+  if (ny && ev.do === 'fire') {
+    // Resultatet avslöjas skott för skott
+    const kvar = ev.shots.flatMap(s => [s.c, ...(s.sunk !== null ? ['s' + s.sunk] : [])]), sd = v.sides[ev.to], kort = $('hav' + ev.to).children[1]; const u = { ...sd, fleet: v.phase === 'over' ? null : sd.fleet };
+    for (const s of ev.shots) {
+      await skjut(1 - ev.to, ev.to, s.c); kvar.splice(kvar.indexOf(s.c), 1); const nya = [s.c]; if (s.sunk !== null) { kvar.splice(kvar.indexOf('s' + s.sunk), 1); nya.push('s' + s.sunk); }
+      kort.innerHTML = sjökort(u, { dolj: kvar, nya }); if (s.hit) { kort.classList.remove('skakar'); void kort.offsetWidth; kort.classList.add('skakar'); Snd.krasch(); Skrivbord.turn(1.5); } else Snd.plask(); if (s.sunk !== null) Snd.sjunk(); if (ev.shots.length > 1) await sleep(80);
+    }
+    säg(stor(namn(ev.seat)) + ' sköt ' + (ev.shots.length > 1 ? 'salva: ' : '') + skottext(ev)); await sleep(ev.shots.some(s => s.sunk !== null) ? 1250 : 380);
+  }
+  if (!api.S.started) return; kartor(v); const W = v.winner && v.players.filter(p => v.winner.includes(p.seat)), p = v.players.find(p => p.seat === v.turn);
+  $('turfigur').innerHTML = badge((W ? W[0] : p || v.players[0]).seat); if (!W && !p) $('turfigur').innerHTML = ''; $('turnamn').textContent = W ? och(W.map(p => p.name)) : p ? p.name : 'Göm era skepp'; $('turtext').textContent = W ? 'vann slaget' : p ? (v.count > 1 ? `skjuter en salva med ${v.count} skott` : 'siktar') : 'placera flottan i mobilen';
+  const B = v.players.filter(p => !p.bot && !p.online && !p.auto); $('borta').hidden = !B.length || !!W; $('borta').replaceChildren(...B.map(p => el('button', { textContent: `${p.name} är borta: låt datorn spela`, onclick: () => api.takeover(p.seat) }))); $('slut').hidden = !W;
+  if (W && !$('plan').querySelector('.diplom')) { const sk = v.sides[1 - v.won].shots.length; $('plan').append(el('div', { className: 'diplom blad', style: 'width:min(90%,34rem)', innerHTML: W.map(p => badge(p.seat)).join('') }, el('p', { textContent: 'Akademin för tillämpad nyfikenhet intygar att' }), el('h2', { textContent: och(W.map(p => p.name)) }), el('p', { textContent: `behärskar haven efter ${sk} skott` }), el('em', { textContent: 'Godkänd utan tvekan' }))); if (ny) Snd.win(); }
+}
+
+/* ---------- Mobilen ---------- */
+function hand({ code, go }) {
+  let v = null, val = [], uppe = true, skickat = false, nyckel = '', F = null, ljus = null, drag = null, krock = false; const M = $('mstort');
+  const ko = kö(async (n, fort) => {
+    const ev = n.ev, ny = v && ev && ev.seq === n.seq && v.seq < n.seq && !fort, var_min = v?.me.mine, jag = ev?.seat === n.me.seat, mot = ev?.to === n.me.side;
+    if (ny && ev.do === 'fire') {
+      $('mval').replaceChildren(); const vem = n.players.find(p => p.seat === ev.seat).name; $('mrubrik').textContent = (jag ? 'Du' : vem) + ' skjuter'; $('mtext').textContent = ev.shots.map(s => G.ruta(s.c)).join(', '); await sleep(560 + (ev.shots.length - 1) * 600);
+      const sd = n.sides[ev.to], nya = ev.shots.flatMap(s => [s.c, ...(s.sunk !== null ? ['s' + s.sunk] : [])]); if (mot) { M.innerHTML = sjökort(sd, { nya }); M.dataset.egen = 1; } else M.innerHTML = sjökort({ ...sd, fleet: null }, { nya });
+      const t = ev.shots.filter(s => s.hit).length; $('mrubrik').textContent = ev.shots.some(s => s.sunk !== null) ? 'Sänkt!' : t ? 'Träff!' : 'Plums'; $('mtext').textContent = stor(skottext(ev)); if (t) navigator.vibrate?.(mot ? [80, 40, 160] : [30, 30, 60]); await sleep(ev.shots.some(s => s.sunk !== null) ? 1700 : 1050);
+    }
+    v = n; const k = [n.phase, n.turn, n.n, n.me.mine].join(); if (k !== nyckel) { nyckel = k; val = []; skickat = false; } if (n.phase === 'place' && !drag && (!F || ev?.do === 'start' || (ev?.do === 'place' && !jag))) { F = structuredClone(n.sides[n.me.side].fleet); if (ev?.do === 'start') ljus = null; } if (n.phase !== 'place') F = null;
+    rita(); if (n.me.mine && !var_min) navigator.vibrate?.(40);
+  });
+  const sänd = a => { if (!skickat) { skickat = go(a); rita(); } }, spara = () => go({ do: 'place', fleet: F });
+  const plock = e => { const s = M.querySelector('svg'); if (!s) return null; const r = s.getBoundingClientRect(), x = Math.floor(((e.clientX - r.left) / r.width * 112 - 9) / 10), y = Math.floor(((e.clientY - r.top) / r.height * 112 - 9) / 10); return { x, y, inne: x >= 0 && y >= 0 && x < 10 && y < 10 }; };
+  const kläm = (s, i) => ({ v: s.v, x: Math.max(0, Math.min(s.v ? 9 : 10 - G.LEN[i], s.x)), y: Math.max(0, Math.min(s.v ? 10 - G.LEN[i] : 9, s.y)) });
+  const prova = (s, i) => { const N = F.map((q, j) => j === i ? kläm(s, i) : q); krock = !G.valid(N); if (!krock) F = N; return !krock; };
+  function vrid(i) { const s = F[i], h = (G.LEN[i] - 1) >> 1; for (const d of [h, 0, 1, 2, 3, 4]) if (prova({ v: !s.v, x: s.x + (s.v ? -d : d), y: s.y + (s.v ? d : -d) }, i)) { spara(); break; } rita(); }
+  const placerar = () => v && v.phase === 'place' && v.me.mine && uppe && !skickat;
+  M.addEventListener('pointerdown', e => { if (!placerar()) return; const q = plock(e); if (!q?.inne) return; const i = F.findIndex((s, i) => G.cells(s, i).includes(q.y * 10 + q.x)); if (i < 0) { if (ljus !== null) { const s = F[ljus]; if (prova({ ...s, x: q.x, y: q.y }, ljus)) spara(); rita(); } return; } drag = { i, dx: q.x - F[i].x, dy: q.y - F[i].y, var: ljus === i, flytt: false, id: e.pointerId }; ljus = i; krock = false; rita(); e.preventDefault(); });
+  addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.id) return; const q = plock(e); if (!q) return; const s = F[drag.i], n = kläm({ ...s, x: q.x - drag.dx, y: q.y - drag.dy }, drag.i); if (n.x === s.x && n.y === s.y) return; drag.flytt = true; prova(n, drag.i); rita(); });
+  const släpp = e => { if (!drag || e.pointerId !== drag.id) return; const d = drag; drag = null; krock = false; if (d.flytt) spara(); else if (d.var && e.type === 'pointerup') return vrid(d.i); rita(); }; addEventListener('pointerup', släpp); addEventListener('pointercancel', släpp);
+  const välj = (t, tangent) => { const c = +t.dataset.c; if (!v?.me.mine || v.phase !== 'play' || skickat) return; if (val.includes(c)) val = val.filter(x => x !== c); else { val.push(c); if (val.length > v.count) val.shift(); } rita(); if (tangent) M.querySelector(`[data-c="${c}"]`)?.focus({ preventScroll: true }); };
+  M.addEventListener('click', e => { if (e.target.dataset?.c) välj(e.target); }); M.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset?.c) { e.preventDefault(); välj(e.target, true); } });
+  function rita() {
+    if (!v) return; const me = v.players.find(p => p.seat === v.me.seat), egen = v.sides[me.side], fi = v.sides[1 - me.side], box = $('mval'), fri = uppe && !skickat, nu = v.players.find(p => p.seat === v.turn), kam = lag(v, me.side).filter(p => p !== me); box.replaceChildren();
+    $('jag').innerHTML = badge(me.seat); $('jag').append(el('span', { textContent: me.name }), el('small', { textContent: v.started ? (kam.length ? 'i lag med ' + och(kam.map(p => p.name)) : 'mot ' + och(lag(v, 1 - me.side).map(p => p.name))) : 'Rum ' + code }));
+    let r, t = '', liten = ''; M.replaceChildren();
+    if (!v.started) { r = 'Du är med!'; t = 'Partiet startas på stora skärmen.'; }
+    else if (v.phase === 'place') {
+      M.innerHTML = sjökort({ ...egen, fleet: F || egen.fleet }, { ljus: v.me.mine ? ljus : null });
+      if (v.me.mine) { r = 'Göm din flotta'; t = krock ? 'Där ligger redan ett skepp.' : 'Dra skeppen dit du vill. Tryck två gånger på ett skepp för att vrida det.'; box.append(el('div', { className: 'rad' }, el('button', { textContent: 'Slumpa om', disabled: !fri, onclick: () => { F = G.random(); ljus = null; spara(); rita(); } }), el('button', { textContent: 'Vrid', disabled: !fri || ljus === null, onclick: () => vrid(ljus) })), el('button', { className: 'stor', textContent: 'Flottan är redo', disabled: !fri, onclick: () => sänd({ do: 'ready', fleet: F }) })); }
+      else { r = 'Redo'; t = 'Väntar på den andra flottan.'; }
+    } else if (v.phase === 'over') { r = v.winner.includes(me.seat) ? 'Du vann!' : 'Flottan är sänkt'; t = v.winner.includes(me.seat) ? 'Nästa parti startas på stora skärmen.' : 'Här låg motståndarens skepp.'; M.innerHTML = sjökort(fi); liten = sjökort(egen); }
+    else {
+      const min = v.me.mine; M.innerHTML = sjökort(fi, { val, rutor: min && fri }); liten = sjökort(egen);
+      if (min) { r = 'Din tur'; t = v.count > 1 ? `Välj ${v.count} rutor att skjuta på.` : 'Välj en ruta att skjuta på.'; const kvar = v.count - val.length; box.append(el('button', { className: 'stor', disabled: !fri || kvar > 0, textContent: kvar ? (val.length ? `Välj ${kvar} till` : v.count > 1 ? `Välj ${v.count} rutor` : 'Välj en ruta') : 'Skjut ' + och(val.map(G.ruta)), onclick: () => sänd({ do: 'fire', c: val }) })); }
+      else { r = nu.name + ' siktar'; t = nu.side === me.side ? 'Det är ditt lags tur. Hjälp till att sikta!' : 'Håll tummarna för din flotta.'; }
+    }
+    $('mrubrik').textContent = r; $('mtext').textContent = t; $('mlitet').hidden = !liten; $('mlitet').innerHTML = liten ? `<p class="dov">Din flotta</p>${liten}` : '';
+  }
+  return { view: n => ko.push(n), up: b => { uppe = b; if (b) skickat = false; rita(); } };
+}
+
+function inst(S) {
+  document.body.classList.remove('spelar');
+  for (const b of $('regler').children) { b.setAttribute('aria-pressed', b.dataset.m === S.mode); b.onclick = () => { S.mode = b.dataset.m; inst(S); }; }
+  $('regeltext').textContent = { ett: 'Ett skott i taget, sedan är det den andras tur.', igen: 'Träffar du får du skjuta igen, tills du missar.', salva: 'Skjut lika många skott som du har skepp kvar. Den som börjar får tre skott första gången.' }[S.mode];
+  for (const k of [0, 1]) $('lag' + k).replaceChildren(...S.players.filter(p => p.side === k).map(p => el('button', { textContent: p.name, onclick: () => { p.side = 1 - k; const t = S.players.filter(q => q.side === k); if (!t.length) S.players.find(q => q !== p).side = k; inst(S); } })));
+}
+Rum({
+  id: 'skepp', G, bots: ['Ada', 'Chapman', 'Polhem', 'Klas'], scen, hand, lobby: inst,
+  slut: () => { visad = -1; $('plan').replaceChildren(); },
+  auto(S) {
+    let L = G.pending(S).map(s => S.players.find(p => p.seat === s)); if (S.phase === 'place') L = L.filter(p => !S.players.some(q => q.side === p.side && !q.bot && !q.auto));
+    const s = L.find(p => p.bot || p.auto); return s && { ms: S.phase === 'place' ? 500 : 900, run: () => G.act(S, s.seat, G.think(S, s.seat)) };
+  },
+});
+</script>
+</body>
+</html>

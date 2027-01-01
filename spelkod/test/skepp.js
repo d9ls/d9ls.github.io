@@ -1,0 +1,9 @@
+const G=require('../src/skepp.js');
+for(const mode of['ett','igen','salva'])for(const k of[2,3,4]){let T=0,mx=0,f=0;const N=150;for(let g=0;g<N;g++){const S=G.create();S.mode=mode;for(let i=0;i<k;i++)G.addPlayer(S,{name:'P'+i,bot:true});G.start(S);const first=S.at;let t=0;const seen=new Set();
+while(S.phase!=='over'){const s=G.pending(S)[0],a=G.think(S,s);if(!G.act(S,s,a))throw Error(JSON.stringify(a));if(S.ev.do==='fire')seen.add(s);
+ const pub=G.view(S);if(S.phase!=='over'){if(pub.sides.some(x=>x.fleet))throw Error('läcka');const m=S.players[0],v=G.view(S,m.seat);if(v.sides[1-m.side].fleet||!v.sides[m.side].fleet)throw Error('läcka')}if(++t>400)throw Error('evig')}
+if(seen.size!==k&&S.n>k*2)throw Error('alla fick inte skjuta');T+=S.sides[1-S.won].shots.length;mx=Math.max(mx,t);f+=S.won===first}
+console.log(mode,k,'spelare: skott till vinst',(T/N).toFixed(0),'längst',mx,'den som börjar vinner',(f/N*100).toFixed(0)+'%')}
+const S=G.create();for(const n of'ab')G.addPlayer(S,{name:n});G.start(S);const[a,b]=S.players,bad=[{x:6,y:0,v:false},{x:0,y:0,v:false},{x:0,y:2,v:false},{x:0,y:4,v:false},{x:0,y:6,v:false}],over=[{x:0,y:0,v:false},{x:0,y:0,v:true},{x:5,y:5,v:false},{x:0,y:8,v:false},{x:0,y:9,v:false}],F=[0,2,4,6,8].map(y=>({x:0,y,v:false}));
+console.log('avvisas:',!G.act(S,a.seat,{do:'place',fleet:bad}),!G.act(S,a.seat,{do:'place',fleet:over}),G.act(S,a.seat,{do:'ready',fleet:F}),!G.act(S,a.seat,{do:'place',fleet:F}),G.act(S,b.seat,{do:'ready',fleet:F}));S.at=a.side;
+console.log(!G.act(S,b.seat,{do:'fire',c:[0]}),!G.act(S,a.seat,{do:'fire',c:[0,1]}),G.act(S,a.seat,{do:'fire',c:[80]})&&S.ev.shots[0].hit&&S.ev.shots[0].sunk===null,G.act(S,b.seat,{do:'fire',c:[99]})&&!S.ev.shots[0].hit,!G.act(S,a.seat,{do:'fire',c:[80]}),G.act(S,a.seat,{do:'fire',c:[81]})&&S.ev.shots[0].sunk===4);

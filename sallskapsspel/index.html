@@ -217,6 +217,7 @@ main{width:min(100%,66rem);margin-inline:auto;padding:max(1.2rem,env(safe-area-i
 <li><a class="ask" href="../plump/"><div class="blad"><div class="bild" id="b-plump" aria-hidden="true"></div><h2>Plump</h2><p>Gissa hur många stick du tar. Missar du blir det bläck i protokollet.</p><small>2 till 5 spelare</small></div></a></li>
 <li><a class="ask" href="../vandtia/"><div class="blad"><div class="bild" id="b-vandtia" aria-hidden="true"></div><h2>Vändtia</h2><p>Bli av med korten först. Tian vänder högen, och någon sitter alltid kvar.</p><small>2 till 5 spelare</small></div></a></li>
 <li><a class="ask" href="../yatzy/"><div class="blad"><div class="bild tarn" id="b-yatzy" aria-hidden="true"></div><h2>Yatzy</h2><p>Fem tärningar och ett protokoll. Spela i tur och ordning, eller alla på en gång.</p><small>2 till 5 spelare</small></div></a></li>
+<li><a class="ask" href="../sanka-skepp/"><div class="blad"><div class="bild" id="b-skepp" aria-hidden="true"></div><h2>Sänka skepp</h2><p>Göm flottan i mobilen och skjut på sjökortet. En mot en, eller två lag.</p><small>2 till 4 spelare</small></div></a></li>
 </ul>
 <p class="dov">Är ni för få går det att fylla på med datorspelare. Läs mer om <a href="../fia/guide/">hur ni spelar tillsammans</a>, eller <a href="../fia/test/">testa era enheter</a> om anslutningen krånglar.</p>
 </main>
@@ -579,11 +580,24 @@ const Snd = (() => {
     trap: safe(() => { [870, 1310, 2140, 3050].forEach((f, i) => tone(f, 0, .5 - i * .08, .2, 'square', f * .985)); hiss(3200, 0, .07, .9, .8); tone(95, 0, .2, .8, 'triangle', 60); }),
     card: safe(() => { hiss(2600, 0, .16, .3, .7); hiss(4200, .1, .1, .2, .7); }),
     goal: safe(() => [659, 831, 988].forEach((f, i) => { tone(f, i * .1, .8, .25); tone(f * 2.01, i * .1, .4, .07); })),
+    skott: safe(() => { tone(120, 0, .35, .9, 'triangle', 38); hiss(380, 0, .3, .9, .7); hiss(1500, 0, .06, .5, .8); }),
+    plask: safe(() => { hiss(1500, 0, .4, .45, .6); hiss(3200, .05, .3, .25, .6); tone(420, .02, .18, .15, 'sine', 120); }),
+    krasch: safe(() => { tone(95, 0, .4, .9, 'triangle', 34); hiss(600, 0, .25, .9, .8); hiss(2400, .04, .2, .5, 1); tone(240, .05, .12, .4, 'square', 90); }),
+    sjunk: safe(() => { tone(210, .1, 1.1, .35, 'sawtooth', 42); hiss(420, .2, .9, .35, .8); [0, .2, .36, .5].forEach(t => tone(500 - t * 300, .4 + t, .12, .14, 'sine', 820 - t * 300)); }),
     blot: safe(() => { tone(260, 0, .16, .7, 'sine', 62); hiss(900, .02, .12, .5, .8); tone(180, .13, .1, .3, 'sine', 70); }),
     win: safe(() => { [[392, 0], [494, .14], [587, .28], [784, .42], [740, .7], [784, .84]].forEach(([f, t]) => { tone(f, t, .5, .22, 'triangle'); tone(f / 2, t, .5, .16); }); tone(80, .95, .3, .9, 'triangle', 45); hiss(500, .95, .12, .7, 1); }),
   };
 })();
 addEventListener('pointerdown', () => Snd.wake());
+
+// Ett skepp uppifrån, tecknat i rutor om 10 enheter med fören åt höger
+function skrov(n, x, y, färg = '#8a5a32', extra = '') {
+  const L = n * 10, m = [1.3, 1.3, 1.5, 2, 2.6, 3][n] || 2, hull = `M1.500 2.600C1.500 1.600 2.500 1.200 4 1.200H${L - 8}C${L - 4} 1.400 ${L - 1.5} 3.600 ${L - .8} 5C${L - 1.5} 6.400 ${L - 4} 8.600 ${L - 8} 8.800H4C2.500 8.800 1.500 8.400 1.500 7.400Z`;
+  let h = `<g transform="translate(${x} ${y})" ${extra}><path d="${hull}" fill="${färg}" stroke="#1d120a" stroke-width=".7"/><path d="M4 2.600H${L - 8}C${L - 5} 2.900 ${L - 3.2} 4 ${L - 2.6} 5C${L - 3.2} 6 ${L - 5} 7.100 ${L - 8} 7.400H4Z" fill="none" stroke="#1d120a" stroke-width=".3"/><path d="M5 3.800H${L - 6}M5 5H${L - 4}M5 6.200H${L - 6}" stroke="#1d120a" stroke-width=".22" opacity=".7"/>`;
+  const k = n > 3 ? 3 : n > 2 ? 2 : 1; for (let i = 0; i < k; i++) { const q = L * (i + .9) / (k + .7); h += `<path d="M${q - .6} .2C${q + 2} 2.500 ${q + 2} 7.500 ${q - .6} 9.800" fill="#e9d9b2" stroke="#1d120a" stroke-width=".45"/><circle cx="${q}" cy="5" r=".9" fill="#1d120a"/>`; }
+  for (let i = 1; i < n * 2 - 1; i++) h += `<path d="M${i * 5} 1.200v-.9M${i * 5} 8.800v.9" stroke="#1d120a" stroke-width=".55"/>`;
+  return h + `</g>`;
+}
 
 // Kortleken, tecknad som gravyrer. c är 0 till 51: färg = c / 13, valör = c % 13.
 const Kort = (() => {
@@ -653,6 +667,7 @@ return { turn: d => { turn += d; turnGears(); } };
 $('b-fia').innerHTML = [0, 1, 2, 3].map(s => badge(s)).join('');
 $('b-plump').append(...[12, 24, 36].map(c => Kort.make(c))); $('b-plump').insertAdjacentHTML('beforeend', plumpen(8));
 for (const n of [6, 5, 6]) { const d = el('div', { className: 'tarning' }); $('b-yatzy').append(d); new Die(d).set(n); }
+$('b-skepp').innerHTML = `<svg viewBox="-1 -4 52 24" style="width:min(100%,19rem)">${skrov(5, 0, 0, '#8a5a32')}${skrov(3, 12, 11, '#a9743f')}<g stroke="#8f2413" stroke-width="1.6" stroke-linecap="round"><path d="M12.500 2.500l5 5M17.500 2.500l-5 5"/></g><g fill="none" stroke="#3d5a5c" stroke-width=".7"><circle cx="5" cy="15" r="1.200"/><circle cx="5" cy="15" r="2.800"/><circle cx="46.500" cy="14" r="1.200"/><circle cx="46.500" cy="14" r="2.800"/></g></svg>`;
 $('b-vandtia').append(Kort.back(), Kort.make(21), Kort.back());
 </script>
 </body>
