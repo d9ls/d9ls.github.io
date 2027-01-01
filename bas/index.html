@@ -19,6 +19,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<script defer src="/matare.js"></script>
 <link rel="icon" href="/ikon.png" type="image/png">
 <link rel="apple-touch-icon" href="/ikon.png">
 <!-- /seo -->
@@ -66,6 +67,7 @@ body{background:radial-gradient(1200px 600px at 10% -10%,var(--bg-2),transparent
 .topin{max-width:1240px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px 16px;flex-wrap:wrap}
 .brand h1{font:800 22px/1 var(--display);letter-spacing:-.02em;margin:0;white-space:nowrap}
 .brand h1 span{color:var(--accent)}
+.brand{display:flex;align-items:center;gap:12px}.brand .hem{padding:10px 0;color:inherit;opacity:.7;font-size:14px;text-underline-offset:3px}
 .hright{display:flex;gap:8px;align-items:center;margin-left:auto}
 .seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface-2);padding:2px;gap:2px}
 .seg button{border:0;background:transparent;color:var(--muted);font:600 13px var(--body);padding:6px 12px;cursor:pointer;letter-spacing:.03em;border-radius:8px}
@@ -76,6 +78,7 @@ body{background:radial-gradient(1200px 600px at 10% -10%,var(--bg-2),transparent
 .iconbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:7px 11px;font:600 13px var(--body);cursor:pointer}
 .iconbtn:hover{border-color:var(--muted)}
 .iconbtn:disabled{opacity:.5;cursor:default}
+@media (max-width:360px){.brand{gap:8px}.brand .hem{font-size:12px}header,.top,.bar{flex-wrap:wrap}}
 @media (max-width:640px){.iconbtn .lbl{display:none}.brand h1{font-size:19px}.seg-focus{order:5;width:100%}.seg-focus button{flex:1}}
 .wrap{max-width:1240px;margin:0 auto;padding-inline:16px;padding-block:14px 48px;display:grid;gap:16px}
 .sub{margin:0;color:var(--muted);font-size:14px}
@@ -192,7 +195,7 @@ dialog::backdrop{background:rgba(6,9,13,.6);backdrop-filter:blur(3px)}
 <body>
 <header class="topbar">
   <div class="topin">
-    <div class="brand"><h1>Gehör <span>&amp;</span> Groove</h1></div>
+    <div class="brand"><h1>Gehör <span>&amp;</span> Groove</h1><a class="hem" href="/#musik">aftn.se</a></div>
     <div class="seg seg-focus" role="group" aria-label="Läge / Mode">
       <button id="f-timing" type="button" data-i18n="fTiming"></button>
       <button id="f-ear" type="button" data-i18n="fEar"></button>

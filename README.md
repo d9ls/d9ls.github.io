@@ -11,3 +11,7 @@ Repot ska heta `d9ls.github.io`. Då hamnar andra repon med GitHub Pages påslag
 ## Efter varje ändring
 
 Kör `python3 seo/bygg.py`. Det skriver rubriker, beskrivningar och delningstaggar i alla sidor (tabellen finns i `seo/sidor.txt`), bygger de engelska sidorna i `en/` och gör `sitemap.xml`. Nya sidor som saknas i tabellen skrivs ut som en påminnelse.
+
+## Besöksstatistik
+
+`matare.js` räknar besök utan kakor och skickar till aftn.goatcounter.com. Den läggs in på alla sidor av `seo/bygg.py`. Egna händelser: `window.matare?.('Namn på händelsen')`.

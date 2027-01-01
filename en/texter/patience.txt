@@ -150,3 +150,7 @@
 + RANK_NAMES[r] + ' of ' + SUIT_NAMES[s]
 - ' drag'
 + ' moves'
+- href="/#spel"
++ href="/en/#games"
+- Fler spel på aftn.se
++ More games at aftn.se

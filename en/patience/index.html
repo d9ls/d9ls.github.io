@@ -18,6 +18,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<script defer src="/matare.js"></script>
 <!-- /seo -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1a3a72">
@@ -113,7 +114,7 @@ button:disabled{opacity:.38;cursor:default}
 /* ---- menyn ---- */
 .sheet{position:fixed;inset:0;z-index:85;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
 .panel{background:#0e1d3d;color:var(--ink);width:min(540px,100%);max-height:92dvh;overflow:auto;border-radius:16px 16px 0 0;padding:18px max(18px,env(safe-area-inset-right,0px)) max(18px,env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:12px}
-.panel h2{margin:0;font:700 28px/1 var(--idx)}
+.panel h1,.panel h2{margin:0;font:700 28px/1 var(--idx)}
 .panel select,.panel .btn{width:100%;min-height:46px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.07);padding:0 12px;font-size:16px}
 .panel select option{background:#0e1d3d}
 .panel .btn.primary{background:var(--gold);color:#1a1300;border-color:var(--gold)}
@@ -180,7 +181,7 @@ body.land .panel{border-radius:16px;max-height:94dvh}
 
 <div class="sheet" id="sheet" hidden>
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
-    <h2 id="sheetTitle">Patience</h2>
+    <h1 id="sheetTitle">Patience</h1>
     <p id="info">Loading …</p>
     <select id="variant" aria-label="Game"></select>
     <p id="stat"></p>
@@ -189,6 +190,7 @@ body.land .panel{border-radius:16px;max-height:94dvh}
       <button class="btn primary" id="closeBtn">Keep playing</button>
     </div>
     <label class="tst"><input type="checkbox" id="allBtn"> Unlock every game</label>
+    <p><a href="/en/#games" style="display:inline-block;padding:6px 0;color:inherit">More games at aftn.se</a></p>
     <p>Tap a card to move it to the best free spot. Tap again to try the next one. You can also drag cards wherever you like. Tap the stock to turn or deal new cards. Each win makes the deals a little harder, and a loss makes them a little easier. Spider unlocks once you’re doing well at Klondike.</p>
     <p>Score: 10 for every card on the foundations (100 per finished suit in Spider) and 5 for every card you turn face up.</p>
   </div>

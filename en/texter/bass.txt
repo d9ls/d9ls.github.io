@@ -9,3 +9,9 @@
 + store.set("lang-en","sv")
 - store.set("lang","en")
 + store.set("lang-en","en")
+- href="/#musik"
++ href="/en/#music"
+- Läge / Mode
++ Mode
+- Språk / Language
++ Language

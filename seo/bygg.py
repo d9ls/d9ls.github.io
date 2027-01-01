@@ -10,7 +10,7 @@ ROT = Path(__file__).resolve().parent.parent
 BAS = 'https://aftn.se'
 PAR = {'/': '/en/', '/natverk/': '/en/network/', '/snowboard/': '/en/snowboard/', '/patiens/': '/en/patience/', '/skyldig/': '/en/culprit/', '/bas/': '/en/bass/'}
 KALLOR = {'/fia/': 'fia', '/fia/test/': 'test', '/fia/guide/': 'guide', '/sallskapsspel/': 'samling', '/plump/': 'plump', '/vandtia/': 'vandtia', '/yatzy/': 'yatzy', '/sanka-skepp/': 'skepp', '/poker/': 'poker', '/skitgubbe/': 'skitgubbe'}
-ANDRA = ['/arshjulet/']  # egna repon på samma domän
+ANDRA = ['/arshjulet/', '/TD_maps/']  # egna repon på samma domän
 
 sidor = []
 for rad in (ROT / 'seo/sidor.txt').read_text('utf8').splitlines():
@@ -39,6 +39,7 @@ def block(p, rubrik, text, dold, sida):
           f'<meta property="og:site_name" content="{"Academy for Thoughtful Nonsense" if en else "Akademin för tillämpad nyfikenhet"}">', f'<meta property="og:locale" content="{"en_GB" if en else "sv_SE"}">']
     if (ROT / bild(p)[1:]).exists():
         L += [f'<meta property="og:image" content="{BAS}{bild(p)}">', '<meta property="og:image:width" content="1200">', '<meta property="og:image:height" content="630">', '<meta name="twitter:card" content="summary_large_image">']
+    L.append('<script defer src="/matare.js"></script>')
     if not re.search(r'<link[^>]*rel="icon"', sida): L += ['<link rel="icon" href="/ikon.png" type="image/png">', '<link rel="apple-touch-icon" href="/ikon.png">']
     if p in ('/', '/en/'):
         L.append('<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"%s","alternateName":"AFTN","url":"%s%s","inLanguage":"%s"}</script>' % ('Academy for Thoughtful Nonsense' if en else 'Akademin för tillämpad nyfikenhet', BAS, p, 'en' if en else 'sv'))

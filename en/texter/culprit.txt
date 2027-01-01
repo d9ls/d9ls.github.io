@@ -58,3 +58,5 @@
 + Address copied
 - { 'Undervisning': 'Lektion', 'Något annat': 'Övrigt' }
 + { 'A mistake': 'Mistake', 'An idea': 'Idea', 'Teaching': 'Lesson', 'Something else': 'Other' }
+- Besök räknas, utan kakor och utan namn.
++ Visits are counted, without cookies or names.

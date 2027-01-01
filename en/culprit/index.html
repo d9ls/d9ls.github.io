@@ -19,6 +19,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<script defer src="/matare.js"></script>
 <link rel="icon" href="/ikon.png" type="image/png">
 <link rel="apple-touch-icon" href="/ikon.png">
 <!-- /seo -->
@@ -33,7 +34,7 @@ html,body{margin:0;height:100%;overflow:hidden}
 body{position:fixed;inset:0;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1.08fr) minmax(0,1fr);gap:0 clamp(10px,3vw,50px);padding:6px clamp(14px,3.6vw,52px) 0;background:var(--dark) radial-gradient(circle at 62% 42%,#443020,#1d140d 58%,#0e0a07);color:var(--tan);font:18px/1.3 "IM Fell English",Georgia,serif;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}a{color:inherit}h1,p,ul{margin:0;padding:0;font-weight:400}
 :focus-visible{outline:2px solid var(--pale);outline-offset:4px}
-#top{grid-column:1/3;min-height:46px}#top a{display:inline-flex;min-height:44px;align-items:center;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+#top{grid-column:1/3;min-height:46px;display:flex;justify-content:space-between;align-items:center;gap:18px}#top a{white-space:nowrap}#top small{font-size:15px;line-height:1.1;font-style:italic;text-align:right;opacity:.85}#top a{display:inline-flex;min-height:44px;align-items:center;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
 /* Brevet */
 #brev{position:relative;align-self:center;height:min(100%,680px);display:flex;flex-direction:column;padding:clamp(16px,4vh,42px) clamp(18px,3vw,46px) clamp(12px,2.4vh,24px);background:#c9b088 linear-gradient(100deg,rgba(255,236,190,.42),rgba(90,58,24,.2));color:var(--ink);clip-path:polygon(0 .5%,24% 0,61% .7%,100% 0,99.5% 48%,100% 99.5%,69% 100%,31% 99.3%,.5% 100%,0 57%);transform:rotate(-.7deg)}
 #brev h1,#text,#sign>span:first-child{font-family:Penna,cursive;filter:url(#black)}#brev h1{font-size:clamp(34px,min(4.9vw,9vh),68px);line-height:1}
@@ -57,7 +58,7 @@ body{padding-bottom:max(10px,env(safe-area-inset-bottom))!important}
 </style>
 </head>
 <body>
-<nav id="top"><a href="https://aftn.se/en/">Back to the desk</a></nav>
+<nav id="top"><a href="https://aftn.se/en/">Back to the desk</a><small>Visits are counted, without cookies or names.</small></nav>
 <section id="brev"><h1 id="rubrik">I confess</h1><svg width="0" height="0" style="position:absolute"><filter id="black" x="-4%" y="-10%" width="108%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".055 .03" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6" result="d"/><feColorMatrix in="n" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 2.6 0 0 0 -.25" result="a"/><feComposite in="d" in2="a" operator="in" result="m"/><feComponentTransfer in="d" result="u"><feFuncA type="linear" slope=".68"/></feComponentTransfer><feMerge><feMergeNode in="u"/><feMergeNode in="m"/></feMerge></filter></svg><div id="text">
 <p>It was me, Daniel. I’m behind all of this. I teach technology and networking, look after a makerspace and am the academy’s only member. It keeps the votes short.</p>
 <p>In the evenings and on school holidays I build the things I wish existed: games, tools, lessons and music. AI is my sounding board and co-worker. Now and then colleagues, friends and the odd family member lend a hand, mostly voluntarily. I supply the ideas, the stubbornness and most of the mistakes.</p>
