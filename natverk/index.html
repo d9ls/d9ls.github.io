@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ingångar till Nätverk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0d0d0d;
+      --bg-card: #161616;
+      --bg-card-hover: #1e1e1e;
+      --border: rgba(255,255,255,0.07);
+      --border-hover: rgba(255,255,255,0.18);
+      --text: #e8e4dc;
+      --text-muted: rgba(232,228,220,0.4);
+      --text-faint: rgba(232,228,220,0.22);
+      --accent: #9b6dff;
+      --accent2: #7c4fff;
+      --num: rgba(232,228,220,0.15);
+      --radius: 12px;
+      --tag-bg: rgba(155,109,255,0.1);
+      --tag-color: #9b6dff;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ─── HEADER ──────────────────────────────── */
+    .site-header {
+      padding: 2.5rem 3rem 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+    .site-logo {
+      font-family: 'DM Serif Display', serif;
+      font-size: 0.95rem;
+      letter-spacing: 0.02em;
+      color: var(--text-muted);
+      text-decoration: none;
+    }
+    .site-logo:hover { color: var(--text); }
+    .site-nav {
+      display: flex;
+      gap: 2rem;
+      font-size: 0.8rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .site-nav a {
+      color: inherit;
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .site-nav a:hover { color: var(--text); }
+
+    /* ─── HERO ────────────────────────────────── */
+    .hero {
+      text-align: center;
+      padding: 5rem 2rem 3rem;
+    }
+    .hero-eyebrow {
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1.2rem;
+    }
+    .hero h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(2rem, 5vw, 3.6rem);
+      font-weight: 400;
+      line-height: 1.1;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      margin-bottom: 1.2rem;
+    }
+    .hero-sub {
+      font-size: 0.97rem;
+      color: var(--text-muted);
+      max-width: 500px;
+      margin: 0 auto;
+      line-height: 1.7;
+    }
+
+    /* ─── GRID ────────────────────────────────── */
+    .grid-wrapper {
+      flex: 1;
+      padding: 2rem 2.5rem 0;
+      position: relative;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: auto auto;
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .info-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.1rem;
+      font-weight: 400;
+      color: var(--text);
+      margin-bottom: 0.2rem;
+    }
+    .info-body {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.65;
+    }
+    .info-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      flex: 1;
+    }
+    .info-list li {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+      padding-left: 1.1rem;
+      position: relative;
+    }
+    .info-list li::before {
+      content: '—';
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+      font-size: 0.7rem;
+    }
+
+    /* ─── CARD ────────────────────────────────── */
+    .card {
+      background: var(--bg-card);
+      padding: 2rem 1.8rem 1.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      cursor: pointer;
+      transition: background 0.2s;
+      min-height: 260px;
+      position: relative;
+    }
+    .card:hover { background: var(--bg-card-hover); }
+    .card.active { background: #110f1a; }
+
+    .card-num {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.5rem;
+      color: var(--num);
+      line-height: 1;
+    }
+
+    .card-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.35rem;
+      font-weight: 400;
+      line-height: 1.2;
+      color: var(--text);
+    }
+    .card-title em {
+      font-style: italic;
+      color: var(--accent);
+    }
+
+    .card-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.65;
+      flex: 1;
+    }
+
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+    .tag {
+      font-size: 0.65rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--tag-color);
+      background: var(--tag-bg);
+      padding: 0.25rem 0.65rem;
+      border-radius: 100px;
+    }
+
+    /* ─── QUESTIONS OVERLAY ───────────────────── */
+    .card-questions {
+      display: none;
+      position: absolute;
+      inset: 0;
+      background: #0f0d16;
+      padding: 1.8rem;
+      flex-direction: column;
+      justify-content: center;
+      gap: 1rem;
+    }
+    .card.active .card-questions { display: flex; }
+    .card.active .card-front { display: none; }
+
+    .card-front {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      height: 100%;
+    }
+
+    .question {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+      padding-left: 1.2rem;
+      position: relative;
+    }
+    .question::before {
+      content: '?';
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+      font-family: 'DM Serif Display', serif;
+      font-size: 0.9rem;
+    }
+    .close-questions {
+      align-self: flex-end;
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-faint);
+      cursor: pointer;
+      transition: color 0.2s;
+      margin-top: auto;
+    }
+    .close-questions:hover { color: var(--text-muted); }
+
+    /* ─── PROCESS BAR ─────────────────────────── */
+    .process-bar {
+      margin: 0 2.5rem;
+      padding: 2rem 0;
+      border-top: 1px solid var(--border);
+      margin-top: 1px;
+    }
+    .process-label {
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-faint);
+      margin-bottom: 1.2rem;
+    }
+    .process-steps {
+      display: flex;
+      gap: 0;
+    }
+    .process-step {
+      flex: 1;
+      padding: 1rem 1.2rem;
+      border: 1px solid var(--border);
+      margin-right: -1px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+    .process-step:first-child { border-radius: var(--radius) 0 0 var(--radius); }
+    .process-step:last-child { border-radius: 0 var(--radius) var(--radius) 0; margin-right: 0; }
+    .process-step:hover {
+      background: var(--bg-card-hover);
+      color: var(--text);
+      z-index: 1;
+    }
+    .process-step .arrow { color: var(--accent); font-size: 0.9rem; }
+
+    /* ─── FOOTER ──────────────────────────────── */
+    footer {
+      padding: 2rem 3rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid var(--border);
+      margin-top: 2rem;
+    }
+    footer p {
+      font-size: 0.72rem;
+      color: var(--text-faint);
+      letter-spacing: 0.05em;
+    }
+    footer a {
+      color: var(--text-faint);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    footer a:hover { color: var(--text-muted); }
+
+    /* ─── RESPONSIVE ──────────────────────────── */
+    @media (max-width: 860px) {
+      .cards-grid { grid-template-columns: 1fr 1fr; }
+      .center-badge { display: none; }
+      .site-header { padding: 1.5rem 1.5rem 0; }
+      .grid-wrapper { padding: 1.5rem 1.5rem 0; }
+      .process-bar { margin: 0 1.5rem; }
+      footer { padding: 1.5rem; }
+    }
+    @media (max-width: 560px) {
+      .cards-grid { grid-template-columns: 1fr; }
+      .process-steps { flex-direction: column; gap: 2px; }
+      .process-step { border-radius: var(--radius) !important; margin-right: 0; }
+      .site-nav { display: none; }
+      .pinfo-cols { grid-template-columns: 1fr; gap: 1.2rem; }
+      .pinfo-body { padding: 1.2rem 1.2rem 1.6rem; }
+      .pinfo-header { padding: 1rem 1.2rem; }
+    }
+
+    /* ─── PROCESS INFO PANELS ─────────────────── */
+    .process-step { cursor: pointer; user-select: none; }
+    .process-step.active {
+      background: var(--bg-card-hover);
+      color: var(--text);
+      border-color: var(--accent);
+      z-index: 1;
+    }
+    .process-info {
+      display: none;
+      margin-top: 1px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      animation: slideDown 0.2s ease;
+    }
+    .process-info.visible { display: block; }
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .pinfo-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1.4rem 2rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .pinfo-lager {
+      font-size: 0.65rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--tag-bg);
+      padding: 0.25rem 0.7rem;
+      border-radius: 100px;
+      white-space: nowrap;
+    }
+    .pinfo-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.15rem;
+      font-weight: 400;
+      color: var(--text);
+      flex: 1;
+    }
+    .pinfo-close {
+      background: none;
+      border: none;
+      color: var(--text-faint);
+      font-size: 0.85rem;
+      cursor: pointer;
+      padding: 0.3rem 0.5rem;
+      transition: color 0.2s;
+      letter-spacing: 0.08em;
+    }
+    .pinfo-close:hover { color: var(--text-muted); }
+    .pinfo-body {
+      padding: 1.6rem 2rem 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.4rem;
+    }
+    .pinfo-body > p {
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      line-height: 1.7;
+      max-width: 700px;
+    }
+    .pinfo-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+    }
+    .pinfo-cols h4 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 0.9rem;
+      font-weight: 400;
+      color: var(--text);
+      margin-bottom: 0.75rem;
+    }
+    .pinfo-cols ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+    .pinfo-cols li {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+      padding-left: 1.1rem;
+      position: relative;
+    }
+    .pinfo-cols li::before {
+      content: '—';
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+      font-size: 0.7rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <a class="site-logo" href="/">AFTN</a>
+    <nav class="site-nav">
+      <a href="/#undervisning">Undervisning</a>
+      <a href="#">Nätverk</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <p class="hero-eyebrow">Ramverk</p>
+    <h1>Nätverk</h1>
+    <p class="hero-sub">De sju lagren som beskriver hur data färdas från en applikation, genom nätverket, till en annan — lager för lager.</p>
+  </section>
+
+  <main class="grid-wrapper">
+    <div class="cards-grid">
+
+      <!-- CARD 01 - OSI Layer 1 -->
+      <div class="card" onclick="toggleCard(this)">
+        <div class="card-front">
+          <div class="card-num">Lager 1</div>
+          <h2 class="card-title"><em>Fysiska</em> lagret</h2>
+          <p class="card-desc">Det understa lagret i OSI-modellen. Hanterar den faktiska överföringen av råa bitar via elektriska signaler, ljuspulser eller radiovågor.</p>
+          <div class="card-tags">
+            <span class="tag">Kablar</span>
+            <span class="tag">Fiber</span>
+            <span class="tag">Signaler</span>
+          </div>
+        </div>
+        <div class="card-questions">
+          <h3 class="info-title">Lager 1 — Fysiska lagret</h3>
+          <p class="info-body">Definierar hur bitar representeras och transporteras som fysiska signaler. Inget om adressering eller felhantering — bara råa bitar från punkt A till B.</p>
+          <ul class="info-list">
+            <li>Ethernet-kablar: Cat5e (1 Gbps), Cat6a (10 Gbps)</li>
+            <li>Fiber: single-mode (km-räckvidd) och multi-mode (kort)</li>
+            <li>Radiovågor: WiFi, Bluetooth, 4G/5G</li>
+            <li>Enheter: repeaters, hubbar, nätverkskort (NIC)</li>
+          </ul>
+          <span class="close-questions">✕ Stäng</span>
+        </div>
+      </div>
+
+      <!-- CARD 02 - OSI Layer 2 -->
+      <div class="card" onclick="toggleCard(this)">
+        <div class="card-front">
+          <div class="card-num">Lager 2</div>
+          <h2 class="card-title"><em>Datalänk</em>lagret</h2>
+          <p class="card-desc">Hanterar kommunikation mellan enheter på samma nät. MAC-adresser, frames och feldetektering sker här — switchen är lager 2:s centrala enhet.</p>
+          <div class="card-tags">
+            <span class="tag">MAC</span>
+            <span class="tag">Ethernet</span>
+            <span class="tag">VLAN</span>
+          </div>
+        </div>
+        <div class="card-questions">
+          <h3 class="info-title">Lager 2 — Datalänklagret</h3>
+          <p class="info-body">Ansvarar för node-till-node-kommunikation inom ett lokalt nät. Delar upp data i frames och lägger till MAC-adresser för att identifiera avsändare och mottagare.</p>
+          <ul class="info-list">
+            <li>MAC-adresser är 48-bitars hårdvaruadresser (t.ex. AA:BB:CC:DD:EE:FF)</li>
+            <li>Switchar lär sig MAC-adresser och vidarebefordrar frames</li>
+            <li>VLAN segmenterar nätverket logiskt utan fysisk separation</li>
+            <li>Protokoll: Ethernet, 802.11 (WiFi), PPP, STP</li>
+          </ul>
+          <span class="close-questions">✕ Stäng</span>
+        </div>
+      </div>
+
+      <!-- CARD 03 - OSI Layer 3 -->
+      <div class="card" onclick="toggleCard(this)">
+        <div class="card-front">
+          <div class="card-num">Lager 3</div>
+          <h2 class="card-title"><em>Nätverks</em>lagret</h2>
+          <p class="card-desc">Bestämmer hur paket hittar vägen från källa till destination över flera nät. IP-adressering och routing är kärnan i detta lager.</p>
+          <div class="card-tags">
+            <span class="tag">IP</span>
+            <span class="tag">Routing</span>
+            <span class="tag">Subnetting</span>
+          </div>
+        </div>
+        <div class="card-questions">
+          <h3 class="info-title">Lager 3 — Nätverkslagret</h3>
+          <p class="info-body">Hanterar logisk adressering och routing av paket mellan nätverk. Routern är den centrala enheten här — den bestämmer bästa väg baserat på routingtabeller.</p>
+          <ul class="info-list">
+            <li>IPv4: 32-bitars adresser (t.ex. 192.168.1.1/24)</li>
+            <li>IPv6: 128-bitars adresser för framtidens behov</li>
+            <li>Routingprotokoll: OSPF, BGP, EIGRP, RIP</li>
+            <li>NAT översätter privata adresser till publika</li>
+          </ul>
+          <span class="close-questions">✕ Stäng</span>
+        </div>
+      </div>
+
+      <!-- CARD 04 - OSI Layer 4 -->
+      <div class="card" onclick="toggleCard(this)">
+        <div class="card-front">
+          <div class="card-num">Lager 4</div>
+          <h2 class="card-title"><em>Transport</em>lagret</h2>
+          <p class="card-desc">Ansvarar för end-to-end-kommunikation och tillförlitlig dataleverans. TCP och UDP är de två dominerande protokollen — med vitt skilda egenskaper.</p>
+          <div class="card-tags">
+            <span class="tag">TCP</span>
+            <span class="tag">UDP</span>
+            <span class="tag">Portar</span>
+          </div>
+        </div>
+        <div class="card-questions">
+          <h3 class="info-title">Lager 4 — Transportlagret</h3>
+          <p class="info-body">Hanterar segmentering av data, flödeskontroll och felåterställning. TCP garanterar leverans via handshaking; UDP är snabbare men opålitligare.</p>
+          <ul class="info-list">
+            <li>TCP: tillförlitlig, ordnad leverans — används för HTTP, SSH, FTP</li>
+            <li>UDP: snabb, anslutningslös — används för DNS, video, VoIP</li>
+            <li>Portar identifierar tjänster (HTTP=80, HTTPS=443, SSH=22)</li>
+            <li>Three-way handshake: SYN → SYN-ACK → ACK</li>
+          </ul>
+          <span class="close-questions">✕ Stäng</span>
+        </div>
+      </div>
+
+      <!-- CARD 05 - OSI Layer 5+6 -->
+      <div class="card" onclick="toggleCard(this)">
+        <div class="card-front">
+          <div class="card-num">Lager 5–6</div>
+          <h2 class="card-title"><em>Sessions- & Presentations</em>lagret</h2>
+          <p class="card-desc">Hanterar upprättande och avslutande av sessioner samt hur data formateras, krypteras och komprimeras innan det når applikationslagret.</p>
+          <div class="card-tags">
+            <span class="tag">TLS/SSL</span>
+            <span class="tag">Kryptering</span>
+            <span class="tag">Sessioner</span>
+          </div>
+        </div>
+        <div class="card-questions">
+          <h3 class="info-title">Lager 5–6 — Sessions- & Presentationslagret</h3>
+          <p class="info-body">Lager 5 sköter sessionshantering och synkronisering. Lager 6 omvandlar data till ett format som applikationen förstår — hit hör kryptering och kodning.</p>
+          <ul class="info-list">
+            <li>TLS/SSL krypterar data mellan klient och server</li>
+            <li>Datakodning: ASCII, Unicode, Base64, JPEG, MP4</li>
+            <li>Sessionsprotokoll: NetBIOS, RPC, SIP</li>
+            <li>I praktiken hanteras dessa lager ofta av applikationsbibliotek</li>
+          </ul>
+          <span class="close-questions">✕ Stäng</span>
+        </div>
+      </div>
+
+      <!-- CARD 06 - OSI Layer 7 -->
+      <div class="card" onclick="toggleCard(this)">
+        <div class="card-front">
+          <div class="card-num">Lager 7</div>
+          <h2 class="card-title"><em>Applikations</em>lagret</h2>
+          <p class="card-desc">Det översta lagret — här möter nätverket användaren. Webbläsare, e-postklienter och andra applikationer kommunicerar via protokoll som HTTP, DNS och SMTP.</p>
+          <div class="card-tags">
+            <span class="tag">HTTP/S</span>
+            <span class="tag">DNS</span>
+            <span class="tag">SMTP</span>
+          </div>
+        </div>
+        <div class="card-questions">
+          <h3 class="info-title">Lager 7 — Applikationslagret</h3>
+          <p class="info-body">Tillhandahåller nätverkstjänster direkt till slutanvändare och applikationer. Det är här mänsklig interaktion sker — allt du ser i en webbläsare lever på detta lager.</p>
+          <ul class="info-list">
+            <li>HTTP/HTTPS: webbtrafik och API:er (port 80/443)</li>
+            <li>DNS: namnupplösning — domän → IP-adress</li>
+            <li>SMTP/IMAP/POP3: e-postsändning och -hämtning</li>
+            <li>FTP, SSH, SNMP, DHCP — alla applikationsprotokoll</li>
+          </ul>
+          <span class="close-questions">✕ Stäng</span>
+        </div>
+      </div>
+
+
+
+    </div>
+
+    <!-- PROCESS BAR -->
+    <div class="process-bar">
+      <p class="process-label">Gemensam process — oavsett perspektiv</p>
+      <div class="process-steps">
+        <div class="process-step" onclick="toggleProcess(this, 'planering')">Planering <span class="arrow">→</span></div>
+        <div class="process-step" onclick="toggleProcess(this, 'installation')">Installation <span class="arrow">→</span></div>
+        <div class="process-step" onclick="toggleProcess(this, 'konfiguration')">Konfiguration <span class="arrow">→</span></div>
+        <div class="process-step" onclick="toggleProcess(this, 'testning')">Testning <span class="arrow">→</span></div>
+        <div class="process-step" onclick="toggleProcess(this, 'drift')">Drift <span class="arrow">→</span></div>
+      </div>
+
+      <div class="process-info" id="info-planering">
+        <div class="pinfo-header">
+          <span class="pinfo-lager">Steg 1</span>
+          <h3 class="pinfo-title">Planering</h3>
+          <button class="pinfo-close" onclick="closeProcess(event)">✕</button>
+        </div>
+        <div class="pinfo-body">
+          <p>Planeringsfasen lägger grunden för hela nätverksprojektet. Här kartläggs behov, krav och begränsningar innan ett enda kabel dras. En välgjord plan sparar tid, pengar och minimerar risken för misstag längre fram.</p>
+          <div class="pinfo-cols">
+            <div>
+              <h4>Vad ingår?</h4>
+              <ul>
+                <li>Behovsanalys — hur många användare, vilka tjänster?</li>
+                <li>Nätverkstopologi — hur ska nätverket se ut?</li>
+                <li>IP-adressplan — hur fördelas adressutrymmet?</li>
+                <li>Säkerhetskrav — vad behöver skyddas och hur?</li>
+              </ul>
+            </div>
+            <div>
+              <h4>Viktiga frågor</h4>
+              <ul>
+                <li>Vilken bandbredd och latens krävs?</li>
+                <li>Behövs redundans och hög tillgänglighet?</li>
+                <li>Vilken budget och tidplan gäller?</li>
+                <li>Vilka standarder och regler måste följas?</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="process-info" id="info-installation">
+        <div class="pinfo-header">
+          <span class="pinfo-lager">Steg 2</span>
+          <h3 class="pinfo-title">Installation</h3>
+          <button class="pinfo-close" onclick="closeProcess(event)">✕</button>
+        </div>
+        <div class="pinfo-body">
+          <p>Installationsfasen innebär att den fysiska infrastrukturen byggs upp. Kablar dras, switchar och routrar monteras och servrar ställs på plats enligt den plan som tagits fram. Noggrannhet här förebygger problem i driften.</p>
+          <div class="pinfo-cols">
+            <div>
+              <h4>Vad ingår?</h4>
+              <ul>
+                <li>Kabeldragning — copper, fiber eller trådlöst</li>
+                <li>Montering av switchar, routrar och access points</li>
+                <li>Patchning i patchpaneler och serverrack</li>
+                <li>Strömförsörjning — UPS och PoE</li>
+              </ul>
+            </div>
+            <div>
+              <h4>Att tänka på</h4>
+              <ul>
+                <li>Märk alla kablar och portar tydligt</li>
+                <li>Följ EIA/TIA-standarder för kabeldragning</li>
+                <li>Dokumentera placering och kopplingar</li>
+                <li>Kontrollera att signalstyrka och dämpning är godkänd</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="process-info" id="info-konfiguration">
+        <div class="pinfo-header">
+          <span class="pinfo-lager">Steg 3</span>
+          <h3 class="pinfo-title">Konfiguration</h3>
+          <button class="pinfo-close" onclick="closeProcess(event)">✕</button>
+        </div>
+        <div class="pinfo-body">
+          <p>I konfigurationsfasen ges nätverksutrustningen sin logiska identitet. IP-adresser tilldelas, routingprotokoll aktiveras, VLAN skapas och säkerhetspolicyer implementeras. Det är här nätverket börjar ta form som ett fungerande system.</p>
+          <div class="pinfo-cols">
+            <div>
+              <h4>Vad konfigureras?</h4>
+              <ul>
+                <li>IP-adresser och subnätmasker på alla interface</li>
+                <li>Routingprotokoll — OSPF, BGP eller statiska rutter</li>
+                <li>VLAN och trunklänkar mellan switchar</li>
+                <li>DHCP-servrar, DNS och default gateway</li>
+              </ul>
+            </div>
+            <div>
+              <h4>Säkerhet och åtkomst</h4>
+              <ul>
+                <li>ACL:er och brandväggsregler</li>
+                <li>SSH för säker fjärrstyrning (aldrig Telnet)</li>
+                <li>Port security och 802.1X-autentisering</li>
+                <li>Lösenordspolicyer och adminbehörigheter</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="process-info" id="info-testning">
+        <div class="pinfo-header">
+          <span class="pinfo-lager">Steg 4</span>
+          <h3 class="pinfo-title">Testning</h3>
+          <button class="pinfo-close" onclick="closeProcess(event)">✕</button>
+        </div>
+        <div class="pinfo-body">
+          <p>Testningsfasen verifierar att nätverket fungerar som avsett innan det tas i drift. Systematisk testning avslöjar fel i konfiguration, topologi eller hårdvara — det är betydligt billigare att hitta problem nu än efter lansering.</p>
+          <div class="pinfo-cols">
+            <div>
+              <h4>Testmetoder</h4>
+              <ul>
+                <li>Ping och traceroute — verifierar anslutning och väg</li>
+                <li>Wireshark — paketanalys för djupgående felsökning</li>
+                <li>Belastningstester — kontrollerar prestanda under last</li>
+                <li>Redundanstest — failover fungerar som planerat?</li>
+              </ul>
+            </div>
+            <div>
+              <h4>Vad verifieras?</h4>
+              <ul>
+                <li>All kommunikation som ska fungera fungerar</li>
+                <li>All trafik som ska blockeras blockeras</li>
+                <li>DHCP delar ut adresser korrekt</li>
+                <li>DNS löser upp namn till rätt IP-adresser</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="process-info" id="info-drift">
+        <div class="pinfo-header">
+          <span class="pinfo-lager">Steg 5</span>
+          <h3 class="pinfo-title">Drift</h3>
+          <button class="pinfo-close" onclick="closeProcess(event)">✕</button>
+        </div>
+        <div class="pinfo-body">
+          <p>Driftfasen är nätverkets vardag — det kontinuerliga arbetet med att hålla infrastrukturen stabil, säker och uppdaterad. Proaktiv övervakning, underhåll och snabb incidenthantering är kärnan i god nätverksdrift.</p>
+          <div class="pinfo-cols">
+            <div>
+              <h4>Löpande uppgifter</h4>
+              <ul>
+                <li>Övervakning med SNMP, Syslog och dashboards</li>
+                <li>Uppdatering av firmware och säkerhetspatchar</li>
+                <li>Backup av konfigurationsfiler</li>
+                <li>Kapacitetsplanering inför framtida tillväxt</li>
+              </ul>
+            </div>
+            <div>
+              <h4>Incidenthantering</h4>
+              <ul>
+                <li>Detektering — larm och logganalys</li>
+                <li>Isolering — begränsa påverkan snabbt</li>
+                <li>Rotorsaksanalys — vad gick fel och varför?</li>
+                <li>Dokumentation — lär av varje incident</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <footer>
+    <p>© 2025 NTI Gymnasiet — Nätverk</p>
+    <p><a href="/#undervisning">← Tillbaka till Undervisning</a></p>
+  </footer>
+
+  <script>
+    function toggleCard(card) {
+      const wasActive = card.classList.contains('active');
+      document.querySelectorAll('.card').forEach(c => c.classList.remove('active'));
+      if (!wasActive) card.classList.add('active');
+    }
+    document.querySelectorAll('.close-questions').forEach(btn => {
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        btn.closest('.card').classList.remove('active');
+      });
+    });
+
+    function toggleProcess(step, id) {
+      const panel = document.getElementById('info-' + id);
+      const wasActive = step.classList.contains('active');
+      // Close all
+      document.querySelectorAll('.process-step').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.process-info').forEach(p => p.classList.remove('visible'));
+      // Open if wasn't active
+      if (!wasActive) {
+        step.classList.add('active');
+        panel.classList.add('visible');
+        panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+    function closeProcess(e) {
+      e.stopPropagation();
+      document.querySelectorAll('.process-step').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.process-info').forEach(p => p.classList.remove('visible'));
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,3869 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Komposit — Musikkompositionsverktyg</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#0d0d0f; --surface:#16161a; --surface2:#1e1e24; --surface3:#26262e;
+    --border:#2e2e3a; --accent:#c8f230; --accent2:#7b5ea7; --accent3:#f2a530;
+    --text:#e8e8f0; --text-dim:#7a7a8c; --danger:#f25050;
+    --col-intro:#5ea7f2; --col-vers:#7b5ea7; --col-refrang:#c8f230;
+    --col-brygga:#f2a530; --col-outro:#f25050; --col-pre:#5ef2c8;
+    --col-break:#f25082; --col-custom:#a0a0b0;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--text);font-family:'Space Mono',monospace;min-height:100vh;overflow-x:hidden;}
+
+  /* Header */
+  header{padding:14px 28px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--bg);z-index:100;}
+  .logo{font-family:'Instrument Serif',serif;font-style:italic;font-size:1.6rem;color:var(--accent);letter-spacing:-1px;}
+  .logo span{color:var(--text-dim);font-size:0.75rem;font-style:normal;font-family:'Space Mono',monospace;margin-left:10px;vertical-align:middle;}
+
+  /* Settings bar */
+  .settings-bar{background:var(--surface);border-bottom:1px solid var(--border);padding:9px 28px;display:flex;align-items:center;gap:20px;flex-wrap:wrap;}
+  .sg{display:flex;align-items:center;gap:7px;}
+  .sl{font-size:0.58rem;text-transform:uppercase;letter-spacing:2px;color:var(--text-dim);white-space:nowrap;}
+  .ss{background:var(--surface2);border:1px solid var(--border);border-radius:4px;padding:5px 9px;color:var(--text);font-family:'Space Mono',monospace;font-size:0.72rem;cursor:pointer;outline:none;transition:border-color .15s;}
+  .ss:hover,.ss:focus{border-color:var(--accent);}
+  .sdiv{width:1px;height:18px;background:var(--border);}
+  .stag{font-size:0.58rem;text-transform:uppercase;letter-spacing:1px;padding:3px 8px;border-radius:3px;background:rgba(200,242,48,.08);color:var(--accent);border:1px solid rgba(200,242,48,.2);}
+
+  /* Tabs */
+  .tabs{display:flex;border-bottom:1px solid var(--border);padding:0 28px;background:var(--surface);}
+  .tab-btn{padding:11px 20px;background:none;border:none;color:var(--text-dim);cursor:pointer;font-family:'Space Mono',monospace;font-size:0.68rem;text-transform:uppercase;letter-spacing:2px;border-bottom:2px solid transparent;transition:all .2s;position:relative;top:1px;}
+  .tab-btn:hover{color:var(--text);}
+  .tab-btn.active{color:var(--accent);border-bottom-color:var(--accent);}
+  .tab-content{display:none;}
+  .tab-content.active{display:block;}
+
+  /* Layout */
+  .main-grid{display:grid;grid-template-columns:1fr 400px;min-height:calc(100vh - 148px);}
+  .left-panel{padding:22px 28px;border-right:1px solid var(--border);overflow-y:auto;}
+  .right-panel{padding:22px 20px;background:var(--surface);overflow-y:auto;max-height:calc(100vh - 148px);}
+
+  .ptitle{font-size:0.58rem;text-transform:uppercase;letter-spacing:3px;color:var(--text-dim);margin-bottom:14px;display:flex;align-items:center;gap:10px;}
+  .ptitle::after{content:'';flex:1;height:1px;background:var(--border);}
+
+  /* Song parts */
+  #spc{display:flex;flex-direction:column;gap:6px;min-height:80px;}
+
+  .song-part{background:var(--surface2);border:1px solid var(--border);border-radius:6px;border-left:4px solid var(--col-custom);transition:all .15s;}
+  .song-part:hover{background:var(--surface3);}
+  .song-part.dragging{opacity:.35;pointer-events:none;}
+  .song-part.drag-over{border-color:var(--accent);}
+  .song-part[data-type="intro"]{border-left-color:var(--col-intro);}
+  .song-part[data-type="vers"]{border-left-color:var(--col-vers);}
+  .song-part[data-type="refrang"]{border-left-color:var(--col-refrang);}
+  .song-part[data-type="brygga"]{border-left-color:var(--col-brygga);}
+  .song-part[data-type="outro"]{border-left-color:var(--col-outro);}
+  .song-part[data-type="pre-refrang"]{border-left-color:var(--col-pre);}
+  .song-part[data-type="breakdown"]{border-left-color:var(--col-break);}
+
+  .pmain{padding:10px 13px;display:flex;align-items:center;gap:9px;cursor:default;}
+  .dh{color:var(--text-dim);font-size:0.82rem;user-select:none;cursor:grab;padding:4px 6px;border-radius:3px;transition:background .15s;}
+  .dh:hover{background:var(--surface3);color:var(--text);}
+
+  .plabel{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;min-width:100px;}
+  .plabel[data-type="intro"]{color:var(--col-intro);}
+  .plabel[data-type="vers"]{color:var(--col-vers);}
+  .plabel[data-type="refrang"]{color:var(--col-refrang);}
+  .plabel[data-type="brygga"]{color:var(--col-brygga);}
+  .plabel[data-type="outro"]{color:var(--col-outro);}
+  .plabel[data-type="pre-refrang"]{color:var(--col-pre);}
+  .plabel[data-type="breakdown"]{color:var(--col-break);}
+
+  .bc{display:flex;align-items:center;gap:5px;background:var(--surface3);border-radius:4px;padding:3px 6px;}
+  .bb{background:none;border:none;color:var(--text-dim);cursor:pointer;font-size:.95rem;font-family:'Space Mono',monospace;padding:0 3px;transition:color .15s;}
+  .bb:hover{color:var(--accent);}
+  .bv{font-size:.68rem;color:var(--text);min-width:26px;text-align:center;}
+
+  .pmeta{display:flex;align-items:center;gap:5px;flex:1;flex-wrap:wrap;}
+
+  .mc{font-size:.58rem;padding:3px 7px;border-radius:3px;border:1px solid var(--border);background:var(--surface3);color:var(--text-dim);cursor:pointer;transition:all .15s;white-space:nowrap;}
+  .mc:hover{border-color:var(--accent2);color:var(--text);}
+  .mc.ovr{color:var(--accent3);border-color:rgba(242,165,48,.5);}
+
+  .cdb{font-size:.58rem;padding:3px 8px;border-radius:3px;border:1px solid var(--border);background:var(--surface3);color:var(--text-dim);cursor:pointer;transition:all .15s;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .cdb:hover{border-color:var(--accent2);color:var(--text);}
+  .cdb.hc{color:var(--accent2);border-color:rgba(123,94,167,.5);}
+
+  .pact{display:flex;gap:4px;}
+  .ib{background:none;border:none;color:var(--text-dim);cursor:pointer;padding:3px 5px;border-radius:3px;font-size:.78rem;transition:all .15s;}
+  .ib:hover{background:var(--surface3);color:var(--danger);}
+  .ib.exb:hover{color:var(--accent);}
+
+  /* Override row */
+  .ovrow{display:none;border-top:1px solid var(--border);padding:9px 13px 11px 34px;gap:12px;flex-wrap:wrap;align-items:center;background:rgba(0,0,0,.15);}
+  .ovrow.open{display:flex;}
+  .og{display:flex;align-items:center;gap:6px;}
+  .ol{font-size:.56rem;text-transform:uppercase;letter-spacing:1px;color:var(--text-dim);}
+  .osel{background:var(--surface2);border:1px solid var(--border);border-radius:3px;padding:4px 7px;color:var(--text);font-family:'Space Mono',monospace;font-size:.65rem;cursor:pointer;outline:none;transition:border-color .15s;}
+  .osel:hover,.osel:focus{border-color:var(--accent3);}
+  .clov{font-size:.58rem;color:var(--text-dim);cursor:pointer;transition:color .15s;}
+  .clov:hover{color:var(--danger);}
+
+  /* Add part */
+  .aps{margin-top:14px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
+  .tb{padding:5px 12px;border:1px solid var(--border);border-radius:4px;background:var(--surface2);color:var(--text-dim);cursor:pointer;font-family:'Space Mono',monospace;font-size:.62rem;text-transform:uppercase;letter-spacing:1px;transition:all .15s;}
+  .tb:hover{border-color:var(--accent);color:var(--accent);}
+
+  /* Timeline */
+  .ts{margin-top:20px;}
+  #tlv{display:flex;gap:3px;flex-wrap:wrap;align-items:flex-end;padding:12px;background:var(--surface2);border-radius:6px;border:1px solid var(--border);min-height:52px;}
+  .tb2{border-radius:3px;height:28px;display:flex;align-items:center;justify-content:center;font-size:.48rem;text-transform:uppercase;letter-spacing:1px;font-weight:700;color:#000;position:relative;cursor:default;transition:filter .15s;}
+  .tb2:hover{filter:brightness(1.2);}
+  .tb2:hover::after{content:attr(data-label);position:absolute;bottom:calc(100% + 5px);left:50%;transform:translateX(-50%);background:var(--surface3);color:var(--text);padding:4px 8px;border-radius:4px;font-size:.58rem;white-space:nowrap;pointer-events:none;border:1px solid var(--border);z-index:10;}
+
+  /* Right panel */
+  .dmt{display:flex;gap:4px;margin-bottom:12px;}
+  .dmb{flex:1;padding:6px;border:1px solid var(--border);border-radius:4px;background:var(--surface2);color:var(--text-dim);cursor:pointer;font-family:'Space Mono',monospace;font-size:.62rem;text-transform:uppercase;letter-spacing:1px;transition:all .15s;text-align:center;}
+  .dmb:hover{border-color:var(--accent2);color:var(--text);}
+  .dmb.active{background:var(--accent2);color:#fff;border-color:var(--accent2);}
+
+  .ks{display:flex;gap:3px;flex-wrap:wrap;margin-bottom:12px;}
+  .kb{padding:4px 8px;border:1px solid var(--border);border-radius:3px;background:var(--surface2);color:var(--text-dim);cursor:pointer;font-family:'Space Mono',monospace;font-size:.62rem;transition:all .15s;}
+  .kb:hover{border-color:var(--accent2);color:var(--text);}
+  .kb.active{background:var(--accent2);color:#fff;border-color:var(--accent2);}
+
+  .mt{display:flex;gap:4px;margin-bottom:14px;}
+  .mb{padding:5px 13px;border:1px solid var(--border);border-radius:4px;background:var(--surface2);color:var(--text-dim);cursor:pointer;font-family:'Space Mono',monospace;font-size:.62rem;text-transform:uppercase;letter-spacing:1px;transition:all .15s;}
+  .mb.active{border-color:var(--accent);color:var(--accent);}
+
+  /* Chord grid */
+  .cgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:12px;}
+  .cc{background:var(--surface2);border:1px solid var(--border);border-radius:5px;padding:8px 4px;text-align:center;cursor:pointer;transition:all .15s;user-select:none;display:flex;flex-direction:column;gap:2px;align-items:center;}
+  .cc:hover{border-color:var(--accent2);background:var(--surface3);}
+  .cn{font-size:.62rem;font-weight:700;color:var(--accent3);}
+  .ca{font-size:.7rem;color:var(--text);font-weight:700;}
+
+  .exlabel{font-size:.54rem;text-transform:uppercase;letter-spacing:2px;color:var(--text-dim);margin-bottom:5px;}
+
+  /* Common progressions list */
+  .cplist{display:flex;flex-direction:column;gap:4px;margin-bottom:14px;}
+  .cpi{background:var(--surface2);border:1px solid var(--border);border-radius:5px;padding:9px 11px;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:10px;}
+  .cpi:hover{border-color:var(--accent);background:var(--surface3);}
+  .cpi-rank{font-size:.55rem;color:var(--text-dim);min-width:16px;text-align:right;}
+  .cpi-body{flex:1;}
+  .cpi-name{font-size:.65rem;color:var(--text);font-weight:700;margin-bottom:2px;}
+  .cpi-nums{font-size:.58rem;color:var(--accent3);margin-bottom:1px;}
+  .cpi-chords{font-size:.58rem;color:var(--accent2);}
+  .cpi-genre{font-size:.5rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:1px;}
+  .cpi-use{font-size:.55rem;color:var(--text-dim);padding:3px 7px;border:1px solid var(--border);border-radius:3px;background:var(--surface3);transition:all .15s;white-space:nowrap;}
+  .cpi:hover .cpi-use{border-color:var(--accent);color:var(--accent);}
+  .cgride{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:12px;}
+  .cce{background:var(--surface2);border:1px solid var(--border);border-radius:4px;padding:5px 3px;text-align:center;cursor:pointer;transition:all .15s;user-select:none;}
+  .cce:hover{border-color:var(--accent2);background:var(--surface3);}
+  .cne{font-size:.6rem;color:var(--text);}
+
+  /* Prog builder */
+  .pb{background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:12px;margin-bottom:12px;}
+  .ps{display:flex;gap:8px;flex-wrap:wrap;min-height:52px;margin-bottom:9px;align-items:flex-end;}
+  .psl-wrap{display:flex;flex-direction:column;align-items:center;gap:2px;}
+  .psl{background:var(--surface3);border:1px solid rgba(123,94,167,.4);border-radius:4px;padding:5px 8px;font-size:.72rem;color:var(--accent2);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;transition:all .15s;font-weight:700;}
+  .psn{font-size:.52rem;color:var(--accent3);font-weight:400;}
+  .psl:hover{border-color:var(--danger);}
+  .psl:hover .rc{display:block;}
+  .rc{display:none;font-size:.58rem;color:var(--danger);}
+  .pe{color:var(--text-dim);font-size:.58rem;text-transform:uppercase;letter-spacing:1px;display:flex;align-items:center;padding:5px 0;}
+  .pni{width:100%;background:var(--surface3);border:1px solid var(--border);border-radius:4px;padding:6px 10px;color:var(--text);font-family:'Space Mono',monospace;font-size:.7rem;outline:none;margin-bottom:8px;}
+  .pni:focus{border-color:var(--accent);}
+
+  .btn{padding:7px 14px;border:none;border-radius:4px;cursor:pointer;font-family:'Space Mono',monospace;font-size:.62rem;text-transform:uppercase;letter-spacing:1px;transition:all .2s;font-weight:700;}
+  .bta{background:var(--accent);color:#000;}.bta:hover{background:#b4da20;}
+  .bto{background:none;border:1px solid var(--border);color:var(--text-dim);}.bto:hover{border-color:var(--text);color:var(--text);}
+  .bts{padding:5px 10px;font-size:.58rem;}
+  .rg{display:flex;gap:6px;align-items:center;flex-wrap:wrap;}
+
+  /* Saved progs */
+  .sps{display:flex;flex-direction:column;gap:5px;}
+  .spi{background:var(--surface2);border:1px solid var(--border);border-radius:4px;padding:8px 11px;cursor:pointer;transition:all .15s;display:flex;align-items:flex-start;justify-content:space-between;gap:7px;}
+  .spi:hover{border-color:var(--accent2);}
+  .spn{font-size:.7rem;color:var(--text);font-weight:700;margin-bottom:2px;}
+  .spm{font-size:.56rem;color:var(--text-dim);margin-bottom:3px;}
+  .spc2{font-size:.6rem;color:var(--accent2);}
+  .spnu{font-size:.56rem;color:var(--accent3);}
+  .spa{display:flex;gap:3px;}
+
+  /* Modal */
+  .mo{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;z-index:200;backdrop-filter:blur(4px);}
+  .mo.open{display:flex;}
+  .md{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:24px;max-width:500px;width:92%;max-height:80vh;overflow-y:auto;}
+  .mdt{font-family:'Instrument Serif',serif;font-style:italic;font-size:1.2rem;color:var(--accent);margin-bottom:14px;}
+  .mpl{display:flex;flex-direction:column;gap:6px;max-height:360px;overflow-y:auto;}
+  .mpi{background:var(--surface2);border:1px solid var(--border);border-radius:4px;padding:10px 12px;cursor:pointer;transition:all .15s;}
+  .mpi:hover{border-color:var(--accent);}
+  .mpi.selected{border-color:var(--accent);background:var(--surface3);}
+  .mf{display:flex;gap:8px;margin-top:16px;justify-content:flex-end;}
+
+  ::-webkit-scrollbar{width:4px;height:4px;}
+  ::-webkit-scrollbar-track{background:transparent;}
+  ::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+  .es{padding:28px;text-align:center;color:var(--text-dim);font-size:.65rem;text-transform:uppercase;letter-spacing:2px;}
+
+  /* ── MIDI Tab ── */
+  .midi-layout{display:grid;grid-template-columns:1fr 340px;min-height:calc(100vh - 148px);}
+  .midi-left{padding:22px 28px;border-right:1px solid var(--border);overflow-y:auto;}
+  .midi-right{padding:22px 20px;background:var(--surface);overflow-y:auto;max-height:calc(100vh - 148px);}
+  .transport-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px 16px;margin-bottom:4px;}
+  .tbtn{padding:8px 16px;border:1px solid var(--border);border-radius:5px;background:var(--surface3);color:var(--text);cursor:pointer;font-family:'Space Mono',monospace;font-size:.72rem;font-weight:700;transition:all .15s;}
+  .tbtn:hover{border-color:var(--accent);color:var(--accent);}
+  .tplay{background:var(--accent);color:#000;border-color:var(--accent);}
+  .tplay:hover{background:#b4da20;border-color:#b4da20;color:#000;}
+  .tplay.playing{background:var(--danger);border-color:var(--danger);color:#fff;}
+  .tplay.playing:hover{background:#d03030;}
+  .t-divider{width:1px;height:22px;background:var(--border);}
+  .t-info{display:flex;flex-direction:column;align-items:center;gap:1px;}
+  .t-label{font-size:.52rem;text-transform:uppercase;letter-spacing:1px;color:var(--text-dim);}
+  .t-val{font-size:.85rem;color:var(--accent);font-weight:700;min-width:32px;text-align:center;}
+  .t-bpm{background:var(--surface3);border:1px solid var(--border);border-radius:3px;padding:3px 6px;color:var(--text);font-family:'Space Mono',monospace;font-size:.72rem;width:56px;outline:none;}
+  .t-check{display:flex;align-items:center;gap:5px;font-size:.62rem;color:var(--text-dim);cursor:pointer;user-select:none;}
+  .t-check input{accent-color:var(--accent);}
+  .seq-item{display:flex;flex-direction:column;padding:9px 12px;border-radius:5px;border:1px solid var(--border);background:var(--surface2);margin-bottom:5px;transition:all .15s;}
+  .seq-item.active{border-color:var(--accent);background:var(--surface3);}
+  .seq-row{display:flex;align-items:center;gap:10px;}
+  .seq-dot{width:8px;height:8px;border-radius:50%;background:var(--col-custom);flex-shrink:0;}
+  .seq-label{font-size:.7rem;font-weight:700;color:var(--text);flex:1;}
+  .seq-meta{font-size:.58rem;color:var(--text-dim);}
+  .seq-prog{font-size:.6rem;color:var(--accent2);margin-left:auto;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .seq-item.active .seq-label{color:var(--accent);}
+  .seq-bar-progress{height:3px;background:var(--accent);border-radius:2px;width:0%;transition:width .1s linear;margin-top:6px;}
+  .playhead-wrap{background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:12px;min-height:60px;display:flex;flex-wrap:wrap;gap:3px;align-items:flex-end;}
+  .ph-block{border-radius:3px;height:26px;display:flex;align-items:center;justify-content:center;font-size:.48rem;font-weight:700;color:#000;position:relative;transition:all .15s;}
+  .ph-block.ph-active{filter:brightness(1.5);outline:2px solid rgba(255,255,255,.8);outline-offset:-1px;transform:scaleY(1.15);}
+  .beat-vis{display:flex;gap:10px;padding:12px 0 4px;justify-content:center;}
+  .beat-dot{width:14px;height:14px;border-radius:50%;background:var(--surface3);border:2px solid var(--border);transition:all .08s;}
+  .beat-dot.on{background:var(--accent);border-color:var(--accent);box-shadow:0 0 10px rgba(200,242,48,.7);}
+  .beat-dot.downbeat{width:20px;height:20px;}
+  .beat-dot.downbeat.on{background:var(--accent3);border-color:var(--accent3);box-shadow:0 0 12px rgba(242,165,48,.7);}
+  .instr-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:4px;}
+  .instr-card{background:var(--surface2);border:1px solid var(--border);border-radius:5px;padding:9px 10px;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:8px;}
+  .instr-card:hover{border-color:var(--accent2);background:var(--surface3);}
+  .instr-card.active{border-color:var(--accent2);background:rgba(123,94,167,.15);}
+  .instr-icon{font-size:1.1rem;width:24px;text-align:center;}
+  .instr-name{font-size:.62rem;color:var(--text);font-weight:700;}
+  .instr-sub{font-size:.5rem;color:var(--text-dim);}
+  .rhythm-list{display:flex;flex-direction:column;gap:5px;}
+  .rhy-item{background:var(--surface2);border:1px solid var(--border);border-radius:5px;padding:9px 12px;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:10px;}
+  .rhy-item:hover{border-color:var(--accent3);background:var(--surface3);}
+  .rhy-item.active{border-color:var(--accent3);background:rgba(242,165,48,.1);}
+  .rhy-name{font-size:.65rem;font-weight:700;color:var(--text);flex:1;}
+  .rhy-pattern{display:flex;gap:3px;align-items:center;}
+  .rhy-tick{width:7px;height:7px;border-radius:2px;background:var(--surface3);border:1px solid var(--border);}
+  .rhy-tick.on{background:var(--accent3);}
+  .rhy-tick.strong{background:var(--accent);width:9px;height:9px;border-radius:2px;}
+  .rhy-tempo{font-size:.52rem;color:var(--text-dim);}
+  .voicing-opts{display:flex;flex-wrap:wrap;gap:5px;}
+  .vbtn{padding:6px 11px;border:1px solid var(--border);border-radius:4px;background:var(--surface2);color:var(--text-dim);cursor:pointer;font-family:'Space Mono',monospace;font-size:.6rem;transition:all .15s;}
+  .vbtn:hover{border-color:var(--accent);color:var(--text);}
+  .vbtn.active{border-color:var(--accent);color:var(--accent);background:rgba(200,242,48,.06);}
+  .sliders-section{display:flex;flex-direction:column;gap:10px;}
+  .slider-row{display:flex;align-items:center;gap:10px;}
+  .midi-slider{flex:1;accent-color:var(--accent);cursor:pointer;}
+  .sl-val{font-size:.65rem;color:var(--accent);min-width:24px;text-align:right;font-weight:700;}
+
+  /* MIDI out panel */
+  .midi-out-box{background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:14px;}
+  .midi-out-status{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+  .midi-status-dot{width:10px;height:10px;border-radius:50%;background:var(--surface3);border:2px solid var(--border);flex-shrink:0;transition:all .3s;}
+  .midi-status-dot.connected{background:#3cd67a;border-color:#3cd67a;box-shadow:0 0 8px rgba(60,214,122,.5);}
+  .midi-status-dot.error{background:var(--danger);border-color:var(--danger);}
+  .midi-status-dot.pending{background:var(--accent3);border-color:var(--accent3);animation:pulse .8s infinite alternate;}
+  @keyframes pulse{from{opacity:.4}to{opacity:1}}
+  #midi-status-text{font-size:.62rem;color:var(--text-dim);}
+  .midi-ch-row{display:flex;gap:10px;flex-wrap:wrap;}
+  .midi-mode-row{}
+  .midi-activity{display:flex;align-items:center;gap:7px;margin-top:10px;padding:6px 8px;background:var(--surface3);border-radius:4px;}
+  .midi-act-dot{width:7px;height:7px;border-radius:50%;background:var(--surface3);border:1px solid var(--border);transition:all .1s;flex-shrink:0;}
+  .midi-act-dot.flash{background:var(--accent);border-color:var(--accent);}
+  .midi-out-tip{margin-top:10px;padding:10px;background:rgba(0,0,0,.2);border-radius:4px;border-left:3px solid var(--border);}
+
+  /* Output mode banner */
+  .output-mode-bar{display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;margin-bottom:10px;flex-wrap:wrap;}
+  .oml{font-size:.56rem;text-transform:uppercase;letter-spacing:2px;color:var(--text-dim);white-space:nowrap;}
+  .omode-btns{display:flex;gap:5px;}
+  .omBtn{padding:6px 14px;border:1px solid var(--border);border-radius:4px;background:var(--surface3);color:var(--text-dim);cursor:pointer;font-family:'Space Mono',monospace;font-size:.62rem;font-weight:700;transition:all .15s;}
+  .omBtn:hover{border-color:var(--accent);color:var(--accent);}
+  .omBtn.active{border-color:var(--accent2);color:var(--accent2);background:rgba(123,94,167,.12);}
+
+  /* Toast */
+  #toast-container{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:9999;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;}
+  .toast{background:var(--surface2);color:var(--text);padding:10px 20px;border-radius:6px;font-family:'Space Mono',monospace;font-size:.68rem;max-width:400px;text-align:center;box-shadow:0 4px 20px rgba(0,0,0,.5);transition:opacity .4s;border:1px solid var(--border);}
+  .toast.info{border-color:var(--accent2);}
+  .toast.warn{border-color:var(--accent3);}
+  .toast.error{border-color:var(--danger);}
+  .toast.ok{border-color:#4caf50;}
+
+  #midi-piano{height:80px;position:relative;overflow:visible;margin-bottom:4px;}
+
+  /* ══ ARRANGEMENT TAB ══ */
+  .arr-subnav{display:flex;gap:0;border-bottom:1px solid var(--border);background:var(--surface2);padding:0 28px;}
+  .arr-tab{padding:10px 20px;background:none;border:none;color:var(--text-dim);cursor:pointer;font-family:'Space Mono',monospace;font-size:.65rem;text-transform:uppercase;letter-spacing:2px;border-bottom:2px solid transparent;transition:all .2s;position:relative;top:1px;}
+  .arr-tab:hover{color:var(--text);}
+  .arr-tab.active{color:var(--accent3);border-bottom-color:var(--accent3);}
+  .arr-panel{display:none;padding:22px 28px;min-height:calc(100vh - 185px);overflow-y:auto;}
+  .arr-panel.active{display:block;}
+
+  /* Mixer */
+  .mixer-layout{display:flex;gap:16px;align-items:flex-start;overflow-x:auto;padding-bottom:12px;}
+  .mixer-channels{display:flex;gap:8px;flex:1;}
+  .mixer-channel{background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:12px 10px;width:90px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:8px;transition:border-color .15s;}
+  .mixer-channel:hover{border-color:var(--accent2);}
+  .mixer-channel.muted{opacity:.4;}
+  .ch-name{font-size:.55rem;text-transform:uppercase;letter-spacing:1px;color:var(--text);font-weight:700;text-align:center;word-break:break-word;}
+  .ch-color{width:28px;height:6px;border-radius:3px;margin-bottom:2px;}
+  .fader-v{-webkit-appearance:slider-vertical;writing-mode:vertical-lr;direction:rtl;height:120px;width:18px;accent-color:var(--accent2);cursor:pointer;}
+  .fader-h{width:100%;accent-color:var(--accent2);cursor:pointer;}
+  .fader-label{font-size:.5rem;text-transform:uppercase;letter-spacing:1px;color:var(--text-dim);}
+  .fader-val{font-size:.6rem;color:var(--accent2);font-weight:700;}
+  .ch-btns{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;}
+  .ch-btn{background:var(--surface3);border:1px solid var(--border);border-radius:3px;padding:3px 6px;font-size:.5rem;color:var(--text-dim);cursor:pointer;font-family:'Space Mono',monospace;transition:all .15s;text-transform:uppercase;}
+  .ch-btn:hover{border-color:var(--accent);color:var(--accent);}
+  .ch-btn.active{background:var(--danger);border-color:var(--danger);color:#fff;}
+  .ch-btn.solo-on{background:var(--accent3);border-color:var(--accent3);color:#000;}
+  .mixer-master{background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:14px 16px;min-width:180px;}
+  .master-strip{display:flex;flex-direction:column;gap:8px;}
+  .eq-row{display:flex;align-items:center;gap:8px;margin-bottom:5px;}
+  .eq-label{font-size:.55rem;color:var(--text-dim);min-width:22px;}
+  .eq-sl{flex:1;accent-color:var(--accent3);}
+  .eq-val{font-size:.58rem;color:var(--accent3);min-width:20px;text-align:right;}
+  .vu-meter{display:flex;gap:4px;height:80px;align-items:flex-end;}
+  .vu-bar{width:14px;border-radius:2px 2px 0 0;background:linear-gradient(to top,#4caf50 0%,#c8f230 60%,#f2a530 80%,#f25050 100%);transition:height .08s;height:0%;}
+
+  /* Piano Roll */
+  .roll-toolbar{display:flex;align-items:center;gap:12px;padding:10px 0 14px;flex-wrap:wrap;border-bottom:1px solid var(--border);margin-bottom:0;}
+  .roll-part-sel{display:flex;align-items:center;gap:7px;}
+  .roll-tools{display:flex;gap:4px;}
+  .roll-tool{padding:6px 11px;border:1px solid var(--border);border-radius:4px;background:var(--surface2);color:var(--text-dim);cursor:pointer;font-family:'Space Mono',monospace;font-size:.62rem;transition:all .15s;}
+  .roll-tool:hover{border-color:var(--accent3);color:var(--text);}
+  .roll-tool.active{border-color:var(--accent3);color:var(--accent3);background:rgba(242,165,48,.08);}
+  .roll-zoom{display:flex;align-items:center;gap:5px;}
+  .roll-container{display:flex;height:calc(100vh - 280px);min-height:320px;overflow:hidden;border:1px solid var(--border);border-radius:6px;background:var(--surface2);}
+  .roll-keys{width:52px;flex-shrink:0;background:var(--surface3);border-right:1px solid var(--border);overflow:hidden;position:relative;}
+  .roll-key{position:absolute;right:0;display:flex;align-items:center;justify-content:flex-end;padding-right:4px;font-size:.45rem;font-family:'Space Mono',monospace;cursor:pointer;transition:background .08s;}
+  .roll-key.white{background:#d8d8e0;border-bottom:1px solid #bbb;color:#333;}
+  .roll-key.black{background:#1a1a22;border-bottom:1px solid #000;color:#888;z-index:2;}
+  .roll-key:hover{background:var(--accent)!important;color:#000;}
+  .roll-grid-wrap{flex:1;overflow:auto;position:relative;}
+  .roll-header{height:24px;background:var(--surface3);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10;display:flex;}
+  .roll-beat-label{border-right:1px solid var(--border);font-size:.45rem;color:var(--text-dim);display:flex;align-items:center;padding-left:3px;flex-shrink:0;}
+  .roll-grid{position:relative;cursor:crosshair;}
+  .roll-row{position:absolute;left:0;right:0;box-sizing:border-box;}
+  .roll-row.white-row{background:var(--surface2);}
+  .roll-row.black-row{background:rgba(0,0,0,.25);}
+  .roll-row.beat-line{border-left:1px solid rgba(255,255,255,.15);}
+  .roll-row.bar-line{border-left:1px solid rgba(255,255,255,.35);}
+  .roll-cell{position:absolute;border-right:1px solid rgba(255,255,255,.04);box-sizing:border-box;}
+  .roll-note{position:absolute;background:var(--accent2);border-radius:3px;border:1px solid rgba(255,255,255,.3);cursor:pointer;box-sizing:border-box;display:flex;align-items:center;padding-left:3px;font-size:.42rem;color:#fff;overflow:hidden;white-space:nowrap;z-index:5;}
+  .roll-note:hover{filter:brightness(1.3);}
+  .roll-note.selected{outline:2px solid var(--accent);outline-offset:1px;}
+
+  /* Export */
+  .export-layout{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:900px;}
+  .export-section{}
+  .export-card{background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:16px;}
+  .export-desc{font-size:.65rem;color:var(--text-dim);line-height:1.7;margin-bottom:12px;}
+  .export-opts{display:flex;flex-direction:column;gap:6px;}
+
+  /* Notes */
+  .notes-layout{display:grid;grid-template-columns:1fr 360px;gap:24px;}
+  .notes-meta-grid{display:flex;flex-direction:column;gap:6px;margin-bottom:4px;}
+  .nm-row{display:flex;align-items:center;gap:10px;}
+  .nm-label{font-size:.58rem;text-transform:uppercase;letter-spacing:1px;color:var(--text-dim);min-width:64px;}
+  .nm-input{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:4px;padding:6px 10px;color:var(--text);font-family:'Space Mono',monospace;font-size:.7rem;outline:none;}
+  .nm-input:focus{border-color:var(--accent);}
+  .note-textarea{width:100%;height:140px;background:var(--surface2);border:1px solid var(--border);border-radius:4px;padding:10px;color:var(--text);font-family:'Space Mono',monospace;font-size:.68rem;outline:none;resize:vertical;line-height:1.6;}
+  .note-textarea:focus{border-color:var(--accent);}
+  .dyn-grid{display:flex;flex-wrap:wrap;gap:6px;}
+  .dyn-chip{padding:5px 10px;border:1px solid var(--border);border-radius:4px;background:var(--surface2);color:var(--text-dim);cursor:pointer;font-family:'Space Mono',monospace;font-size:.6rem;transition:all .15s;}
+  .dyn-chip:hover{border-color:var(--accent3);color:var(--accent3);}
+  .dyn-chip.active{border-color:var(--accent3);background:rgba(242,165,48,.1);color:var(--accent3);}
+  .part-note-item{background:var(--surface2);border:1px solid var(--border);border-radius:5px;padding:10px 12px;margin-bottom:6px;}
+  .pn-label{font-size:.65rem;font-weight:700;margin-bottom:5px;}
+  .pn-ta{width:100%;background:var(--surface3);border:1px solid var(--border);border-radius:3px;padding:6px 8px;color:var(--text);font-family:'Space Mono',monospace;font-size:.6rem;outline:none;resize:none;height:56px;line-height:1.5;}
+  .pn-ta:focus{border-color:var(--accent);}
+  .part-color-item{display:flex;align-items:center;gap:10px;padding:7px 10px;background:var(--surface2);border:1px solid var(--border);border-radius:4px;margin-bottom:5px;}
+  .pc-swatch{width:18px;height:18px;border-radius:50%;flex-shrink:0;border:2px solid rgba(255,255,255,.2);}
+  .pc-label{font-size:.65rem;flex:1;}
+  .pc-picker{width:36px;height:24px;border:none;border-radius:3px;cursor:pointer;background:none;padding:0;}
+
+
+  /* Bar grid in song parts */
+  .bar-grid{display:flex;flex-wrap:wrap;gap:3px;padding:8px 13px 10px 36px;border-top:1px solid var(--border);background:rgba(0,0,0,.1);}
+  .bar-box{border-radius:4px;border:1px solid rgba(255,255,255,.07);padding:4px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:52px;flex:1;max-width:90px;cursor:pointer;transition:all .15s;background:var(--surface3);position:relative;}
+  .bar-box:hover{border-color:var(--accent2);background:var(--surface2);}
+  .bar-box.has-chord{background:rgba(123,94,167,.12);border-color:rgba(123,94,167,.35);}
+  .bar-box.new-chord{border-color:rgba(200,242,48,.5);background:rgba(200,242,48,.06);}
+  .bar-num{font-size:.45rem;color:var(--text-dim);margin-bottom:2px;line-height:1;}
+  .bar-chord{font-size:.72rem;font-weight:700;color:var(--accent2);line-height:1;text-align:center;}
+  .bar-numeral{font-size:.5rem;color:var(--accent3);line-height:1;margin-top:1px;}
+  .bar-empty{font-size:.55rem;color:var(--border);line-height:1;}
+  .bar-box.no-prog .bar-chord{color:var(--border);}
+
+  /* Secondary dominant styling */
+  .psl-wrap{display:flex;flex-direction:column;align-items:center;gap:2px;}
+  .dom-slot{background:rgba(242,80,80,.12);border:1px dashed rgba(242,80,80,.5);border-radius:4px;padding:3px 7px;font-size:.58rem;color:var(--danger);cursor:pointer;text-align:center;transition:all .15s;line-height:1.3;}
+  .dom-slot:hover{background:rgba(242,80,80,.25);}
+  .dom-slot.empty{color:var(--text-dim);border-color:var(--border);background:transparent;font-size:.5rem;}
+  .dom-slot.empty:hover{border-color:var(--danger);color:var(--danger);}
+  .dom-arrow{font-size:.5rem;color:var(--text-dim);line-height:1;}
+  .bar-box.dom-box{background:rgba(242,80,80,.1);border-color:rgba(242,80,80,.4);}
+  .bar-chord.dom-chord{color:var(--danger);}
+
+
+  /* Drag-and-drop for progressions */
+  .spi{cursor:grab;}
+  .spi.dragging-prog{opacity:.35;cursor:grabbing;}
+  .spi .drag-prog-handle{color:var(--text-dim);font-size:.8rem;padding:2px 4px;cursor:grab;user-select:none;flex-shrink:0;align-self:center;}
+  .song-part.prog-drop-target{outline:2px solid var(--accent);outline-offset:-2px;background:rgba(200,242,48,.04);}
+  .song-part.prog-drop-target .bar-grid{background:rgba(200,242,48,.04);}
+
+  /* Bar box drag (chord reorder/copy) */
+  .bar-box[draggable]{cursor:grab;}
+  .bar-box.dragging-bar{opacity:.3;cursor:grabbing;}
+  .bar-box.bar-drop-left{box-shadow:-3px 0 0 var(--accent);}
+  .bar-box.bar-drop-right{box-shadow:3px 0 0 var(--accent);}
+  .bar-grid-toolbar{display:flex;align-items:center;gap:6px;padding:5px 13px 4px 36px;border-top:1px solid var(--border);background:rgba(0,0,0,.06);}
+  .bg-mode-btn{padding:3px 9px;border:1px solid var(--border);border-radius:3px;background:var(--surface3);color:var(--text-dim);cursor:pointer;font-family:'Space Mono',monospace;font-size:.52rem;text-transform:uppercase;letter-spacing:1px;transition:all .15s;}
+  .bg-mode-btn.active{border-color:var(--accent);color:var(--accent);}
+  .bg-mode-btn:hover{border-color:var(--text);color:var(--text);}
+  .bar-copy-hint{font-size:.5rem;color:var(--text-dim);margin-left:auto;}
+
+
+  .bars-preset{font-size:.55rem!important;padding:0 5px!important;color:var(--text-dim)!important;min-width:20px;}
+  .bars-preset:hover,.bp-active{color:var(--accent)!important;}
+  .bp-active{font-weight:700;}
+
+
+  .song-part.prog-drop-hover{outline:2px solid var(--accent)!important;background:rgba(200,242,48,.04)!important;}
+
+  /* Chord chip drag */
+  .cc[draggable], .cce[draggable]{cursor:grab;}
+  .cc.chord-dragging, .cce.chord-dragging{opacity:.35;cursor:grabbing;}
+  .bar-box.chord-drop-hover{
+    outline:2px solid var(--accent2)!important;
+    background:rgba(123,94,167,.2)!important;
+    transform:scale(1.05);
+  }
+  .bar-box.no-prog.chord-drop-hover{
+    outline:2px solid var(--accent)!important;
+    background:rgba(200,242,48,.1)!important;
+  }
+
+
+  /* Chord drag affordance */
+  .cgrid, .cgride{position:relative;}
+  .cgrid::after{
+    content:'Dra ackord till taktrutor';
+    display:block;font-size:.48rem;color:var(--text-dim);text-align:center;
+    padding:4px 0 2px;letter-spacing:1px;text-transform:uppercase;opacity:.6;
+  }
+  .cc:active,.cce:active{transform:scale(.95);}
+
+
+  .cp-tabs{display:flex;gap:3px;margin-bottom:8px;}
+  .cp-tab{flex:1;padding:5px;border:1px solid var(--border);border-radius:4px;background:var(--surface2);color:var(--text-dim);cursor:pointer;font-family:'Space Mono',monospace;font-size:.62rem;font-weight:700;transition:all .15s;text-align:center;}
+  .cp-tab:hover{border-color:var(--accent);color:var(--accent);}
+  .cp-tab.active{background:var(--accent2);color:#fff;border-color:var(--accent2);}
+
+
+  /* ── Drum Machine ── */
+  .drum-section{background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:12px;margin-bottom:4px;}
+  .drum-pattern-tabs{display:flex;gap:3px;margin-bottom:8px;flex-wrap:wrap;}
+  .drum-tab{padding:5px 10px;border:1px solid var(--border);border-radius:4px;background:var(--surface3);color:var(--text-dim);cursor:pointer;font-family:'Space Mono',monospace;font-size:.6rem;font-weight:700;transition:all .15s;}
+  .drum-tab:hover{border-color:var(--accent3);color:var(--accent3);}
+  .drum-tab.active{background:var(--accent3);color:#000;border-color:var(--accent3);}
+  .drum-preset-row{display:flex;align-items:center;gap:6px;margin-bottom:10px;}
+  .drum-grid-wrap{background:var(--surface3);border-radius:4px;padding:6px;margin-bottom:8px;}
+  .drum-step-labels{display:flex;gap:2px;margin-bottom:3px;padding-left:28px;}
+  .drum-step-lbl{font-size:.42rem;color:var(--text-dim);text-align:center;flex:1;}
+  .drum-step-lbl.bar-start{color:var(--accent);}
+  .drum-grid{display:flex;gap:2px;}
+  .drum-track{display:flex;align-items:center;gap:2px;margin-bottom:3px;}
+  .drum-track-name{font-size:.52rem;color:var(--text-dim);min-width:26px;text-align:right;padding-right:4px;}
+  .drum-step{width:100%;height:18px;border-radius:3px;border:1px solid var(--border);background:var(--surface2);cursor:pointer;transition:background .1s;flex:1;}
+  .drum-step:hover{border-color:var(--accent3);}
+  .drum-step.on{background:var(--accent3);border-color:var(--accent3);}
+  .drum-step.on.accent{background:var(--accent);border-color:var(--accent);}
+  .drum-step.beat-start{border-left:2px solid rgba(200,242,48,.3);}
+  .drum-controls{display:flex;flex-direction:column;gap:6px;}
+
+  /* ── Bass ── */
+  .bass-section{background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:12px;margin-bottom:4px;}
+  .bass-preset-row{display:flex;align-items:center;gap:6px;margin-bottom:4px;}
+
+</style>
+</head>
+<body>
+
+<div id="toast-container"></div>
+<header>
+  <div class="logo">Komposit <span>— Musikkompositionsverktyg</span></div>
+  <div style="display:flex;align-items:center;gap:12px;">
+    <div style="font-size:.56rem;color:var(--text-dim);">
+      <span style="opacity:.5;">Kortkommandon:</span>
+      <span style="color:var(--accent3);">Space</span>=Spela &nbsp;
+      <span style="color:var(--accent3);">Esc</span>=Stopp &nbsp;
+      <span style="color:var(--accent3);">L</span>=Loop &nbsp;
+      <span style="color:var(--accent3);">M</span>=Metronom
+    </div>
+    <div style="font-size:.56rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:2px;">v0.3</div>
+  </div>
+</header>
+
+<!-- Global settings bar -->
+<div class="settings-bar">
+  <div class="sg">
+    <span class="sl">Tonart</span>
+    <select class="ss" id="gkey" onchange="setGlobalKey(this.value)"></select>
+    <select class="ss" id="gmode" onchange="setGlobalMode(this.value)">
+      <option value="major">Dur</option>
+      <option value="minor">Moll</option>
+    </select>
+    <span class="stag" id="gscale">C Dur</span>
+  </div>
+  <div class="sdiv"></div>
+  <div class="sg">
+    <span class="sl">Taktart</span>
+    <select class="ss" id="gts" onchange="setGlobalTS(this.value)">
+      <option>4/4</option><option>3/4</option><option>6/8</option>
+      <option>5/4</option><option>7/8</option><option>2/4</option><option>12/8</option>
+    </select>
+    <span class="stag" id="gtslabel">4/4</span>
+  </div>
+  <div class="sdiv"></div>
+  <div class="sg">
+    <span class="sl">BPM</span>
+    <input type="number" class="ss" id="gbpm" value="120" min="40" max="300" style="width:62px;" onchange="gBPM=+this.value">
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('s')">01 — Struktur & Ackord</button>
+  <button class="tab-btn" onclick="switchTab('n')">02 — MIDI-spelare</button>
+  <button class="tab-btn" onclick="switchTab('m')">03 — Arrangement</button>
+</div>
+
+<div class="tab-content active" id="tab-s">
+  <div class="main-grid">
+
+    <!-- LEFT -->
+    <div class="left-panel">
+      <div class="ptitle">Låtstruktur</div>
+      <div id="spc"></div>
+
+      <div class="aps">
+        <span style="font-size:.56rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:2px;">+ Lägg till:</span>
+        <button class="tb" onclick="addPart('intro')">Intro</button>
+        <button class="tb" onclick="addPart('vers')">Vers</button>
+        <button class="tb" onclick="addPart('pre-refrang')">Pre-refräng</button>
+        <button class="tb" onclick="addPart('refrang')">Refräng</button>
+        <button class="tb" onclick="addPart('brygga')">Brygga</button>
+        <button class="tb" onclick="addPart('breakdown')">Breakdown</button>
+        <button class="tb" onclick="addPart('outro')">Outro</button>
+        <button class="tb" onclick="addCustomPart()">✦ Eget</button>
+      </div>
+
+      <div class="ts">
+        <div class="ptitle" style="margin-top:20px;">Tidslinje</div>
+        <div id="tlv"><div class="es" style="padding:10px;width:100%;">Lägg till delar ovan</div></div>
+        <div style="margin-top:5px;font-size:.52rem;color:var(--text-dim);">Varje block = 1 takt &nbsp;·&nbsp; Hovra för detaljer &nbsp;·&nbsp; Gul kontur = del-override</div>
+      </div>
+    </div>
+
+    <!-- RIGHT -->
+    <div class="right-panel">
+      <div class="ptitle">Ackordbyggare</div>
+
+      <!-- Display mode -->
+      <div class="dmt">
+        <button class="dmb active" id="db-both" onclick="setDisp('both')">Nummer + Namn</button>
+        <button class="dmb" id="db-name" onclick="setDisp('name')">Bara namn</button>
+        <button class="dmb" id="db-num"  onclick="setDisp('num')">Bara nummer</button>
+      </div>
+
+      <!-- Builder key -->
+      <div style="font-size:.56rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:2px;margin-bottom:5px;">Grundton (byggare)</div>
+      <div class="ks" id="ks"></div>
+
+      <div class="mt">
+        <button class="mb active" id="mb-maj" onclick="setBMode('major')">Dur</button>
+        <button class="mb" id="mb-min" onclick="setBMode('minor')">Moll</button>
+      </div>
+
+      <!-- Common progressions -->
+      <div class="ptitle" style="margin-bottom:8px;">Vanligaste progressioner</div>
+      <div class="cp-tabs">
+        <button class="cp-tab active" id="cpt-2"  onclick="setCPLen(2)">2T</button>
+        <button class="cp-tab"        id="cpt-4"  onclick="setCPLen(4)">4T</button>
+        <button class="cp-tab"        id="cpt-8"  onclick="setCPLen(8)">8T</button>
+        <button class="cp-tab"        id="cpt-12" onclick="setCPLen(12)">12T</button>
+      </div>
+      <div class="cplist" id="cplist"></div>
+
+      <div style="font-size:.56rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:2px;margin-bottom:6px;">Skalans sju ackord</div>
+      <div class="cgrid" id="cgrid"></div>
+
+      <div class="exlabel">Utökade ackord</div>
+      <div class="cgride" id="cgride"></div>
+
+      <!-- Progression builder -->
+      <div class="pb">
+        <div style="font-size:.56rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:2px;margin-bottom:8px;">Aktuell progression</div>
+        <div class="ps" id="ps"><div class="pe">Välj ackord ovan</div></div>
+        <input class="pni" id="pni" placeholder="Namnge progression…"/>
+        <div class="rg">
+          <button class="btn bta bts" onclick="saveProg()">Spara</button>
+          <button class="btn bto bts" onclick="clearProg()">Rensa</button>
+        </div>
+      </div>
+
+      <div class="ptitle">Sparade progressioner</div>
+      <div class="sps" id="sps"><div class="es" style="padding:12px;">Inga sparade ännu</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ TAB 2: MIDI SPELARE ══ -->
+<div class="tab-content" id="tab-n">
+  <div class="midi-layout">
+
+    <!-- ── LEFT: Transport + Sequencer ── -->
+    <div class="midi-left">
+
+      <!-- Output Mode Banner -->
+      <div class="output-mode-bar">
+        <span class="oml">Uppspelningsläge</span>
+        <div class="omode-btns">
+          <button class="omBtn active" id="mode-internal" onclick="setPlayMode('internal')">&#127926; Intern synth</button>
+          <button class="omBtn" id="mode-midi" onclick="setPlayMode('midi')">&#128243; MIDI ut</button>
+          <button class="omBtn" id="mode-both" onclick="setPlayMode('both')">&#9889; Båda</button>
+        </div>
+      </div>
+
+      <!-- Transport -->
+      <div class="transport-bar">
+        <button class="tbtn tplay" id="btn-play" onclick="midiTogglePlay()">&#9654; Spela</button>
+        <button class="tbtn" onclick="midiStop()">&#9632; Stopp</button>
+        <div class="t-divider"></div>
+        <div class="t-info"><span class="t-label">Del</span><span class="t-val" id="t-part">—</span></div>
+        <div class="t-info"><span class="t-label">Takt</span><span class="t-val" id="t-bar">—</span></div>
+        <div class="t-info"><span class="t-label">Beat</span><span class="t-val" id="t-beat">—</span></div>
+        <div class="t-divider"></div>
+        <label class="t-label" style="display:flex;align-items:center;gap:5px;">BPM
+          <input type="number" id="midi-bpm" value="120" min="40" max="300" class="t-bpm" oninput="midiSetBPM(+this.value)">
+        </label>
+        <div class="t-divider"></div>
+        <label class="t-check"><input type="checkbox" id="chk-loop" checked> Loop</label>
+        <label class="t-check"><input type="checkbox" id="chk-metro"> Metronom</label>
+      </div>
+
+      <!-- Song sequence -->
+      <div class="ptitle" style="margin:16px 0 10px;">Låtsekvens</div>
+      <div id="midi-seq-list"></div>
+      <div style="font-size:.5rem;color:var(--text-dim);margin-top:5px;">Delar utan ackordprogression spelas som paus &nbsp;·&nbsp; Tilldela progressioner i flik 01</div>
+
+      <!-- Playhead -->
+      <div class="ptitle" style="margin:18px 0 8px;">Uppspelningsvy</div>
+      <div class="playhead-wrap" id="playhead-wrap"></div>
+      <div class="beat-vis" id="beat-vis"></div>
+
+      <!-- Mini keyboard -->
+      <div class="ptitle" style="margin:18px 0 8px;">Spela manuellt</div>
+      <div style="font-size:.52rem;color:var(--text-dim);margin-bottom:8px;">Klicka på tangenterna eller välj ett ackord nedan för att testa ljud/MIDI-ut</div>
+      <div class="midi-piano" id="midi-piano"></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;" id="quick-chords"></div>
+
+    </div>
+
+    <!-- ── RIGHT: Instruments + MIDI Out ── -->
+    <div class="midi-right">
+
+      <!-- Instruments (internal synth) -->
+      <div class="ptitle">Intern synth — Instrument</div>
+      <div class="instr-grid" id="instr-grid"></div>
+
+      <!-- Sliders -->
+      <div class="ptitle" style="margin-top:16px;">Intern synth — Inställningar</div>
+      <div class="sliders-section">
+        <div class="slider-row"><span class="sl" style="min-width:44px;">Volym</span><input type="range" min="0" max="127" value="90" id="sl-vel" class="midi-slider" oninput="midiVel=+this.value;document.getElementById('vel-val').textContent=this.value"><span class="sl-val" id="vel-val">90</span></div>
+        <div class="slider-row"><span class="sl" style="min-width:44px;">Oktav</span><input type="range" min="2" max="6" value="4" id="sl-oct" class="midi-slider" oninput="midiOct=+this.value;document.getElementById('oct-val').textContent=this.value"><span class="sl-val" id="oct-val">4</span></div>
+        <div class="slider-row"><span class="sl" style="min-width:44px;">Reverb</span><input type="range" min="0" max="127" value="20" id="sl-rev" class="midi-slider" oninput="midiRev=+this.value;document.getElementById('rev-val').textContent=this.value"><span class="sl-val" id="rev-val">20</span></div>
+      </div>
+
+      <!-- Rhythm -->
+      <div class="ptitle" style="margin-top:16px;">Ackordsspelningens rytm</div>
+      <div class="rhythm-list" id="rhythm-list"></div>
+
+      <!-- Voicing -->
+      <div class="ptitle" style="margin-top:16px;">Ackordspelning</div>
+      <div class="voicing-opts" id="voicing-opts"></div>
+
+      <!-- DRUMS ─────────────────────────────────── -->
+      <div class="ptitle" style="margin-top:20px;">Trummor</div>
+      <div class="drum-section">
+        <div class="drum-pattern-tabs">
+          <button class="drum-tab active" id="dt-kick"   onclick="drumTabSelect('kick')">Kick</button>
+          <button class="drum-tab"        id="dt-snare"  onclick="drumTabSelect('snare')">Snare</button>
+          <button class="drum-tab"        id="dt-hihat"  onclick="drumTabSelect('hihat')">Hi-hat</button>
+          <button class="drum-tab"        id="dt-crash"  onclick="drumTabSelect('crash')">Crash</button>
+          <button class="drum-tab"        id="dt-clap"   onclick="drumTabSelect('clap')">Clap</button>
+        </div>
+        <div class="drum-preset-row">
+          <span class="sl">Preset</span>
+          <select class="ss" id="drum-preset-sel" onchange="loadDrumPreset(this.value)" style="flex:1;font-size:.62rem;">
+            <option value="">— Välj —</option>
+            <option value="rock">Rock</option>
+            <option value="pop">Pop</option>
+            <option value="jazz">Jazz</option>
+            <option value="funk">Funk</option>
+            <option value="bossa">Bossa Nova</option>
+            <option value="hiphop">Hip-Hop</option>
+            <option value="reggae">Reggae</option>
+            <option value="latin">Latin</option>
+          </select>
+          <button class="tb" onclick="clearDrumPattern()">Rensa</button>
+        </div>
+        <div class="drum-grid-wrap">
+          <div class="drum-step-labels" id="drum-step-labels"></div>
+          <div class="drum-grid" id="drum-grid"></div>
+        </div>
+        <div class="drum-controls">
+          <div class="slider-row">
+            <span class="sl">Trummor vol</span>
+            <input type="range" min="0" max="127" value="80" id="drum-vol" class="midi-slider" oninput="drumVol=+this.value">
+            <span class="sl-val" id="drum-vol-val">80</span>
+          </div>
+          <label class="t-check" style="margin-top:4px;">
+            <input type="checkbox" id="chk-drums" checked> Aktivera trummor
+          </label>
+        </div>
+      </div>
+
+      <!-- BASS ──────────────────────────────────── -->
+      <div class="ptitle" style="margin-top:20px;">Basgång</div>
+      <div class="bass-section">
+        <div class="bass-preset-row">
+          <span class="sl">Stil</span>
+          <select class="ss" id="bass-style-sel" onchange="setBassStyle(this.value)" style="flex:1;font-size:.62rem;">
+            <option value="root">Grundton</option>
+            <option value="octave">Oktavhopp</option>
+            <option value="walking">Walking bass</option>
+            <option value="arpeggio">Arpeggio</option>
+            <option value="riff">Riff (1-5-8-5)</option>
+            <option value="reggae">Reggae (offbeat)</option>
+            <option value="funk">Funk (synkoperad)</option>
+            <option value="off">Av</option>
+          </select>
+        </div>
+        <div class="slider-row" style="margin-top:8px;">
+          <span class="sl">Bass vol</span>
+          <input type="range" min="0" max="127" value="85" id="bass-vol" class="midi-slider" oninput="bassVol=+this.value">
+          <span class="sl-val" id="bass-vol-val">85</span>
+        </div>
+        <div class="slider-row">
+          <span class="sl">Bass oktav</span>
+          <input type="range" min="1" max="3" value="2" id="bass-oct" class="midi-slider" oninput="bassOct=+this.value">
+          <span class="sl-val" id="bass-oct-val">2</span>
+        </div>
+        <label class="t-check" style="margin-top:4px;">
+          <input type="checkbox" id="chk-bass" checked> Aktivera bas
+        </label>
+      </div>
+
+      <!-- MIDI OUT ─────────────────────────────────── -->
+      <div class="ptitle" style="margin-top:20px;">MIDI-utgång (extern synt / DAW)</div>
+      <div class="midi-out-box">
+
+        <!-- Status row -->
+        <div class="midi-out-status">
+          <span class="midi-status-dot" id="midi-status-dot"></span>
+          <span id="midi-status-text" style="font-size:.62rem;color:var(--text-dim);">Ej ansluten</span>
+          <button class="btn bto bts" id="btn-midi-connect" onclick="initMidiOut()" style="margin-left:auto;">Anslut</button>
+        </div>
+
+        <!-- Browser warning -->
+        <div class="midi-out-tip" id="midi-out-tip" style="margin-bottom:10px;">
+          <div style="font-size:.58rem;color:var(--text-dim);line-height:1.7;">
+            Kräver Chrome eller Edge &nbsp;·&nbsp; Anslut synt/DAW via USB eller virtuell MIDI-port<br>
+            <span style="color:var(--accent3);">Firefox: installera Jazz-Plugin eller Web MIDI Browser</span>
+          </div>
+        </div>
+
+        <!-- Device + channel + program (hidden until connected) -->
+        <div id="midi-out-devices" style="display:none;">
+          <div style="font-size:.56rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:2px;margin-bottom:6px;">MIDI-enhet</div>
+          <select class="osel" id="midi-out-select" style="width:100%;margin-bottom:12px;" onchange="selectMidiOut(this.value)">
+            <option value="">— Välj utport —</option>
+          </select>
+
+          <div class="midi-ch-row">
+            <div class="override-group">
+              <span class="ol">Kanal</span>
+              <select class="osel" id="midi-out-ch" onchange="midiOutCh=+this.value">
+                <option value="1">Ch 1 (standard)</option>
+                <option value="2">Ch 2</option><option value="3">Ch 3</option>
+                <option value="4">Ch 4</option><option value="5">Ch 5</option>
+                <option value="6">Ch 6</option><option value="7">Ch 7</option>
+                <option value="8">Ch 8</option><option value="9">Ch 9</option>
+                <option value="10">Ch 10 (trummor)</option>
+                <option value="11">Ch 11</option><option value="12">Ch 12</option>
+                <option value="13">Ch 13</option><option value="14">Ch 14</option>
+                <option value="15">Ch 15</option><option value="16">Ch 16</option>
+              </select>
+            </div>
+            <div class="override-group">
+              <span class="ol">GM Program</span>
+              <select class="osel" id="midi-out-prog" onchange="sendProgramChange(+this.value)">
+                <option value="0">0: Acoustic Grand Piano</option>
+                <option value="4">4: Electric Piano 1</option>
+                <option value="17">17: Percussive Organ</option>
+                <option value="24">24: Nylon Guitar</option>
+                <option value="25">25: Steel Guitar</option>
+                <option value="27">27: Electric Guitar Clean</option>
+                <option value="32">32: Acoustic Bass</option>
+                <option value="40">40: Violin</option>
+                <option value="48">48: String Ensemble</option>
+                <option value="56">56: Trumpet</option>
+                <option value="65">65: Alto Sax</option>
+                <option value="73">73: Flute</option>
+                <option value="80">80: Synth Lead</option>
+                <option value="88">88: Synth Pad</option>
+                <option value="98">98: Crystal</option>
+                <option value="104">104: Sitar</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- MIDI activity indicator -->
+          <div class="midi-activity" id="midi-activity">
+            <span class="midi-act-dot" id="midi-act-dot"></span>
+            <span id="midi-act-text" style="font-size:.55rem;color:var(--text-dim);">Väntar…</span>
+            <button class="btn bto bts" onclick="sendMidiAllNotesOff()" style="margin-left:auto;font-size:.52rem;padding:3px 8px;" title="Skicka All Notes Off om noter fastnar">Panic</button>
+          </div>
+
+          <!-- MIDI log -->
+          <div style="font-size:.55rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:1px;margin:10px 0 4px;">MIDI-logg</div>
+          <div class="midi-log" id="midi-log"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+<div class="tab-content" id="tab-m">
+
+  <!-- Sub-tab nav -->
+  <div class="arr-subnav">
+    <button class="arr-tab active" id="at-mixer"   onclick="arrTab('mixer')">🎚 Mixer</button>
+    <button class="arr-tab"        id="at-roll"    onclick="arrTab('roll')">🎹 Piano Roll</button>
+    <button class="arr-tab"        id="at-export"  onclick="arrTab('export')">📤 Exportera</button>
+    <button class="arr-tab"        id="at-notes"   onclick="arrTab('notes')">📝 Anteckningar</button>
+  </div>
+
+  <!-- ══ MIXER ══ -->
+  <div class="arr-panel active" id="ap-mixer">
+    <div class="mixer-layout">
+      <div class="mixer-channels" id="mixer-channels"></div>
+      <div class="mixer-master">
+        <div class="ptitle">Master</div>
+        <div class="master-strip">
+          <div class="fader-label">Vol</div>
+          <input type="range" class="fader-v" orient="vertical" min="0" max="127" value="100" id="master-vol" oninput="masterVol=+this.value;document.getElementById('master-vol-val').textContent=this.value">
+          <div class="fader-val" id="master-vol-val">100</div>
+          <div class="fader-label">Pan</div>
+          <input type="range" class="fader-h" min="-64" max="63" value="0" id="master-pan" oninput="document.getElementById('master-pan-val').textContent=this.value>0?'+'+this.value:this.value">
+          <div class="fader-val" id="master-pan-val">0</div>
+          <div style="margin-top:12px;">
+            <div class="ptitle" style="margin-bottom:8px;">EQ</div>
+            <div class="eq-row"><span class="eq-label">Lo</span><input type="range" class="fader-h eq-sl" min="-12" max="12" value="0" oninput="updateMasterEQ('lo',this.value)"><span class="eq-val" id="meq-lo">0</span></div>
+            <div class="eq-row"><span class="eq-label">Mid</span><input type="range" class="fader-h eq-sl" min="-12" max="12" value="0" oninput="updateMasterEQ('mid',this.value)"><span class="eq-val" id="meq-mid">0</span></div>
+            <div class="eq-row"><span class="eq-label">Hi</span><input type="range" class="fader-h eq-sl" min="-12" max="12" value="0" oninput="updateMasterEQ('hi',this.value)"><span class="eq-val" id="meq-hi">0</span></div>
+          </div>
+          <div style="margin-top:12px;">
+            <div class="vu-meter" id="master-vu">
+              <div class="vu-bar" id="vu-bar-l"></div>
+              <div class="vu-bar" id="vu-bar-r"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ PIANO ROLL ══ -->
+  <div class="arr-panel" id="ap-roll">
+    <div class="roll-toolbar">
+      <div class="roll-part-sel">
+        <span class="sl">Del</span>
+        <select class="ss" id="roll-part-sel" onchange="rollSelectPart(+this.value)"></select>
+      </div>
+      <div class="roll-tools">
+        <button class="roll-tool active" id="rt-pencil" onclick="rollTool('pencil')" title="Rita noter">✏️ Rita</button>
+        <button class="roll-tool" id="rt-select" onclick="rollTool('select')" title="Markera">↖ Markera</button>
+        <button class="roll-tool" id="rt-erase"  onclick="rollTool('erase')"  title="Radergummi">🧹 Radera</button>
+      </div>
+      <div class="roll-zoom">
+        <span class="sl">Zoom</span>
+        <button class="tb" onclick="rollZoom(-1)">−</button>
+        <span id="roll-zoom-val" style="font-size:.65rem;color:var(--accent);min-width:28px;text-align:center;">1x</span>
+        <button class="tb" onclick="rollZoom(+1)">+</button>
+      </div>
+      <button class="btn bto bts" onclick="rollClearPart()" title="Rensa noter för denna del">Rensa del</button>
+      <button class="btn bta bts" onclick="rollAutoFill()" title="Fyll automatiskt från ackordprogression">Auto-fyll ackord</button>
+    </div>
+    <div class="roll-container" id="roll-container">
+      <div class="roll-keys" id="roll-keys"></div>
+      <div class="roll-grid-wrap" id="roll-grid-wrap">
+        <div class="roll-header" id="roll-header"></div>
+        <div class="roll-grid" id="roll-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ EXPORT ══ -->
+  <div class="arr-panel" id="ap-export">
+    <div class="export-layout">
+
+      <div class="export-section">
+        <div class="ptitle">MIDI-fil</div>
+        <div class="export-card">
+          <div class="export-desc">Exportera hela låten som en Standard MIDI File (.mid) som kan importeras i valfri DAW.</div>
+          <div class="export-opts">
+            <label class="t-check"><input type="checkbox" id="exp-incl-chords" checked> Ackordspår</label>
+            <label class="t-check"><input type="checkbox" id="exp-incl-metro"> Metronom-spår</label>
+            <label class="t-check"><input type="checkbox" id="exp-incl-bass"> Basspår (grundton)</label>
+          </div>
+          <button class="btn bta" onclick="exportMIDI()" style="margin-top:12px;">⬇ Ladda ner MIDI</button>
+        </div>
+      </div>
+
+      <div class="export-section">
+        <div class="ptitle">Ackordblad (PDF)</div>
+        <div class="export-card">
+          <div class="export-desc">Generera ett ackordblad med låtstruktur, ackordprogressioner och anteckningar.</div>
+          <div class="export-opts">
+            <label class="t-check"><input type="checkbox" id="exp-pdf-nums" checked> Visa siffror (I IV V)</label>
+            <label class="t-check"><input type="checkbox" id="exp-pdf-grid" checked> Taktrutnät</label>
+            <label class="t-check"><input type="checkbox" id="exp-pdf-notes" checked> Inkludera anteckningar</label>
+          </div>
+          <input class="pni" id="exp-song-title" placeholder="Låttitel…" style="margin-top:10px;">
+          <input class="pni" id="exp-song-artist" placeholder="Artist / Kompositör…">
+          <button class="btn bta" onclick="exportPDF()" style="margin-top:8px;">⬇ Generera ackordblad</button>
+        </div>
+      </div>
+
+      <div class="export-section">
+        <div class="ptitle">JSON / Backup</div>
+        <div class="export-card">
+          <div class="export-desc">Spara hela projektet som JSON för att fortsätta arbeta senare, eller dela med andra.</div>
+          <button class="btn bta" onclick="exportJSON()">⬇ Exportera projekt</button>
+          <button class="btn bto" onclick="importJSON()" style="margin-top:8px;">⬆ Importera projekt</button>
+          <input type="file" id="import-file" accept=".json" style="display:none" onchange="importJSONFile(this)">
+        </div>
+      </div>
+
+      <div class="export-section">
+        <div class="ptitle">MusicXML</div>
+        <div class="export-card">
+          <div class="export-desc">MusicXML kan öppnas i Sibelius, Finale, MuseScore och andra notationsprogram.</div>
+          <button class="btn bta" onclick="exportMusicXML()">⬇ Exportera MusicXML</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══ ANTECKNINGAR ══ -->
+  <div class="arr-panel" id="ap-notes">
+    <div class="notes-layout">
+      <div class="notes-left">
+        <div class="ptitle">Låtanteckningar</div>
+        <div class="notes-meta-grid">
+          <div class="nm-row"><span class="nm-label">Titel</span><input class="pni nm-input" id="note-title" placeholder="Låttitel…"></div>
+          <div class="nm-row"><span class="nm-label">Artist</span><input class="pni nm-input" id="note-artist" placeholder="Artist…"></div>
+          <div class="nm-row"><span class="nm-label">Genre</span><input class="pni nm-input" id="note-genre" placeholder="Pop, Rock, Jazz…"></div>
+          <div class="nm-row"><span class="nm-label">Tempo</span><input class="pni nm-input" id="note-tempo" placeholder="t.ex. Moderato, Allegro…"></div>
+          <div class="nm-row"><span class="nm-label">Karaktär</span><input class="pni nm-input" id="note-feel" placeholder="t.ex. Melankolisk, Energisk…"></div>
+          <div class="nm-row"><span class="nm-label">Copyright</span><input class="pni nm-input" id="note-copy" placeholder="© 2025 …"></div>
+        </div>
+
+        <div class="ptitle" style="margin-top:20px;">Allmänna anteckningar</div>
+        <textarea class="note-textarea" id="note-general" placeholder="Fri text om låten, inspiration, idéer…"></textarea>
+
+        <div class="ptitle" style="margin-top:16px;">Dynamik & Instruktioner</div>
+        <div class="dyn-grid" id="dyn-grid"></div>
+      </div>
+      <div class="notes-right">
+        <div class="ptitle">Per-del anteckningar</div>
+        <div id="part-notes-list"></div>
+        <div class="ptitle" style="margin-top:20px;">Färgläggning av delar</div>
+        <div id="part-color-list"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Assign modal -->
+<div class="mo" id="amod">
+  <div class="md">
+    <div class="mdt">Välj progression</div>
+    <div style="font-size:.65rem;color:var(--text-dim);margin-bottom:12px;" id="amdsub"></div>
+    <div class="mpl" id="mpl"></div>
+    <div class="mf">
+      <button class="btn bto bts" onclick="closeModal()">Avbryt</button>
+      <button class="btn bta bts" onclick="confirmAssign()">Tilldela</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Constants ──
+const NOTES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const NDISP = ['C','C#','D','D#','E','F','F#','G','Ab','A','Bb','B'];
+const MAJI  = [0,2,4,5,7,9,11];
+const MINI  = [0,2,3,5,7,8,10];
+const MAJCT = ['maj','min','min','maj','maj','min','dim'];
+const MINCT = ['min','dim','maj','min','min','maj','maj'];
+const RMAJ  = ['I','II','III','IV','V','VI','VII°'];
+const RMIN  = ['i','ii°','III','iv','v','VI','VII'];
+const TSIGS = ['4/4','3/4','6/8','5/4','7/8','2/4','12/8'];
+const TLABS = {intro:'Intro',vers:'Vers','pre-refrang':'Pre-refräng',refrang:'Refräng',brygga:'Brygga',breakdown:'Breakdown',outro:'Outro',custom:'Del'};
+const TCOLS = {intro:'#5ea7f2',vers:'#7b5ea7','pre-refrang':'#5ef2c8',refrang:'#c8f230',brygga:'#f2a530',breakdown:'#f25082',outro:'#f25050',custom:'#a0a0b0'};
+
+// ── State ──
+let gKey='C', gMode='major', gTS='4/4', gBPM=120;
+let bKey='C', bMode='major';
+let disp='both';
+let parts=[], progs=[], curProg=[];
+let pid=0, dsrc=null, asgPid=null, selMPid=null;
+
+// ── Common progressions (Roman numerals) ──
+
+// ─── Common progressions organised by bar count ───────────────
+const COMMON_PROGS_BY_BARS = {
+  2: [
+    { name:'I – V',           nums:['I','V'],           genre:'Pop / Rock',   desc:'Enkel pendel, vanlig i vers' },
+    { name:'I – IV',          nums:['I','IV'],           genre:'Blues / Folk', desc:'Kraftfull och enkel' },
+    { name:'I – vi',          nums:['I','vi'],           genre:'Pop',          desc:'Relativt moll, mjuk känsla' },
+    { name:'i – VII',         nums:['i','VII'],          genre:'Rock',         desc:'Enkel mollpendel' },
+    { name:'I – ii',          nums:['I','ii'],           genre:'Jazz / Pop',   desc:'Ljus rörelse uppåt' },
+    { name:'IV – I',          nums:['IV','I'],           genre:'Gospel',       desc:'Plagal kadans, gospelkänsla' },
+    { name:'V – I',           nums:['V','I'],            genre:'Klassisk',     desc:'Autentisk kadans' },
+    { name:'i – VI',          nums:['i','VI'],           genre:'Moll / Pop',   desc:'Melankolisk pendel' },
+    { name:'I – VII',         nums:['I','VII'],          genre:'Rock / Pop',   desc:'Mixolydisk färgning' },
+    { name:'ii – V',          nums:['ii','V'],           genre:'Jazz',         desc:'Halv jazzprogression' },
+  ],
+  4: [
+    { name:'I – V – vi – IV',    nums:['I','V','vi','IV'],    genre:'Pop / Rock',     desc:'Den mest använda i modern musik' },
+    { name:'I – IV – V – I',     nums:['I','IV','V','I'],     genre:'Blues / Rock',   desc:'Klassisk bluesstruktur' },
+    { name:'I – vi – IV – V',    nums:['I','vi','IV','V'],    genre:'50-tals',        desc:'Doo-wop och rock and roll' },
+    { name:'vi – IV – I – V',    nums:['vi','IV','I','V'],    genre:'Pop / Ballad',   desc:'Mörk och emotionell' },
+    { name:'I – IV – vi – V',    nums:['I','IV','vi','V'],    genre:'Pop / Indie',    desc:'Singer-songwriter favorit' },
+    { name:'i – VII – VI – VII', nums:['i','VII','VI','VII'], genre:'Rock / Metal',   desc:'Kraftfull mollprogression' },
+    { name:'I – III – IV – iv',  nums:['I','III','IV','iv'],  genre:'Pop / Soul',     desc:'Mix av dur och moll IV' },
+    { name:'i – VI – III – VII', nums:['i','VI','III','VII'], genre:'Film / Episk',   desc:'Episk filmmusik' },
+    { name:'ii – V – I – VI',    nums:['ii','V','I','VI'],    genre:'Jazz',           desc:'Jazz med turnaround' },
+    { name:'I – iii – IV – V',   nums:['I','iii','IV','V'],   genre:'Pop',            desc:'Uppåtgående känsla' },
+    { name:'i – iv – VII – III', nums:['i','iv','VII','III'], genre:'Klassisk',       desc:'Barock och dramatisk' },
+    { name:'I – V – IV – V',     nums:['I','V','IV','V'],     genre:'Rock',           desc:'Boogie och shuffle-känsla' },
+  ],
+  8: [
+    { name:'I – V – vi – IV (x2)',         nums:['I','V','vi','IV','I','V','vi','IV'],      genre:'Pop',         desc:'Standardloopad 8-takt' },
+    { name:'I – IV – I – V (x2)',          nums:['I','IV','I','V','I','IV','V','I'],        genre:'Blues',       desc:'Enkel 8-takts blues' },
+    { name:'8-bars blues',                 nums:['I','I','IV','IV','I','I','V','IV'],        genre:'Blues',       desc:'8-takt bluesform' },
+    { name:'I – vi – ii – V (x2)',         nums:['I','vi','ii','V','I','vi','ii','V'],       genre:'Jazz',        desc:'Rhythm changes A-del' },
+    { name:'i – VI – III – VII (x2)',      nums:['i','VI','III','VII','i','VI','III','VII'], genre:'Film',        desc:'Episk 8-taktssekvens' },
+    { name:'I – V – vi – iii – IV – I – IV – V', nums:['I','V','vi','iii','IV','I','IV','V'], genre:'Klassisk',  desc:'Pachelbels Canon' },
+    { name:'I – IV – vi – V (x2)',         nums:['I','IV','vi','V','I','IV','vi','V'],       genre:'Indie / Pop', desc:'Indie favorit 8 takter' },
+    { name:'vi – IV – I – V (x2)',         nums:['vi','IV','I','V','vi','IV','I','V'],       genre:'Pop / Ballad', desc:'Moll-start 8-takt' },
+    { name:'i – VII – VI – V (x2)',        nums:['i','VII','VI','V','i','VII','VI','V'],     genre:'Flamenco',    desc:'Andalusisk kadans' },
+    { name:'I – iii – IV – V – vi – IV – I – V', nums:['I','iii','IV','V','vi','IV','I','V'], genre:'Pop',      desc:'Utökad pop-progression' },
+    { name:'ii – V – I – VI (x2)',         nums:['ii','V','I','VI','ii','V','I','VI'],       genre:'Jazz',        desc:'Jazz turnaround 8T' },
+    { name:'I – IV – I – IV – V – IV – I – V', nums:['I','IV','I','IV','V','IV','I','V'],  genre:'Folk',         desc:'Folkmusik 8-taktsform' },
+  ],
+  12: [
+    { name:'12-bars blues (standard)',
+      nums:['I','I','I','I','IV','IV','I','I','V','IV','I','V'],
+      genre:'Blues', desc:'Klassisk 12-bars blues' },
+    { name:'12-bars blues (jazz)',
+      nums:['I','IV','I','I','IV','IV','I','vi','ii','V','I','V'],
+      genre:'Jazz Blues', desc:'Jazz blues med turnaround' },
+    { name:'12-bars blues (snabb)',
+      nums:['I','IV','I','I','IV','IV','I','I','V','V','I','I'],
+      genre:'Blues Rock', desc:'Snabb ändring variation' },
+    { name:'Rhythm Changes',
+      nums:['I','vi','ii','V','I','vi','ii','V','I','IV','I','V'],
+      genre:'Jazz Bebop', desc:'Gershwin / Rhythm Changes' },
+    { name:'Pop ballad 12T',
+      nums:['I','V','vi','IV','I','V','vi','IV','IV','V','vi','I'],
+      genre:'Pop Ballad', desc:'12-takt pop med avslut' },
+    { name:'Soul / R&B 12T',
+      nums:['I','I','IV','IV','I','vi','ii','V','I','IV','V','I'],
+      genre:'Soul', desc:'R&B och soul-form' },
+    { name:'Rock 12T',
+      nums:['I','IV','I','I','IV','IV','I','I','V','IV','I','I'],
+      genre:'Rock', desc:'Standard rock 12-takt' },
+    { name:'Moll blues 12T',
+      nums:['i','i','i','i','iv','iv','i','i','v','iv','i','v'],
+      genre:'Minor Blues', desc:'Mollversion av 12-bars' },
+    { name:'Gospel 12T',
+      nums:['I','IV','I','I','IV','IV','I','iii','IV','V','I','I'],
+      genre:'Gospel', desc:'Gospelform med iii-ackordet' },
+    { name:'Shuffle 12T',
+      nums:['I','IV','I','I','IV','IV','I','VI','ii','V','I','IV'],
+      genre:'Shuffle', desc:'Shuffle med VI-ackordet' },
+  ]
+};
+
+// Backwards compat alias
+const COMMON_PROGS = COMMON_PROGS_BY_BARS[4];
+
+
+// ── Music helpers ──
+function ni(n){return NOTES.indexOf(n);}
+function scaleChords(key,mode){
+  const r=ni(key), ivs=mode==='major'?MAJI:MINI, ct=mode==='major'?MAJCT:MINCT, rm=mode==='major'?RMAJ:RMIN;
+  return ivs.map((iv,i)=>{
+    const idx=(r+iv)%12, base=NDISP[idx];
+    const suf=ct[i]==='maj'?'':ct[i]==='min'?'m':'°';
+    return {name:base+suf, numeral:rm[i], type:ct[i], base};
+  });
+}
+function extraChords(key,mode){
+  const r=ni(key), ivs=mode==='major'?MAJI:MINI;
+  const pairs=[[0,mode==='major'?'maj7':'m7'],[3,mode==='major'?'maj7':'m7'],[4,'7'],[0,'sus2'],[0,'sus4'],[1,'m7'],[5,mode==='major'?'m7':'maj7']];
+  return pairs.map(([d,s])=>{if(d>=ivs.length)return null;const idx=(r+ivs[d])%12;return{name:NDISP[idx]+s};}).filter(Boolean);
+}
+
+// ── Global settings ──
+function populateGKey(){
+  document.getElementById('gkey').innerHTML=NOTES.map(n=>`<option value="${n}" ${n===gKey?'selected':''}>${n}</option>`).join('');
+}
+function setGlobalKey(k){gKey=k;bKey=k;updateGTag();renderKS();renderGrids();renderParts();renderSPS();if(document.getElementById('quick-chords'))renderQuickChords();}
+function setGlobalMode(m){gMode=m;bMode=m;document.getElementById('gmode').value=m;updateGTag();syncModeButtons();renderGrids();renderParts();renderSPS();if(document.getElementById('quick-chords'))renderQuickChords();}
+function setGlobalTS(ts){gTS=ts;document.getElementById('gtslabel').textContent=ts;renderParts();}
+function updateGTag(){document.getElementById('gscale').textContent=`${gKey} ${gMode==='major'?'Dur':'Moll'}`;}
+function syncModeButtons(){
+  document.getElementById('mb-maj').classList.toggle('active',bMode==='major');
+  document.getElementById('mb-min').classList.toggle('active',bMode==='minor');
+}
+
+// ── Builder key/mode ──
+function renderKS(){
+  document.getElementById('ks').innerHTML=NOTES.map(n=>`<button class="kb ${n===bKey?'active':''}" onclick="setBKey('${n}')">${n}</button>`).join('');
+}
+function setBKey(k){bKey=k;renderKS();renderGrids();}
+function setBMode(m){bMode=m;syncModeButtons();renderGrids();}
+
+// ── Display mode ──
+function setDisp(m){
+  disp=m;
+  ['both','name','num'].forEach(x=>document.getElementById('db-'+x).classList.toggle('active',x===m));
+  renderGrids();renderProgSlots();renderSPS();renderParts();renderCPList();
+}
+
+function cLabel(name,num){
+  if(disp==='name') return `<span class="ca">${name}</span>`;
+  if(disp==='num')  return `<span class="cn" style="font-size:.82rem">${num}</span>`;
+  return `<span class="cn">${num}</span><span class="ca">${name}</span>`;
+}
+
+// ── Common progressions list ──
+function resolveNumeral(num, key, mode) {
+  const sc = scaleChords(key, mode);
+  // Map roman numeral -> scale degree index (0-6)
+  const romanMap = {
+    'I':0, 'II':1, 'III':2, 'IV':3, 'V':4, 'VI':5, 'VII':6, 'VII°':6,
+    'i':0, 'ii':1, 'ii°':1, 'iii':2, 'iv':3, 'v':4, 'vi':5, 'vii':6, 'vii°':6
+  };
+  const idx = romanMap[num];
+  if (idx === undefined || !sc[idx]) return num; // return as-is if unrecognised
+  return sc[idx].name;
+}
+
+let cpBarLen = 2; // currently selected bar length for common progs
+
+function setCPLen(len) {
+  cpBarLen = len;
+  [2, 4, 8, 12].forEach(n => {
+    const btn = document.getElementById('cpt-' + n);
+    if (btn) btn.classList.toggle('active', n === len);
+  });
+  renderCPList();
+}
+
+function renderCPList() {
+  const el = document.getElementById('cplist');
+  if (!el) return;
+  const list = COMMON_PROGS_BY_BARS[cpBarLen] || [];
+  el.innerHTML = list.map((p, i) => {
+    const chords = p.nums.map(n => resolveNumeral(n, bKey, bMode));
+    // Wrap long chord lists
+    const numStr   = p.nums.join(' – ');
+    const chordStr = chords.join(' – ');
+    return `<div class="cpi" onclick="loadCommonProgFull(${cpBarLen},${i})" title="${p.desc}">
+      <span class="cpi-rank">${i+1}</span>
+      <div class="cpi-body">
+        <div class="cpi-name">${p.name}</div>
+        ${disp !== 'name' ? `<div class="cpi-nums" style="white-space:normal;line-height:1.6;">${numStr}</div>` : ''}
+        ${disp !== 'num'  ? `<div class="cpi-chords" style="white-space:normal;line-height:1.6;">${chordStr}</div>` : ''}
+        <div class="cpi-genre">${p.genre} &nbsp;·&nbsp; ${p.desc}</div>
+      </div>
+      <span class="cpi-use">Använd →</span>
+    </div>`;
+  }).join('');
+}
+
+function loadCommonProg(idx) {
+  // backwards compat — load from 4-bar list
+  loadCommonProgFull(4, idx);
+}
+
+function loadCommonProgFull(barLen, idx) {
+  const list = COMMON_PROGS_BY_BARS[barLen] || COMMON_PROGS_BY_BARS[4];
+  const p = list[idx];
+  if (!p) return;
+  curProg = p.nums.map(n => ({
+    name: resolveNumeral(n, bKey, bMode),
+    num: n,
+    dom: null
+  }));
+  const nameEl = document.getElementById('pni');
+  if (nameEl) nameEl.value = p.name;
+  renderProgSlots();
+  const ps = document.getElementById('ps');
+  if (ps) ps.scrollIntoView({behavior:'smooth', block:'nearest'});
+  showToast(p.name + ' laddad — ' + p.nums.length + ' ackord', 'ok');
+}
+
+// ── Chord grids ──
+function renderGrids(){
+  renderCPList(); // re-renders with current cpBarLen
+  const sc=scaleChords(bKey,bMode);
+  document.getElementById('cgrid').innerHTML=sc.map(c=>
+    `<div class="cc" draggable="true"
+      onclick="addCP('${c.name}','${c.numeral}')"
+      ondragstart="chordDragStart(event,'${c.name}','${c.numeral}')"
+      ondragend="chordDragEnd(event)"
+      title="Klicka för att lägga till · Dra till en taktruta"
+    >${cLabel(c.name,c.numeral)}</div>`
+  ).join('');
+  const ex=extraChords(bKey,bMode);
+  document.getElementById('cgride').innerHTML=ex.map(c=>
+    `<div class="cce" draggable="true"
+      onclick="addCP('${c.name}','—')"
+      ondragstart="chordDragStart(event,'${c.name}','—')"
+      ondragend="chordDragEnd(event)"
+      title="Klicka för att lägga till · Dra till en taktruta"
+    ><div class="cne">${c.name}</div></div>`
+  ).join('');
+}
+
+// ── Secondary dominant calculator ──
+// For any chord, its secondary dominant is the V7 chord a perfect 5th above its root
+// i.e., if target chord root is at semitone X, the dominant root is at X+7 (mod 12)
+function secondaryDominant(chordName) {
+  const noteMap = {C:0,'C#':1,Db:1,D:2,'D#':3,Eb:3,E:4,F:5,'F#':6,Gb:6,G:7,'G#':8,Ab:8,A:9,'A#':10,Bb:10,B:11};
+  const noteNames = ['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
+  const match = chordName.match(/^([A-G][b#]?)(.*)/);
+  if (!match) return null;
+  const rootPc = noteMap[match[1]];
+  if (rootPc === undefined) return null;
+  // Dominant root = target root - 5 semitones (= V7 that resolves to target)
+  // V7 of X is the chord whose root is a P5 below X (or P4 above X)
+  const domRoot = (rootPc + 5) % 12; // 5 semitones up = P4 = the dominant of the chord a 5th below
+  // Actually: the dominant of chord X has root that is a perfect 5th ABOVE X
+  // No: V7 of X means "the V7 chord in the key of X" — its root is a P5 above X's root
+  // e.g., V7 of Am (A) = E7 (E is a P5 above A, i.e. +7 semitones)
+  const domRootCorrect = (rootPc + 7) % 12;
+  return noteNames[domRootCorrect] + '7';
+}
+
+function toggleDominant(idx) {
+  const chord = curProg[idx];
+  if (!chord) return;
+  if (chord.dom) {
+    chord.dom = null; // remove
+  } else {
+    chord.dom = secondaryDominant(chord.name);
+  }
+  renderProgSlots();
+}
+
+function removeDominant(idx) {
+  if (curProg[idx]) curProg[idx].dom = null;
+  renderProgSlots();
+}
+
+// ── Progression ──
+function addCP(name,num){if(curProg.length>=16)return;curProg.push({name,num});renderProgSlots();}
+function remCP(i){curProg.splice(i,1);renderProgSlots();}
+function clearProg(){curProg=[];renderProgSlots();}
+function renderProgSlots(){
+  const el=document.getElementById('ps');
+  if(!curProg.length){el.innerHTML='<div class="pe">Välj ackord ovan</div>';return;}
+  el.innerHTML=curProg.map((c,i)=>{
+    const domName=c.dom||null;
+    const chordLabel=disp==='num'
+      ?'<span style="font-size:.78rem;font-weight:700">'+c.num+'</span>'
+      :disp==='name'
+      ?'<span>'+c.name+'</span>'
+      :'<span class="psn">'+c.num+'</span><span>'+c.name+'</span>';
+    const suggestedDom=secondaryDominant(c.name)||'';
+    const domEl=domName
+      ?'<div class="dom-slot" onclick="event.stopPropagation();removeDominant('+i+')" title="Ta bort dominanten">'
+        +'<span style="font-size:.44rem;opacity:.7;display:block;">V7 &#8594;</span>'
+        +domName
+        +'</div>'
+      :'<div class="dom-slot empty" onclick="event.stopPropagation();toggleDominant('+i+')" title="Lägg till '+suggestedDom+' som sekundärdominant">'
+        +'+ V7'
+        +'</div>';
+    return '<div class="psl-wrap">'
+      +domEl
+      +'<div class="dom-arrow">&#8595;</div>'
+      +'<div class="psl" onclick="remCP('+i+')" title="Ta bort ackordet">'
+        +chordLabel
+        +'<span class="rc">&#10005;</span>'
+      +'</div>'
+    +'</div>';
+  }).join('');
+}
+function saveProg(){
+  if(!curProg.length){ showToast('Lägg till ackord i progressionen först.','warn'); return; }
+  const name=document.getElementById('pni').value.trim()||`Progression ${progs.length+1}`;
+  progs.push({
+    id:Date.now(), name,
+    chords:curProg.map(c=>c.name),
+    nums:curProg.map(c=>c.num),
+    doms:curProg.map(c=>c.dom||null),
+    key:bKey, mode:bMode
+  });
+  document.getElementById('pni').value='';
+  clearProg();
+  renderSPS();
+  showToast(`"${name}" sparad!`,'ok');
+}
+function renderSPS(){
+  const el=document.getElementById('sps');
+  if(!progs.length){el.innerHTML='<div class="es" style="padding:12px;">Bygg en progression ovan och klicka Spara</div>';return;}
+  el.innerHTML=progs.map(p=>`
+    <div class="spi" draggable="true"
+      ondragstart="progDragStart(event,${p.id})"
+      ondragend="progDragEnd(event)">
+      <span class="drag-prog-handle" title="Dra till en låtdel för att tilldela">⠿</span>
+      <div style="flex:1">
+        <div class="spn">${p.name} <span style="font-size:.5rem;color:var(--accent3);font-weight:400;">— dra till del</span></div>
+        <div class="spm">${p.key} ${p.mode==='major'?'Dur':'Moll'}</div>
+        ${disp!=='num'?`<div class="spc2">${(p.doms||p.chords.map(()=>null)).map((d,i)=>d?'<span style="color:var(--danger);font-size:.55rem;">'+d+'→</span>'+p.chords[i]:p.chords[i]).join(' – ')}</div>`:''}
+        ${disp!=='name'?`<div class="spnu">${(p.doms||p.nums.map(()=>null)).map((d,i)=>d?'<span style="color:var(--danger);font-size:.5rem;">V7→</span>'+p.nums[i]:p.nums[i]).join(' – ')}</div>`:''}
+      </div>
+      <div class="spa">
+        <button class="ib" title="Ladda i byggare" onclick="event.stopPropagation();loadProg(${p.id})">↩</button>
+        <button class="ib" title="Ta bort" onclick="event.stopPropagation();delProg(${p.id})">✕</button>
+      </div>
+    </div>`).join('');
+}
+function loadProg(id){const p=progs.find(p=>p.id===id);if(!p)return;curProg=p.chords.map((n,i)=>({name:n,num:p.nums[i]||'?',dom:(p.doms&&p.doms[i])||null}));renderProgSlots();}
+function delProg(id){progs=progs.filter(p=>p.id!==id);renderSPS();}
+
+// ── Parts helpers ──
+function eKey(p){return p.oKey||gKey;}
+function eMode(p){return p.oMode||gMode;}
+function eTS(p){return p.oTS||gTS;}
+
+function addPart(type,label){
+  const id=++pid;
+  barDragMode[id]='move'; // default drag mode for this part
+  parts.push({id,type,label:label||TLABS[type]||type,bars:8,progId:null,oKey:null,oMode:null,oTS:null,exp:false});
+  renderParts();renderTL();
+}
+function addCustomPart(){const n=prompt('Namn på del:')||'Del';addPart('custom',n);}
+function remPart(id){parts=parts.filter(p=>p.id!==id);renderParts();renderTL();}
+function chBars(id,d){const p=parts.find(p=>p.id===id);if(!p)return;p.bars=Math.max(1,Math.min(64,p.bars+d));renderParts();renderTL();}
+function setBars(id,n){const p=parts.find(p=>p.id===id);if(!p)return;p.bars=n;renderParts();renderTL();}
+function toggleExp(id){const p=parts.find(p=>p.id===id);if(p)p.exp=!p.exp;renderParts();}
+function setOvr(id,f,v){const p=parts.find(p=>p.id===id);if(!p)return;p[f]=v||null;renderParts();renderTL();}
+function clrOvr(id){const p=parts.find(p=>p.id===id);if(!p)return;p.oKey=null;p.oMode=null;p.oTS=null;renderParts();renderTL();}
+
+function renderParts(){
+  const el=document.getElementById('spc');
+  if(!parts.length){
+    el.innerHTML='<div class="es" style="border:2px dashed var(--border);border-radius:8px;padding:30px;"><div style="font-size:1.4rem;margin-bottom:8px;">&#127925;</div><div>Lägg till delar nedan</div><div style="margin-top:8px;font-size:.55rem;opacity:.6;">Tips: Dra delar uppåt/nedåt för att ändra ordning</div></div>';
+    return;
+  }
+  el.innerHTML=parts.map((pt,idx)=>{
+    const prog=pt.progId?progs.find(p=>p.id===pt.progId):null;
+    const col=TCOLS[pt.type]||TCOLS.custom;
+    const hasOvr=pt.oKey||pt.oMode||pt.oTS;
+    const ek=eKey(pt), em=eMode(pt), et=eTS(pt);
+
+    // chord badge
+    let cb='Tilldela ackord';
+    if(prog){
+      if(disp==='name') cb=prog.chords.slice(0,4).join('–')+(prog.chords.length>4?'…':'');
+      else if(disp==='num') cb=prog.nums.slice(0,4).join('–')+(prog.nums.length>4?'…':'');
+      else cb=prog.chords.slice(0,3).map((c,i)=>`${prog.nums[i]}:${c}`).join(' ')+(prog.chords.length>3?'…':'');
+    }
+
+    const ovrRow=`
+      <div class="ovrow ${pt.exp?'open':''}" id="ovr${pt.id}">
+        <div class="og">
+          <span class="ol">Tonart</span>
+          <select class="osel" onchange="setOvr(${pt.id},'oKey',this.value)">
+            <option value="">— Global (${gKey})</option>
+            ${NOTES.map(n=>`<option value="${n}" ${pt.oKey===n?'selected':''}>${n}</option>`).join('')}
+          </select>
+          <select class="osel" onchange="setOvr(${pt.id},'oMode',this.value)">
+            <option value="">— Global (${gMode==='major'?'Dur':'Moll'})</option>
+            <option value="major" ${pt.oMode==='major'?'selected':''}>Dur</option>
+            <option value="minor" ${pt.oMode==='minor'?'selected':''}>Moll</option>
+          </select>
+        </div>
+        <div class="og">
+          <span class="ol">Taktart</span>
+          <select class="osel" onchange="setOvr(${pt.id},'oTS',this.value)">
+            <option value="">— Global (${gTS})</option>
+            ${TSIGS.map(ts=>`<option value="${ts}" ${pt.oTS===ts?'selected':''}>${ts}</option>`).join('')}
+          </select>
+        </div>
+        ${hasOvr?`<span class="clov" onclick="clrOvr(${pt.id})">✕ Återställ till global</span>`:''}
+      </div>`;
+
+    return `<div class="song-part" data-type="${pt.type}" data-idx="${idx}" data-partid="${pt.id}"
+        ondragover="partDragOver(event,${idx})"
+        ondrop="partDrop(event,${idx})" ondragleave="partDragLeave(event)">
+      <div class="pmain">
+        <div class="dh" draggable="true"
+          ondragstart="ds(event,${idx})" ondragend="de(event)">⠿</div>
+        <div class="plabel" data-type="${pt.type}" style="color:${col}">${pt.label}</div>
+        <div class="pmeta">
+          <div class="bc">
+            <button class="bb" onclick="event.stopPropagation();chBars(${pt.id},-1)">−</button>
+            <span class="bv">${pt.bars}T</span>
+            <button class="bb" onclick="event.stopPropagation();chBars(${pt.id},+1)">+</button>
+            <span style="width:1px;height:14px;background:var(--border);margin:0 2px;"></span>
+            <button class="bb bars-preset ${pt.bars===2?'bp-active':''}" onclick="event.stopPropagation();setBars(${pt.id},2)">2</button>
+            <button class="bb bars-preset ${pt.bars===4?'bp-active':''}" onclick="event.stopPropagation();setBars(${pt.id},4)">4</button>
+            <button class="bb bars-preset ${pt.bars===8?'bp-active':''}" onclick="event.stopPropagation();setBars(${pt.id},8)">8</button>
+            <button class="bb bars-preset ${pt.bars===12?'bp-active':''}" onclick="event.stopPropagation();setBars(${pt.id},12)">12</button>
+            <button class="bb bars-preset ${pt.bars===16?'bp-active':''}" onclick="event.stopPropagation();setBars(${pt.id},16)">16</button>
+          </div>
+          <div class="mc ${pt.oKey||pt.oMode?'ovr':''}" title="Klicka för att ändra tonart" onclick="event.stopPropagation();toggleExp(${pt.id})">
+            ${ek} ${em==='major'?'Dur':'Moll'}
+          </div>
+          <div class="mc ${pt.oTS?'ovr':''}" title="Klicka för att ändra taktart" onclick="event.stopPropagation();toggleExp(${pt.id})">
+            ${et}
+          </div>
+          <div class="cdb ${prog?'hc':''}" onclick="event.stopPropagation();openAM(${pt.id})" title="Tilldela ackordprogression">
+            ${cb}
+          </div>
+        </div>
+        <div class="pact">
+          <button class="ib exb" title="Dela-inställningar" onclick="event.stopPropagation();toggleExp(${pt.id})">${pt.exp?'▲':'▼'}</button>
+          <button class="ib" title="Ta bort" onclick="event.stopPropagation();remPart(${pt.id})">✕</button>
+        </div>
+      </div>
+      ${ovrRow}
+      ${(()=>{
+        const bars=chordsPerBar(pt);
+        if(!bars.length) return '';
+        const progId=prog?prog.id:0;
+        const boxes=bars.map((b,bi)=>{
+          if(!b) return '<div class="bar-box no-prog"'
+            +' ondragover="barDragOver(event,'+pt.id+','+bi+')" ondrop="barDrop(event,'+pt.id+','+bi+')" ondragleave="barDragLeave(event)">'
+            +'<span class="bar-num">'+(bi+1)+'</span>'
+            +'<span class="bar-empty" style="font-size:.55rem;">+</span>'
+            +'</div>';
+          const isDom=b.isDom||false;
+          const cl=isDom?b.chord:(disp==='num'?b.numeral:b.chord);
+          const nl=(!isDom&&disp==='name')?('<span class="bar-numeral">'+b.numeral+'</span>'):'';
+          const domAnno=b.domAnnotation?('<span style="font-size:.42rem;color:var(--danger);display:block;line-height:1.2;">'+b.domAnnotation+'&#8594;</span>'):'';
+          const boxClass='bar-box '+(isDom?'dom-box':(b.isNew?'new-chord':'has-chord'));
+          const chordClass='bar-chord'+(isDom?' dom-chord':'');
+          const titleTxt=isDom?('Takt '+(bi+1)+': '+b.chord+' (sekundärdominant)'):'Takt '+(bi+1)+': '+b.chord+' ('+b.numeral+')';
+          const safeChord=isDom?b.chord:b.chord;
+          const safeNum=isDom?b.numeral:b.numeral;
+          return '<div class="'+boxClass+'" draggable="true" title="'+titleTxt+'"'
+            +' data-chord="'+safeChord+'" data-numeral="'+safeNum+'"'
+            +' ondragstart="barDragStart(event,'+pt.id+','+bi+',this)"'
+            +' ondragover="barDragOver(event,'+pt.id+','+bi+')"'
+            +' ondrop="barDrop(event,'+pt.id+','+bi+')"'
+            +' ondragleave="barDragLeave(event)"'
+            +' ondragend="barDragEnd(event)">'
+            +'<span class="bar-num">'+(bi+1)+(isDom?' <span style="color:var(--danger)">V7</span>':'')+'</span>'
+            +domAnno
+            +'<span class="'+chordClass+'">'+cl+'</span>'
+            +nl
+            +'</div>';
+        }).join('');
+        const toolbar='<div class="bar-grid-toolbar">'
+          +'<span style="font-size:.5rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:1px;">Dra ackord:</span>'
+          +'<button class="bg-mode-btn '+(barDragMode[pt.id]==='move'?'active':'')+'" onclick="event.stopPropagation();setBarDragMode('+pt.id+',&quot;move&quot;)">Flytta</button>'
+          +'<button class="bg-mode-btn '+(barDragMode[pt.id]==='copy'?'active':'')+'" onclick="event.stopPropagation();setBarDragMode('+pt.id+',&quot;copy&quot;)">Kopiera</button>'
+          +(prog?'<span class="bar-copy-hint">Alt = kopiera</span>':'')
+          +'</div>';
+        return toolbar+'<div class="bar-grid" id="bg-'+pt.id+'">'+boxes+'</div>';
+      })()}
+    </div>`;
+  }).join('');
+}
+
+// ── Build chord-per-bar array for a part ──
+function chordsPerBar(pt) {
+  const prog = pt.progId ? progs.find(p => p.id === pt.progId) : null;
+  const result = []; // [{chord, numeral, isNew, isDom}]
+  if (!prog || !prog.chords.length) {
+    for (let i = 0; i < pt.bars; i++) result.push(null);
+    return result;
+  }
+  // Build expanded chord list: for each chord, prepend its dominant if set (takes half a bar)
+  const doms = prog.doms || prog.chords.map(() => null);
+  const barsPerChord = Math.max(1, Math.floor(pt.bars / prog.chords.length));
+
+  let barIdx = 0;
+  for (let ci = 0; ci < prog.chords.length && barIdx < pt.bars; ci++) {
+    const domChord = doms[ci];
+    const mainChord = prog.chords[ci];
+    const mainNumeral = prog.nums[ci];
+
+    if (domChord && barsPerChord >= 2) {
+      // Give first bar to dominant, rest to main chord
+      result.push({chord: domChord, numeral: 'V7→', isNew: true, isDom: true});
+      barIdx++;
+      for (let b = 1; b < barsPerChord && barIdx < pt.bars; b++, barIdx++) {
+        result.push({chord: mainChord, numeral: mainNumeral, isNew: b === 1, isDom: false});
+      }
+    } else if (domChord && barsPerChord === 1) {
+      // Only 1 bar per chord — show dominant as half-bar annotation on the same box
+      result.push({chord: mainChord, numeral: mainNumeral, isNew: true, isDom: false, domAnnotation: domChord});
+    } else {
+      for (let b = 0; b < barsPerChord && barIdx < pt.bars; b++, barIdx++) {
+        result.push({chord: mainChord, numeral: mainNumeral, isNew: b === 0, isDom: false});
+      }
+    }
+  }
+  // Fill remaining bars if any
+  while (result.length < pt.bars) result.push(null);
+  return result.slice(0, pt.bars);
+}
+
+// ── Drag ──
+function ds(e,i){
+  dsrc=i;
+  _dragType='part';
+  const part=e.currentTarget.closest('.song-part');
+  if(part)part.classList.add('dragging');
+  e.dataTransfer.effectAllowed='move';
+}
+function dov(e,i){e.preventDefault();if(i!==dsrc)e.currentTarget.classList.add('drag-over');}
+function dl(e){e.currentTarget.classList.remove('drag-over');}
+function dp(e,i){e.preventDefault();e.currentTarget.classList.remove('drag-over');if(dsrc===null||dsrc===i)return;const m=parts.splice(dsrc,1)[0];parts.splice(i,0,m);dsrc=null;renderParts();renderTL();}
+function de(e){
+  const part=e.currentTarget.closest?e.currentTarget.closest('.song-part'):null;
+  if(part)part.classList.remove('dragging');
+  document.querySelectorAll('.song-part').forEach(x=>x.classList.remove('drag-over'));
+  dsrc=null;
+}
+
+// ── Timeline ──
+function renderTL(){
+  const el=document.getElementById('tlv');
+  if(!parts.length){el.innerHTML='<div class="es" style="padding:10px;width:100%;">Lägg till delar ovan</div>';return;}
+  const tot=parts.reduce((s,p)=>s+p.bars,0);
+  el.innerHTML=parts.map(p=>{
+    const w=(p.bars/tot*100).toFixed(1);
+    const col=TCOLS[p.type]||TCOLS.custom;
+    const hasOvr=p.oKey||p.oMode||p.oTS;
+    const lbl=p.bars>=4?p.label:'';
+    const prog=p.progId?progs.find(x=>x.id===p.progId):null;
+    const chordInfo=prog?(disp==='num'?prog.nums.slice(0,3).join('-'):prog.chords.slice(0,3).join('-')):'';
+    return `<div class="tb2" style="width:${w}%;background:${col};min-width:${p.bars<4?'9px':'26px'};${hasOvr?'outline:2px solid rgba(242,165,48,.7);outline-offset:-2px;':''}"
+      data-label="${p.label} · ${p.bars}T · ${eKey(p)} ${eMode(p)==='major'?'Dur':'Moll'} · ${eTS(p)}${chordInfo?' · '+chordInfo:''}">${lbl}</div>`;
+  }).join('');
+}
+
+// ── Assign modal ──
+function openAM(pid2){
+  asgPid=pid2;selMPid=null;
+  const pt=parts.find(p=>p.id===pid2);
+  document.getElementById('amdsub').textContent=`Tilldela till: ${pt?pt.label:''}`;
+  const list=document.getElementById('mpl');
+  if(!progs.length){list.innerHTML='<div class="es" style="padding:20px;">Spara en progression i byggaren först</div>';}
+  else{list.innerHTML=progs.map(p=>`
+    <div class="mpi ${pt&&pt.progId===p.id?'selected':''}" onclick="selMP(${p.id},this)">
+      <div style="font-size:.75rem;font-weight:700;color:var(--text);margin-bottom:3px;">${p.name}</div>
+      <div style="font-size:.58rem;color:var(--text-dim);margin-bottom:3px;">${p.key} ${p.mode==='major'?'Dur':'Moll'}</div>
+      ${disp!=='num'?`<div style="font-size:.62rem;color:var(--accent2);">${(p.doms||p.chords.map(()=>null)).map((d,i)=>d?'<span style=\"color:var(--danger);font-size:.55rem;\">'+d+'→</span>'+p.chords[i]:p.chords[i]).join(' – ')}</div>`:''}
+      ${disp!=='name'?`<div style="font-size:.58rem;color:var(--accent3);">${(p.doms||p.nums.map(()=>null)).map((d,i)=>d?'<span style=\"color:var(--danger)\">V7→</span>'+p.nums[i]:p.nums[i]).join(' – ')}</div>`:''}
+    </div>`).join('');}
+  document.getElementById('amod').classList.add('open');
+}
+function selMP(id,el){selMPid=id;document.querySelectorAll('.mpi').forEach(e=>e.classList.remove('selected'));el.classList.add('selected');}
+function confirmAssign(){
+  if(asgPid!==null&&selMPid!==null){
+    const p=parts.find(p=>p.id===asgPid);
+    const prog=progs.find(pr=>pr.id===selMPid);
+    if(p&&prog){p.progId=selMPid;renderParts();showToast(`"${prog.name}" tilldelad till ${p.label}`,'ok');}
+  }
+  closeModal();
+}
+function closeModal(){document.getElementById('amod').classList.remove('open');asgPid=null;selMPid=null;}
+
+// ═══════════════════════════════════════════════
+// MIDI ENGINE (Web Audio API synth)
+// ═══════════════════════════════════════════════
+const INSTRUMENTS = [
+  {id:'piano',    name:'Piano',       icon:'🎹', sub:'Akustisk', prog:0},
+  {id:'epiano',   name:'El-piano',    icon:'🎸', sub:'Rhodes',   prog:4},
+  {id:'guitar',   name:'Gitarr',      icon:'🎸', sub:'Akustisk', prog:25},
+  {id:'eguitar',  name:'El-gitarr',   icon:'⚡', sub:'Clean',    prog:27},
+  {id:'strings',  name:'Stråkar',     icon:'🎻', sub:'Ensemble', prog:48},
+  {id:'organ',    name:'Orgel',       icon:'🎺', sub:'Hammond',  prog:17},
+  {id:'synth',    name:'Synth',       icon:'🌊', sub:'Pad',      prog:88},
+  {id:'vibes',    name:'Vibrafon',    icon:'✨', sub:'Mallet',   prog:11},
+];
+
+const RHYTHMS = [
+  {id:'whole',   name:'Helnoter',    pattern:[1,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0], desc:'1 slag / takt'},
+  {id:'half',    name:'Halvnoter',   pattern:[1,0,0,0, 0,0,0,0, 1,0,0,0, 0,0,0,0], desc:'2 slag / takt'},
+  {id:'quarter', name:'Fjärdedelar', pattern:[1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,0,0], desc:'4 slag / takt'},
+  {id:'arpup',   name:'Arpeggio ↑',  pattern:[1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0], desc:'Uppåt'},
+  {id:'arpdown', name:'Arpeggio ↓',  pattern:[1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0], desc:'Nedåt'},
+  {id:'waltz',   name:'Vals 3/4',    pattern:[1,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0], desc:'1+2+3'},
+  {id:'pop',     name:'Pop-rytm',    pattern:[1,0,0,0, 0,1,0,0, 1,0,0,0, 0,1,0,0], desc:'On-beat / off-beat'},
+  {id:'ballad',  name:'Ballad',      pattern:[1,0,1,0, 0,0,1,0, 1,0,1,0, 0,0,0,0], desc:'Långsam arpa'},
+];
+
+const VOICINGS = ['Enkel treklang','Sprid ackord','Shell-voicing','Oktavdubbling','Arpeggio-rullning'];
+
+// Chord intervals for different voicings
+const CHORD_INTERVALS = {
+  maj:[0,4,7], min:[0,3,7], dim:[0,3,6], maj7:[0,4,7,11], min7:[0,3,7,10],
+  dom7:[0,4,7,10], sus2:[0,2,7], sus4:[0,5,7]
+};
+
+// MIDI state
+let midiPlaying = false;
+let midiCtx = null;
+let midiTimerID = null;
+let midiCurPart = 0;
+let midiCurBar = 0;
+let midiCurBeat = 0;
+let midiCurStep = 0;
+let midiBPM = 120;
+let midiVel = 90;
+let midiOct = 4;
+let midiRev = 20;
+let midiInstr = 'piano';
+let midiRhythm = 'quarter';
+let midiVoicing = 0;
+let midiScheduleAhead = 0.1;
+let midiNextTime = 0;
+let midiGainNode = null;
+let midiReverbNode = null;
+let midiOscPool = [];
+let midiAccess = null;
+let midiOutPort = null;
+let midiOutCh = 1;
+let playMode = 'internal'; // 'internal' | 'midi' | 'both'
+let midiActTimer = null;
+
+// Build flat play sequence from song parts + progressions
+function buildPlaySeq() {
+  return parts.map(pt => {
+    const prog = pt.progId ? progs.find(p => p.id === pt.progId) : null;
+    return {
+      label: pt.label, type: pt.type, bars: pt.bars,
+      chords: prog ? prog.chords : [],
+      nums: prog ? prog.nums : [],
+      key: eKey(pt), mode: eMode(pt), timeSig: eTS(pt),
+      color: TCOLS[pt.type] || TCOLS.custom
+    };
+  });
+}
+
+// ── Audio context setup ──
+function getAudioCtx() {
+  if (!midiCtx) {
+    try {
+      midiCtx = new (window.AudioContext || window.webkitAudioContext)();
+    } catch(e) {
+      showToast('Kunde inte skapa AudioContext: ' + e.message, 'error');
+      return null;
+    }
+    midiGainNode = midiCtx.createGain();
+    midiGainNode.gain.value = 0.7;
+    midiGainNode.connect(midiCtx.destination);
+  }
+  // Keep gain in sync with volume slider
+  if (midiGainNode) midiGainNode.gain.value = (midiVel / 127) * 0.8;
+  return midiCtx;
+}
+
+// ── Note frequency ──
+function midiNoteToFreq(midi) { return 440 * Math.pow(2, (midi - 69) / 12); }
+
+function chordNameToMidi(chordName, octave) {
+  // Parse chord name into root + quality
+  const noteMap = {C:0,'C#':1,Db:1,D:2,'D#':3,Eb:3,E:4,F:5,'F#':6,Gb:6,G:7,'G#':8,Ab:8,A:9,'A#':10,Bb:10,B:11};
+  const match = chordName.match(/^([A-G][b#]?)(.*)/);
+  if (!match) return [60];
+  const rootName = match[1];
+  const quality = match[2];
+  const rootPc = noteMap[rootName] ?? 0;
+  const baseNote = 12 * (octave + 1) + rootPc;
+
+  let intervals = CHORD_INTERVALS.maj;
+  if (quality === 'm' || quality.startsWith('min')) intervals = CHORD_INTERVALS.min;
+  else if (quality === '°' || quality === 'dim') intervals = CHORD_INTERVALS.dim;
+  else if (quality === 'maj7') intervals = CHORD_INTERVALS.maj7;
+  else if (quality === 'm7') intervals = CHORD_INTERVALS.min7;
+  else if (quality === '7') intervals = CHORD_INTERVALS.dom7;
+  else if (quality === 'sus2') intervals = CHORD_INTERVALS.sus2;
+  else if (quality === 'sus4') intervals = CHORD_INTERVALS.sus4;
+
+  return intervals.map(iv => baseNote + iv);
+}
+
+// ── Instrument oscillator type / envelope ──
+function instrParams(id) {
+  const map = {
+    piano:   {type:'sine',   attack:.01, decay:.4,  sustain:.3, release:.6},
+    epiano:  {type:'sine',   attack:.02, decay:.5,  sustain:.4, release:.8},
+    guitar:  {type:'sawtooth',attack:.005,decay:.3, sustain:.15,release:.4},
+    eguitar: {type:'sawtooth',attack:.005,decay:.4, sustain:.3, release:.5},
+    strings: {type:'sawtooth',attack:.15, decay:.1, sustain:.8, release:.4},
+    organ:   {type:'square', attack:.01, decay:.01, sustain:.9, release:.05},
+    synth:   {type:'sawtooth',attack:.08, decay:.2, sustain:.6, release:.5},
+    vibes:   {type:'sine',   attack:.005,decay:.6,  sustain:.2, release:.8},
+  };
+  return map[id] || map.piano;
+}
+
+// ── Play a chord ──
+function playChordAtTime(chordName, startTime, duration, vel, oct, instrId, voicingIdx) {
+  // Internal Web Audio synth
+  if (playMode === 'internal' || playMode === 'both') {
+    playChordInternal(chordName, startTime, duration, vel, oct, instrId, voicingIdx);
+  }
+  // External MIDI out
+  if ((playMode === 'midi' || playMode === 'both') && midiOutPort) {
+    scheduleMidiChord(chordName, startTime, duration, vel, oct);
+  }
+}
+function playChordInternal(chordName, startTime, duration, vel, oct, instrId, voicingIdx) {
+  const ctx = getAudioCtx();
+  if (!ctx || !midiGainNode) return;
+  let notes = chordNameToMidi(chordName, oct);
+
+  // Voicing transformations
+  if (voicingIdx === 1) { // Spread
+    notes = notes.map((n, i) => i % 2 === 1 ? n + 12 : n);
+  } else if (voicingIdx === 2) { // Shell: root + 3rd + 7th
+    notes = [notes[0], notes[1] || notes[0]+4, (notes[3]||notes[2]||notes[1])];
+  } else if (voicingIdx === 3) { // Octave doubling
+    notes = [...notes, notes[0] + 12];
+  }
+
+  const params = instrParams(instrId);
+  const velGain = (vel / 127) * 0.6;
+  const arpeggiate = voicingIdx === 4;
+
+  notes.forEach((midi, i) => {
+    const freq = midiNoteToFreq(midi);
+    const noteStart = arpeggiate ? startTime + i * 0.05 : startTime;
+    const osc = ctx.createOscillator();
+    const env = ctx.createGain();
+    osc.type = params.type;
+    osc.frequency.value = freq;
+
+    // Piano-like detune for warmth
+    if (instrId === 'piano' || instrId === 'epiano') {
+      osc.detune.value = (Math.random() - 0.5) * 4;
+    }
+
+    env.gain.setValueAtTime(0, noteStart);
+    env.gain.linearRampToValueAtTime(velGain, noteStart + params.attack);
+    env.gain.linearRampToValueAtTime(velGain * params.sustain, noteStart + params.attack + params.decay);
+    env.gain.setValueAtTime(velGain * params.sustain, noteStart + duration - params.release);
+    env.gain.linearRampToValueAtTime(0, noteStart + duration);
+
+    osc.connect(env);
+    env.connect(midiGainNode);
+    osc.start(noteStart);
+    osc.stop(noteStart + duration);
+  });
+}
+
+// ── Metronome click ──
+function playMetro(time, isDownbeat) {
+  const ctx = midiCtx;
+  if (!ctx || !midiGainNode) return;
+  const osc = ctx.createOscillator();
+  const g = ctx.createGain();
+  osc.type = 'sine';
+  osc.frequency.value = isDownbeat ? 1000 : 700;
+  g.gain.setValueAtTime(isDownbeat ? 0.3 : 0.15, time);
+  g.gain.linearRampToValueAtTime(0, time + 0.04);
+  osc.connect(g); g.connect(midiGainNode || ctx.destination);
+  osc.start(time); osc.stop(time + 0.05);
+}
+
+// ── Scheduler ──
+let schedState = {partIdx:0, barIdx:0, beatIdx:0, stepIdx:0};
+let playSeq = [];
+const STEPS_PER_BEAT = 4;
+
+function midiSchedule() {
+  if (!midiCtx) return;
+  const ctx = midiCtx;
+  const stepDur = (60 / midiBPM) / STEPS_PER_BEAT;
+
+  while (midiNextTime < ctx.currentTime + midiScheduleAhead) {
+    const {partIdx, barIdx, beatIdx, stepIdx} = schedState;
+    if (playSeq.length === 0) break;
+
+    const seg = playSeq[partIdx];
+    const rhythm = RHYTHMS.find(r => r.id === midiRhythm) || RHYTHMS[0];
+    const patternStep = (beatIdx * STEPS_PER_BEAT + stepIdx) % rhythm.pattern.length;
+    const isHit = rhythm.pattern[patternStep] === 1;
+
+    // How many bars this chord lasts
+    const barsPerChord = seg.chords.length > 0 ? Math.max(1, Math.floor(seg.bars / seg.chords.length)) : seg.bars;
+    const chordIdx = seg.chords.length > 0 ? Math.min(Math.floor(barIdx / barsPerChord), seg.chords.length - 1) : -1;
+
+    if (isHit && chordIdx >= 0 && seg.chords[chordIdx]) {
+      const beatsPerBar = parseInt((seg.timeSig || '4/4').split('/')[0]) || 4;
+      const barDur = stepDur * STEPS_PER_BEAT * beatsPerBar;
+      const noteDur = rhythm.id === 'whole' ? barDur :
+                      rhythm.id === 'half'  ? barDur / 2 :
+                      stepDur * 2;
+      playChordAtTime(seg.chords[chordIdx], midiNextTime, noteDur, midiVel, midiOct, midiInstr, midiVoicing);
+    }
+
+    // Metronome
+    const metroEl = document.getElementById('chk-metro');
+    if (stepIdx === 0 && metroEl && metroEl.checked) {
+      playMetro(midiNextTime, beatIdx === 0);
+    }
+
+    // ── Drums ──
+    const drumsEl = document.getElementById('chk-drums');
+    if (drumsEl && drumsEl.checked) {
+      const localStep = (beatIdx * STEPS_PER_BEAT + stepIdx) % DRUM_STEPS;
+      Object.keys(drumPattern).forEach(track => {
+        const val = drumPattern[track][localStep];
+        if (val > 0) {
+          const accent = val === 2;
+          const velocity = accent ? Math.min(127, Math.round(drumVol * 1.2)) : drumVol;
+          playDrumHit(track, midiNextTime, velocity);
+        }
+      });
+    }
+
+    // ── Bass ──
+    const bassEl = document.getElementById('chk-bass');
+    if (bassEl && bassEl.checked && bassStyle !== 'off') {
+      if (chordIdx >= 0 && seg.chords[chordIdx]) {
+        const beatsPerBar = parseInt((seg.timeSig || '4/4').split('/')[0]) || 4;
+        const localStep = beatIdx * STEPS_PER_BEAT + stepIdx;
+        const stepsPerBar = beatsPerBar * STEPS_PER_BEAT;
+        const stepInBar = localStep % stepsPerBar;
+        scheduleBassForStep(seg.chords[chordIdx], stepInBar, beatsPerBar, stepDur, midiNextTime);
+      }
+    }
+
+    // UI update (schedule via timeout)
+    const snapPart = partIdx, snapBar = barIdx, snapBeat = beatIdx;
+    const delay = Math.max(0, (midiNextTime - ctx.currentTime) * 1000);
+    setTimeout(() => updatePlayUI(snapPart, snapBar, snapBeat), delay);
+
+    // Advance
+    midiNextTime += stepDur;
+    schedState.stepIdx++;
+    if (schedState.stepIdx >= STEPS_PER_BEAT) {
+      schedState.stepIdx = 0;
+      schedState.beatIdx++;
+      const beatsPerBar = parseInt((seg.timeSig || '4/4').split('/')[0]) || 4;
+      if (schedState.beatIdx >= beatsPerBar) {
+        schedState.beatIdx = 0;
+        schedState.barIdx++;
+        if (schedState.barIdx >= seg.bars) {
+          schedState.barIdx = 0;
+          schedState.partIdx++;
+          if (schedState.partIdx >= playSeq.length) {
+            const loopEl = document.getElementById('chk-loop');
+            if (loopEl && loopEl.checked) {
+              schedState.partIdx = 0;
+            } else {
+              midiStop(); return;
+            }
+          }
+        }
+      }
+    }
+  }
+  midiTimerID = setTimeout(midiSchedule, 25);
+}
+
+let currentActivePart = -1;
+
+function updatePlayUI(partIdx, barIdx, beatIdx) {
+  const seg = playSeq[partIdx];
+  if (!seg) return;
+  const tpart = document.getElementById('t-part');
+  const tbar = document.getElementById('t-bar');
+  const tbeat = document.getElementById('t-beat');
+  if (tpart) tpart.textContent = seg.label;
+  if (tbar) tbar.textContent = barIdx + 1;
+  if (tbeat) tbeat.textContent = beatIdx + 1;
+
+  // Highlight seq list
+  document.querySelectorAll('.seq-item').forEach((el, i) => {
+    el.classList.toggle('active', i === partIdx);
+    const pb = el.querySelector('.seq-bar-progress');
+    if (pb) pb.style.width = i === partIdx ? ((barIdx / seg.bars) * 100) + '%' : '0%';
+  });
+
+  // Highlight playhead
+  document.querySelectorAll('.ph-block').forEach((el, i) => {
+    el.classList.toggle('ph-active', i === partIdx);
+  });
+
+  // Beat dots
+  const beatsPerBar = parseInt((seg.timeSig || '4/4').split('/')[0]) || 4;
+  const dots = document.querySelectorAll('.beat-dot');
+  dots.forEach((d, i) => d.classList.toggle('on', i === beatIdx && i < beatsPerBar));
+}
+
+function midiTogglePlay() {
+  if (midiPlaying) { midiStop(); return; }
+  // Must be triggered by user gesture for AudioContext
+  midiPlay();
+}
+
+function midiPlay() {
+  playSeq = buildPlaySeq();
+  if (playSeq.length === 0) {
+    showToast('Inga delar med ackordprogressioner hittades. Tilldela progressioner i flik 01.', 'warn');
+    return;
+  }
+  getAudioCtx();
+  midiCtx.resume().then(() => {});
+  midiPlaying = true;
+  schedState = {partIdx:0, barIdx:0, beatIdx:0, stepIdx:0};
+  midiNextTime = midiCtx.currentTime + 0.1;
+  midiSchedule();
+  const btn = document.getElementById('btn-play');
+  if (btn) { btn.textContent = '⏸ Pausa'; btn.classList.add('playing'); }
+  renderMidiSeqList();
+  renderPlayhead();
+}
+
+function midiStop() {
+  midiPlaying = false;
+  if (midiTimerID) { clearTimeout(midiTimerID); midiTimerID = null; }
+  sendMidiAllNotesOff();
+  // Release all held piano notes
+  activePianoNotes.forEach((ref, midi) => {
+    if (ref && midiCtx) {
+      try {
+        ref.env.gain.cancelScheduledValues(midiCtx.currentTime);
+        ref.env.gain.linearRampToValueAtTime(0, midiCtx.currentTime + 0.05);
+        ref.osc.stop(midiCtx.currentTime + 0.06);
+      } catch(e) {}
+    }
+  });
+  activePianoNotes.clear();
+  const g = id => document.getElementById(id);
+  if (g('btn-play')) { g('btn-play').textContent = '▶ Spela'; g('btn-play').classList.remove('playing'); }
+  if (g('t-part')) g('t-part').textContent = '—';
+  if (g('t-bar')) g('t-bar').textContent = '—';
+  if (g('t-beat')) g('t-beat').textContent = '—';
+  document.querySelectorAll('.seq-item').forEach(el => {
+    el.classList.remove('active');
+    const pb = el.querySelector('.seq-bar-progress');
+    if (pb) pb.style.width = '0%';
+  });
+  document.querySelectorAll('.ph-block').forEach(el => el.classList.remove('ph-active'));
+  document.querySelectorAll('.beat-dot').forEach(d => d.classList.remove('on'));
+}
+
+function midiSetBPM(v) {
+  midiBPM = Math.max(40, Math.min(300, v));
+  document.getElementById('midi-bpm').value = midiBPM;
+  const gBpmEl = document.getElementById('gbpm');
+  if (gBpmEl) gBpmEl.value = midiBPM;
+}
+
+// ── Render MIDI UI ──
+function renderMidiSeqList() {
+  const el = document.getElementById('midi-seq-list');
+  const seq = buildPlaySeq();
+  if (!seq.length) { el.innerHTML = '<div class="es" style="padding:20px;">Gå till flik 01 &#8594; Lägg till delar &#8594; Tilldela ackordprogressioner</div>'; return; }
+  el.innerHTML = seq.map((s, i) => {
+    const progStr = s.chords.length ? s.chords.slice(0,4).join(' – ') + (s.chords.length > 4 ? '…' : '') : 'Ingen progression';
+    return `<div class="seq-item" id="seq-item-${i}">
+      <div class="seq-row">
+        <div class="seq-dot" style="background:${s.color}"></div>
+        <span class="seq-label">${s.label}</span>
+        <span class="seq-meta">${s.bars}T &nbsp;·&nbsp; ${s.timeSig} &nbsp;·&nbsp; ${s.key} ${s.mode==='major'?'Dur':'Moll'}</span>
+        <span class="seq-prog">${progStr}</span>
+      </div>
+      <div class="seq-bar-progress"></div>
+    </div>`;
+  }).join('');
+}
+
+function renderPlayhead() {
+  const el = document.getElementById('playhead-wrap');
+  const seq = buildPlaySeq();
+  if (!seq.length) { el.innerHTML = ''; return; }
+  const total = seq.reduce((s, p) => s + p.bars, 0);
+  el.innerHTML = seq.map((s, i) => {
+    const w = (s.bars / total * 100).toFixed(1);
+    return `<div class="ph-block" id="ph-${i}" style="width:${w}%;background:${s.color};min-width:20px;" title="${s.label}">${s.bars >= 4 ? s.label : ''}</div>`;
+  }).join('');
+  // Beat dots based on current time sig
+  renderBeatDots();
+}
+
+function renderBeatDots() {
+  const ts = gTS || '4/4';
+  const beats = parseInt(ts.split('/')[0]) || 4;
+  const bv = document.getElementById('beat-vis');
+  bv.innerHTML = Array.from({length: beats}, (_, i) =>
+    `<div class="beat-dot ${i===0?'downbeat':''}" id="bd-${i}"></div>`).join('');
+}
+
+function renderInstrGrid() {
+  document.getElementById('instr-grid').innerHTML = INSTRUMENTS.map(ins =>
+    `<div class="instr-card ${ins.id===midiInstr?'active':''}" onclick="setInstr('${ins.id}')">
+      <span class="instr-icon">${ins.icon}</span>
+      <div><div class="instr-name">${ins.name}</div><div class="instr-sub">${ins.sub}</div></div>
+    </div>`).join('');
+}
+
+function setInstr(id) {
+  midiInstr = id;
+  renderInstrGrid();
+}
+
+function renderRhythmList() {
+  document.getElementById('rhythm-list').innerHTML = RHYTHMS.map(r => {
+    const ticks = r.pattern.slice(0,8).map((v,i) =>
+      `<div class="rhy-tick ${v?(i===0?'strong':'on'):''}"></div>`).join('');
+    return `<div class="rhy-item ${r.id===midiRhythm?'active':''}" onclick="setRhythm('${r.id}')">
+      <span class="rhy-name">${r.name}</span>
+      <div class="rhy-pattern">${ticks}</div>
+      <span class="rhy-tempo">${r.desc}</span>
+    </div>`;
+  }).join('');
+}
+
+function setRhythm(id) {
+  midiRhythm = id;
+  renderRhythmList();
+}
+
+function renderVoicingOpts() {
+  document.getElementById('voicing-opts').innerHTML = VOICINGS.map((v,i) =>
+    `<button class="vbtn ${i===midiVoicing?'active':''}" onclick="setVoicing(${i})">${v}</button>`).join('');
+}
+
+function setVoicing(i) {
+  midiVoicing = i;
+  renderVoicingOpts();
+}
+
+function initMidiTab() {
+  renderMidiSeqList();
+  renderPlayhead();
+  renderInstrGrid();
+  renderRhythmList();
+  renderVoicingOpts();
+  renderDrumGrid();
+  // Sync vol sliders
+  const dv = document.getElementById('drum-vol');
+  if (dv) { dv.value = drumVol; dv.oninput = () => { drumVol=+dv.value; const vv=document.getElementById('drum-vol-val'); if(vv)vv.textContent=dv.value; }; }
+  const bv = document.getElementById('bass-vol');
+  if (bv) { bv.value = bassVol; bv.oninput = () => { bassVol=+bv.value; const vv=document.getElementById('bass-vol-val'); if(vv)vv.textContent=bv.value; }; }
+  const bo = document.getElementById('bass-oct');
+  if (bo) { bo.value = bassOct; bo.oninput = () => { bassOct=+bo.value; const vv=document.getElementById('bass-oct-val'); if(vv)vv.textContent=bo.value; }; }
+  // sync BPM from global
+  const bpmEl = document.getElementById('midi-bpm');
+  if (bpmEl) bpmEl.value = gBPM || 120;
+  midiBPM = gBPM || 120;
+  // If MIDI access already granted, refresh outputs
+  if (midiAccess) populateMidiOutputs();
+  // Restore play mode buttons
+  ['internal','midi','both'].forEach(m => {
+    const el = document.getElementById('mode-'+m);
+    if (el) el.classList.toggle('active', m === playMode);
+  });
+}
+
+// ═══════════════════════════════════════════════
+// WEB MIDI API OUTPUT
+// ════════════════
+async function initMidiOut() {
+  const dot = document.getElementById('midi-status-dot');
+  const txt = document.getElementById('midi-status-text');
+  const btn = document.getElementById('btn-midi-connect');
+
+  if (!navigator.requestMIDIAccess) {
+    if (dot) dot.className = 'midi-status-dot error';
+    if (txt) txt.textContent = 'Web MIDI stöds ej — använd Chrome eller Edge';
+    showToast('Web MIDI kräver Chrome eller Edge. Firefox stöds ej utan tillägg.', 'error');
+    return;
+  }
+
+  if (dot) dot.className = 'midi-status-dot pending';
+  if (txt) txt.textContent = 'Begär åtkomst…';
+  if (btn) { btn.textContent = 'Ansluter…'; btn.disabled = true; }
+
+  try {
+    midiAccess = await navigator.requestMIDIAccess({ sysex: false });
+    if (dot) dot.className = 'midi-status-dot connected';
+
+    const outCount = [...midiAccess.outputs.values()].length;
+    if (txt) txt.textContent = `Ansluten — ${outCount} utport${outCount !== 1 ? 'ar' : ''} hittad${outCount !== 1 ? 'e' : ''}`;
+    if (btn) { btn.textContent = '↺ Uppdatera'; btn.disabled = false; }
+
+    populateMidiOutputs();
+    const devEl = document.getElementById('midi-out-devices');
+    const tipEl = document.getElementById('midi-out-tip');
+    if (devEl) devEl.style.display = 'block';
+    if (tipEl) tipEl.style.display = 'none';
+
+    if (outCount === 0) {
+      showToast('Ingen MIDI-enhet hittades. Anslut synt/DAW och klicka Uppdatera.', 'warn');
+    } else {
+      showToast(`MIDI ansluten — ${outCount} enhet${outCount !== 1 ? 'er' : ''} tillgänglig${outCount !== 1 ? 'a' : ''}`, 'ok');
+    }
+
+    midiAccess.onstatechange = (e) => {
+      populateMidiOutputs();
+      const msg = `${e.port.name} — ${e.port.state === 'connected' ? 'ansluten' : 'bortkopplad'}`;
+      addMidiLog(msg, e.port.state === 'connected' ? 'note-on' : 'note-off');
+      flashMidiActivity(msg);
+      showToast(msg, e.port.state === 'connected' ? 'ok' : 'warn');
+    };
+  } catch (err) {
+    if (dot) dot.className = 'midi-status-dot error';
+    if (txt) txt.textContent = `Åtkomst nekad: ${err.message}`;
+    if (btn) { btn.textContent = 'Försök igen'; btn.disabled = false; }
+    showToast('MIDI-åtkomst nekades. Kontrollera webbläsarens behörigheter.', 'error');
+  }
+}
+
+function populateMidiOutputs() {
+  const sel = document.getElementById('midi-out-select');
+  if (!sel) return;
+  const prev = midiOutPort ? midiOutPort.id : '';
+  sel.innerHTML = '<option value="">— Välj MIDI-utport —</option>';
+
+  if (!midiAccess) return;
+  let count = 0;
+  midiAccess.outputs.forEach((port) => {
+    const opt = document.createElement('option');
+    opt.value = port.id;
+    opt.textContent = `${port.name}${port.manufacturer ? ' ('+port.manufacturer+')' : ''}`;
+    sel.appendChild(opt);
+    count++;
+  });
+
+  if (count === 0) {
+    sel.innerHTML = '<option value="">Inga MIDI-enheter — anslut och klicka Uppdatera</option>';
+    midiOutPort = null;
+    return;
+  }
+
+  // Restore previous selection
+  if (prev) {
+    const found = [...sel.options].find(o => o.value === prev);
+    if (found) { sel.value = prev; }
+    else { midiOutPort = null; } // device disconnected
+  }
+  // Auto-select if only one device
+  if (count === 1 && !midiOutPort) {
+    sel.selectedIndex = 1;
+    selectMidiOut(sel.value);
+  }
+
+  addMidiLog(`${count} utport${count>1?'ar':''} listad${count>1?'e':''}`, 'pc');
+}
+
+function selectMidiOut(id) {
+  if (!midiAccess || !id) { midiOutPort = null; return; }
+  midiOutPort = midiAccess.outputs.get(id);
+  if (midiOutPort) {
+    flashMidiActivity(`Ansluten: ${midiOutPort.name}`);
+    // Send program change on connect
+    sendProgramChange(+document.getElementById('midi-out-prog').value || 0);
+  }
+}
+
+function setPlayMode(mode) {
+  playMode = mode;
+  ['internal','midi','both'].forEach(m => {
+    const el = document.getElementById('mode-'+m);
+    if (el) el.classList.toggle('active', m === mode);
+  });
+  const labels = {internal:'Intern synth', midi:'MIDI ut', both:'Båda'};
+  showToast(`Uppspelningsläge: ${labels[mode]}`, 'info');
+}
+
+// ── Send MIDI note on/off ──
+let _lastMidiLog = 0;
+function sendMidiNoteOn(note, velocity, ch) {
+  if (!midiOutPort) return;
+  const channel = (ch || midiOutCh) - 1;
+  midiOutPort.send([0x90 | channel, note, velocity]);
+  // Throttle UI updates to avoid flooding during playback (max 5/sec)
+  const now = Date.now();
+  if (now - _lastMidiLog > 200) {
+    _lastMidiLog = now;
+    const msg = `Note On: ${noteNumToName(note)} Ch${channel+1} vel:${velocity}`;
+    addMidiLog(msg, 'note-on');
+    const dot = document.getElementById('midi-act-dot');
+    if (dot) { dot.classList.add('flash'); setTimeout(()=>dot.classList.remove('flash'),150); }
+  }
+}
+
+function sendMidiNoteOff(note, ch) {
+  if (!midiOutPort) return;
+  const channel = (ch || midiOutCh) - 1;
+  midiOutPort.send([0x80 | channel, note, 0]);
+}
+
+function sendProgramChange(prog) {
+  if (!midiOutPort) return;
+  const channel = midiOutCh - 1;
+  midiOutPort.send([0xC0 | channel, prog]);
+  const msg = `Program Change: ${prog} Ch${channel+1}`;
+  addMidiLog(msg, 'pc');
+  const txt = document.getElementById('midi-act-text');
+  if (txt) txt.textContent = msg;
+}
+
+function sendMidiCC(cc, val, ch) {
+  if (!midiOutPort) return;
+  midiOutPort.send([0xB0 | ((ch||midiOutCh)-1), cc, val]);
+}
+
+function sendMidiAllNotesOff() {
+  if (!midiOutPort) return;
+  for (let ch = 0; ch < 16; ch++) {
+    midiOutPort.send([0xB0 | ch, 123, 0]); // All Notes Off
+  }
+}
+
+function noteNumToName(n) {
+  const names = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+  return names[n % 12] + Math.floor(n/12 - 1);
+}
+
+
+// ── MIDI note scheduling (for external out) ──
+function scheduleMidiChord(chordName, startTime, durationSecs, vel, oct) {
+  if (!midiOutPort) return;
+  const notes = chordNameToMidi(chordName, oct);
+  const nowMs = performance.now();
+  const startMs = nowMs + Math.max(0, (startTime - (midiCtx ? midiCtx.currentTime : 0)) * 1000);
+  const endMs = startMs + durationSecs * 1000;
+
+  notes.forEach(note => {
+    // Note On
+    setTimeout(() => {
+      sendMidiNoteOn(note, vel, midiOutCh);
+    }, Math.max(0, startMs - nowMs));
+    // Note Off
+    setTimeout(() => {
+      sendMidiNoteOff(note, midiOutCh);
+    }, Math.max(0, endMs - nowMs));
+  });
+}
+
+// ── Mini piano keyboard ──
+const PIANO_NOTES = [
+  {n:'C', b:false},{n:'C#',b:true},{n:'D',b:false},{n:'D#',b:true},{n:'E',b:false},
+  {n:'F',b:false},{n:'F#',b:true},{n:'G',b:false},{n:'G#',b:true},{n:'A',b:false},{n:'A#',b:true},{n:'B',b:false}
+];
+
+function renderMiniPiano() {
+  const el = document.getElementById('midi-piano');
+  if (!el) return;
+  const oct = midiOct;
+  // Single pass - build whites and blacks together, tracking x position
+  // White key width = 24px, black key width = 14px, offset -7 from white right edge
+  const WW = 24; // white width
+  let html = '<div style="position:relative;height:76px;user-select:none;">';
+  let whiteLeft = 0;
+  // note semitone -> white index in octave: C=0,D=1,E=2,F=3,G=4,A=5,B=6
+  const isBlack = [false,true,false,true,false,false,true,false,true,false,true,false];
+  for (let o = oct; o <= oct + 1; o++) {
+    for (let i = 0; i < 12; i++) {
+      const midi = 12 * (o + 1) + i;
+      const name = NDISP[i] + o;
+      if (!isBlack[i]) {
+        html += `<div class="pk-w" data-midi="${midi}"
+          style="position:absolute;left:${whiteLeft}px;top:0;width:${WW-2}px;height:72px;"
+          onmousedown="pianoPress(${midi})" onmouseup="pianoRelease(${midi})" onmouseleave="pianoRelease(${midi})"
+          title="${name}"></div>`;
+        whiteLeft += WW;
+      }
+    }
+  }
+  // Second pass for black keys (drawn on top)
+  let wx = 0;
+  for (let o = oct; o <= oct + 1; o++) {
+    for (let i = 0; i < 12; i++) {
+      const midi = 12 * (o + 1) + i;
+      const name = NDISP[i] + o;
+      if (isBlack[i]) {
+        const bLeft = wx - 8; // center over white key boundary
+        html += `<div class="pk-b" data-midi="${midi}"
+          style="position:absolute;left:${bLeft}px;top:0;width:14px;height:46px;z-index:2;"
+          onmousedown="event.stopPropagation();pianoPress(${midi})" onmouseup="event.stopPropagation();pianoRelease(${midi})" onmouseleave="pianoRelease(${midi})"
+          title="${name}"></div>`;
+      } else {
+        wx += WW;
+      }
+    }
+  }
+  html += '</div>';
+  el.style.height = '80px';
+  el.style.position = 'relative';
+  el.innerHTML = html;
+}
+
+const activePianoNotes = new Map(); // midi -> {osc, env}
+function pianoPress(midi) {
+  if (activePianoNotes.has(midi)) return; // already pressed
+  getAudioCtx();
+  if (midiCtx.state === 'suspended') midiCtx.resume();
+  let oscRef = null;
+  if (playMode === 'internal' || playMode === 'both') {
+    const ctx = midiCtx;
+    const freq = midiNoteToFreq(midi);
+    const p = instrParams(midiInstr);
+    const osc = ctx.createOscillator();
+    const env = ctx.createGain();
+    osc.type = p.type;
+    osc.frequency.value = freq;
+    env.gain.setValueAtTime(0, ctx.currentTime);
+    env.gain.linearRampToValueAtTime((midiVel / 127) * 0.5, ctx.currentTime + p.attack);
+    if (!midiGainNode) { osc.disconnect(); return; }
+    osc.connect(env);
+    env.connect(midiGainNode);
+    osc.start();
+    oscRef = {osc, env, p};
+  }
+  activePianoNotes.set(midi, oscRef);
+  if (playMode === 'midi' || playMode === 'both') {
+    sendMidiNoteOn(midi, midiVel, midiOutCh);
+  }
+  // Highlight key
+  highlightPianoKey(midi, true);
+}
+
+function pianoRelease(midi) {
+  if (!activePianoNotes.has(midi)) return;
+  const ref = activePianoNotes.get(midi);
+  activePianoNotes.delete(midi);
+  if (ref && midiCtx) {
+    const {osc, env, p} = ref;
+    const t = midiCtx.currentTime;
+    const rel = p?.release || 0.4;
+    env.gain.cancelScheduledValues(t);
+    env.gain.setValueAtTime(env.gain.value, t);
+    env.gain.linearRampToValueAtTime(0, t + rel);
+    try { osc.stop(t + rel + 0.05); } catch(e) {}
+  }
+  if (playMode === 'midi' || playMode === 'both') {
+    sendMidiNoteOff(midi, midiOutCh);
+  }
+  highlightPianoKey(midi, false);
+}
+
+function highlightPianoKey(midi, on) {
+  const el = document.querySelector(`[data-midi="${midi}"]`);
+  if (el) el.classList.toggle('active', on);
+}
+
+// Quick chord buttons (current builder progression)
+function renderQuickChords() {
+  const el = document.getElementById('quick-chords');
+  if (!el) return;
+  // Use the current builder key/mode scale chords
+  const sc = scaleChords(bKey, bMode);
+  el.innerHTML = sc.map(c =>
+    `<button class="tb" style="font-size:.62rem;" onclick="playQuickChord('${c.name}')" title="${c.numeral}">${c.name}<span style="font-size:.5rem;color:var(--accent3);display:block;">${c.numeral}</span></button>`
+  ).join('');
+}
+
+function playQuickChord(chordName) {
+  const ctx = getAudioCtx();
+  if (!ctx) return;
+  ctx.resume();
+  const notes = chordNameToMidi(chordName, midiOct);
+  const dur = 1.4;
+  notes.forEach(midi => {
+    if (playMode === 'internal' || playMode === 'both') {
+      if (!midiGainNode) return;
+      const p = instrParams(midiInstr);
+      const osc = ctx.createOscillator();
+      const env = ctx.createGain();
+      osc.type = p.type;
+      osc.frequency.value = midiNoteToFreq(midi);
+      env.gain.setValueAtTime(0, ctx.currentTime);
+      env.gain.linearRampToValueAtTime((midiVel/127)*0.45, ctx.currentTime + p.attack);
+      env.gain.linearRampToValueAtTime((midiVel/127)*0.25, ctx.currentTime + p.attack + 0.4);
+      env.gain.linearRampToValueAtTime(0, ctx.currentTime + dur);
+      osc.connect(env);
+      env.connect(midiGainNode);
+      osc.start();
+      osc.stop(ctx.currentTime + dur + 0.05);
+    }
+    if (playMode === 'midi' || playMode === 'both') {
+      sendMidiNoteOn(midi, midiVel, midiOutCh);
+      setTimeout(() => sendMidiNoteOff(midi, midiOutCh), dur * 1000);
+    }
+  });
+  addMidiLog('Ackord: ' + chordName, 'note-on');
+}
+
+// ── MIDI log ──
+const midiLogLines = [];
+function addMidiLog(msg, cls) {
+  midiLogLines.unshift({msg, cls});
+  if (midiLogLines.length > 30) midiLogLines.pop();
+  const el = document.getElementById('midi-log');
+  if (el) el.innerHTML = midiLogLines.map(l => `<div class="midi-log-line ${l.cls||''}">${l.msg}</div>`).join('');
+}
+
+function flashMidiActivity(msg) {
+  const dot = document.getElementById('midi-act-dot');
+  const txt = document.getElementById('midi-act-text');
+  if (dot) { dot.classList.add('flash'); setTimeout(() => dot.classList.remove('flash'), 300); }
+  if (txt) txt.textContent = msg;
+  addMidiLog(msg);
+  clearTimeout(midiActTimer);
+  midiActTimer = setTimeout(() => {
+    if (txt) txt.textContent = 'Väntar…';
+  }, 3000);
+}
+
+// ── Toast notifications ──
+function showToast(msg, type) {
+  const el = document.getElementById('toast-container');
+  if (!el) return;
+  const t = document.createElement('div');
+  t.className = 'toast ' + (type || 'info');
+  t.textContent = msg;
+  el.appendChild(t);
+  setTimeout(() => {
+    t.style.opacity = '0';
+    setTimeout(() => t.remove(), 400);
+  }, 2800);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// ARRANGEMENT TAB
+// ═══════════════════════════════════════════════════════════════
+
+// ── Sub-tab switcher ──
+function arrTab(name) {
+  document.querySelectorAll('.arr-tab').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.arr-panel').forEach(p => p.classList.remove('active'));
+  const btn = document.getElementById('at-' + name);
+  const panel = document.getElementById('ap-' + name);
+  if (btn) btn.classList.add('active');
+  if (panel) panel.classList.add('active');
+  if (name === 'mixer')  renderMixer();
+  if (name === 'roll')   renderRoll();
+  if (name === 'notes')  renderNotes();
+  if (name === 'export') {}
+}
+
+function initArrTab() {
+  arrTab('mixer');
+}
+
+// ─────────────────────────────────────────────────────────────
+// MIXER
+// ─────────────────────────────────────────────────────────────
+let masterVol = 100;
+let mixerState = {}; // partId -> {vol, pan, mute, solo, eqLo, eqMid, eqHi}
+let vuTimer = null;
+
+function getMixerChannel(id) {
+  if (!mixerState[id]) {
+    mixerState[id] = {vol:90, pan:0, mute:false, solo:false, eqLo:0, eqMid:0, eqHi:0};
+  }
+  return mixerState[id];
+}
+
+function updateMasterEQ(band, val) {
+  val = +val;
+  document.getElementById('meq-' + band).textContent = (val > 0 ? '+' : '') + val + 'dB';
+}
+
+function renderMixer() {
+  const el = document.getElementById('mixer-channels');
+  if (!el) return;
+  if (!parts.length) {
+    el.innerHTML = '<div class="es" style="padding:40px;">Lägg till delar i flik 01</div>';
+    return;
+  }
+  el.innerHTML = parts.map(pt => {
+    const ch = getMixerChannel(pt.id);
+    const col = TCOLS[pt.type] || TCOLS.custom;
+    return `<div class="mixer-channel ${ch.mute ? 'muted' : ''}" id="mch-${pt.id}">
+      <div class="ch-color" style="background:${col}"></div>
+      <div class="ch-name">${pt.label}</div>
+      <input type="range" class="fader-v" orient="vertical" min="0" max="127" value="${ch.vol}"
+        oninput="setChVol(${pt.id},+this.value)" title="Volym">
+      <div class="fader-val" id="chvol-${pt.id}">${ch.vol}</div>
+      <div class="fader-label">Pan</div>
+      <input type="range" class="fader-h" min="-64" max="63" value="${ch.pan}" style="width:70px"
+        oninput="setChPan(${pt.id},+this.value)" title="Panorering">
+      <div class="fader-val" id="chpan-${pt.id}">${ch.pan > 0 ? '+' : ''}${ch.pan}</div>
+      <div class="ch-btns">
+        <button class="ch-btn ${ch.mute ? 'active' : ''}" onclick="toggleMute(${pt.id})" title="Mute">M</button>
+        <button class="ch-btn ${ch.solo ? 'solo-on' : ''}" onclick="toggleSolo(${pt.id})" title="Solo">S</button>
+      </div>
+      <div style="width:100%;">
+        <div class="eq-row"><span class="eq-label">Lo</span><input type="range" class="fader-h eq-sl" min="-12" max="12" value="${ch.eqLo}" oninput="setChEQ(${pt.id},'eqLo',this.value)"><span class="eq-val" id="eq-lo-${pt.id}">${ch.eqLo}</span></div>
+        <div class="eq-row"><span class="eq-label">Mid</span><input type="range" class="fader-h eq-sl" min="-12" max="12" value="${ch.eqMid}" oninput="setChEQ(${pt.id},'eqMid',this.value)"><span class="eq-val" id="eq-mid-${pt.id}">${ch.eqMid}</span></div>
+        <div class="eq-row"><span class="eq-label">Hi</span><input type="range" class="fader-h eq-sl" min="-12" max="12" value="${ch.eqHi}" oninput="setChEQ(${pt.id},'eqHi',this.value)"><span class="eq-val" id="eq-hi-${pt.id}">${ch.eqHi}</span></div>
+      </div>
+    </div>`;
+  }).join('');
+  startVU();
+}
+
+function setChVol(id, val) {
+  getMixerChannel(id).vol = val;
+  const el = document.getElementById('chvol-' + id);
+  if (el) el.textContent = val;
+}
+function setChPan(id, val) {
+  getMixerChannel(id).pan = val;
+  const el = document.getElementById('chpan-' + id);
+  if (el) el.textContent = (val > 0 ? '+' : '') + val;
+}
+function setChEQ(id, band, val) {
+  getMixerChannel(id)[band] = +val;
+  const labels = {eqLo:'lo', eqMid:'mid', eqHi:'hi'};
+  const el = document.getElementById('eq-' + labels[band] + '-' + id);
+  if (el) el.textContent = (+val > 0 ? '+' : '') + val;
+}
+function toggleMute(id) {
+  const ch = getMixerChannel(id);
+  ch.mute = !ch.mute;
+  renderMixer();
+}
+function toggleSolo(id) {
+  const ch = getMixerChannel(id);
+  ch.solo = !ch.solo;
+  renderMixer();
+}
+
+function startVU() {
+  if (vuTimer) clearInterval(vuTimer);
+  vuTimer = setInterval(() => {
+    const l = document.getElementById('vu-bar-l');
+    const r = document.getElementById('vu-bar-r');
+    if (!l || !r) { clearInterval(vuTimer); return; }
+    const base = midiPlaying ? (30 + Math.random() * 50) : Math.max(0, (parseFloat(l.style.height)||0) - 8);
+    const jitter = midiPlaying ? (Math.random() - 0.5) * 20 : 0;
+    l.style.height = Math.min(100, Math.max(0, base + jitter)) + '%';
+    r.style.height = Math.min(100, Math.max(0, base - jitter * 0.7)) + '%';
+  }, 80);
+}
+
+// ─────────────────────────────────────────────────────────────
+// PIANO ROLL
+// ─────────────────────────────────────────────────────────────
+const ROLL_NOTE_HEIGHT = 14; // px per semitone
+const ROLL_OCTAVES = 5;      // C2–C6
+const ROLL_TOTAL_ROWS = ROLL_OCTAVES * 12;
+const ROLL_TOP_NOTE = 12 * (4 + 1 + ROLL_OCTAVES); // highest midi note shown
+
+let rollPartIdx = 0;
+let rollZoomLevel = 1; // 1=normal, goes 0.5x to 4x
+const ROLL_ZOOMS = [0.5, 0.75, 1, 1.5, 2, 3, 4];
+let rollZoomIdx = 2;
+let rollCurrentTool = 'pencil';
+let rollNotes = {}; // partIdx -> [{midi, beat, duration}]  beat in 16th notes
+let rollSelectedNotes = new Set();
+let rollIsDrawing = false;
+let rollDrawStart = null;
+
+function rollGetNotes(idx) {
+  if (!rollNotes[idx]) rollNotes[idx] = [];
+  return rollNotes[idx];
+}
+
+function rollSelectPart(idx) {
+  rollPartIdx = idx;
+  rollSelectedNotes.clear();
+  renderRoll();
+}
+
+function rollTool(t) {
+  rollCurrentTool = t;
+  ['pencil','select','erase'].forEach(x => {
+    const el = document.getElementById('rt-' + x);
+    if (el) el.classList.toggle('active', x === t);
+  });
+}
+
+function rollZoom(d) {
+  rollZoomIdx = Math.max(0, Math.min(ROLL_ZOOMS.length - 1, rollZoomIdx + d));
+  const el = document.getElementById('roll-zoom-val');
+  if (el) el.textContent = ROLL_ZOOMS[rollZoomIdx] + 'x';
+  renderRoll();
+}
+
+function rollClearPart() {
+  rollNotes[rollPartIdx] = [];
+  rollSelectedNotes.clear();
+  renderRoll();
+  showToast('Piano roll rensad', 'info');
+}
+
+function rollAutoFill() {
+  const pt = parts[rollPartIdx];
+  if (!pt) return;
+  const prog = pt.progId ? progs.find(p => p.id === pt.progId) : null;
+  if (!prog || !prog.chords.length) {
+    showToast('Tilldela en ackordprogression till denna del först', 'warn');
+    return;
+  }
+  const notes = rollGetNotes(rollPartIdx);
+  notes.length = 0; // clear
+  const beatsPerBar = parseInt((pt.overrideTS || gTS || '4/4').split('/')[0]) || 4;
+  const stepsPerBar = beatsPerBar * 4; // 16th notes
+  const barsPerChord = Math.max(1, Math.floor(pt.bars / prog.chords.length));
+
+  prog.chords.forEach((chordName, ci) => {
+    const startStep = ci * barsPerChord * stepsPerBar;
+    const midiNotes = chordNameToMidi(chordName, midiOct);
+    midiNotes.forEach(midi => {
+      notes.push({midi, beat: startStep, duration: barsPerChord * stepsPerBar - 1});
+    });
+  });
+  renderRoll();
+  showToast(`${notes.length} noter tillagda från "${prog.name}"`, 'ok');
+}
+
+function renderRollPartSelect() {
+  const sel = document.getElementById('roll-part-sel');
+  if (!sel) return;
+  sel.innerHTML = parts.map((pt, i) =>
+    `<option value="${i}" ${i === rollPartIdx ? 'selected' : ''}>${pt.label}</option>`
+  ).join('');
+}
+
+function renderRoll() {
+  renderRollPartSelect();
+  const pt = parts[rollPartIdx];
+  if (!pt) return;
+
+  const zoom = ROLL_ZOOMS[rollZoomIdx];
+  const beatsPerBar = parseInt((pt.overrideTS || gTS || '4/4').split('/')[0]) || 4;
+  const totalBars = pt.bars;
+  const totalSteps = totalBars * beatsPerBar * 4; // 16th notes
+  const STEP_W = 14 * zoom; // px per 16th note
+  const totalW = totalSteps * STEP_W;
+  const totalH = ROLL_TOTAL_ROWS * ROLL_NOTE_HEIGHT;
+
+  // Keys column
+  const keysEl = document.getElementById('roll-keys');
+  if (keysEl) {
+    keysEl.style.height = totalH + 'px';
+    keysEl.innerHTML = '';
+    const isBlack = [false,true,false,true,false,false,true,false,true,false,true,false];
+    for (let row = 0; row < ROLL_TOTAL_ROWS; row++) {
+      const midi = ROLL_TOP_NOTE - 1 - row;
+      const semitone = midi % 12;
+      const oct = Math.floor(midi / 12) - 1;
+      const noteName = NDISP[semitone];
+      const black = isBlack[semitone];
+      const keyEl = document.createElement('div');
+      keyEl.className = 'roll-key ' + (black ? 'black' : 'white');
+      keyEl.style.cssText = `top:${row * ROLL_NOTE_HEIGHT}px;height:${ROLL_NOTE_HEIGHT - 1}px;width:100%;`;
+      keyEl.title = noteName + oct;
+      if (!black && semitone === 0) keyEl.textContent = 'C' + oct;
+      keyEl.onmousedown = () => { pianoPress(midi); setTimeout(() => pianoRelease(midi), 400); };
+      keysEl.appendChild(keyEl);
+    }
+  }
+
+  // Header (bar/beat labels)
+  const hdr = document.getElementById('roll-header');
+  if (hdr) {
+    hdr.style.width = totalW + 'px';
+    hdr.innerHTML = '';
+    for (let bar = 0; bar < totalBars; bar++) {
+      for (let beat = 0; beat < beatsPerBar; beat++) {
+        const lbl = document.createElement('div');
+        lbl.className = 'roll-beat-label';
+        lbl.style.width = (4 * STEP_W) + 'px';
+        lbl.textContent = beat === 0 ? (bar + 1) : '';
+        hdr.appendChild(lbl);
+      }
+    }
+  }
+
+  // Grid
+  const grid = document.getElementById('roll-grid');
+  if (!grid) return;
+  grid.style.width = totalW + 'px';
+  grid.style.height = totalH + 'px';
+  grid.innerHTML = '';
+
+  // Row backgrounds
+  const isBlack = [false,true,false,true,false,false,true,false,true,false,true,false];
+  for (let row = 0; row < ROLL_TOTAL_ROWS; row++) {
+    const midi = ROLL_TOP_NOTE - 1 - row;
+    const semitone = midi % 12;
+    const black = isBlack[semitone];
+    const rowEl = document.createElement('div');
+    rowEl.className = 'roll-row ' + (black ? 'black-row' : 'white-row');
+    rowEl.style.cssText = `top:${row * ROLL_NOTE_HEIGHT}px;height:${ROLL_NOTE_HEIGHT}px;width:${totalW}px;`;
+    grid.appendChild(rowEl);
+  }
+
+  // Beat/bar lines
+  for (let step = 0; step <= totalSteps; step++) {
+    const x = step * STEP_W;
+    const isBeat = step % 4 === 0;
+    const isBar = step % (beatsPerBar * 4) === 0;
+    if (isBeat || isBar) {
+      const line = document.createElement('div');
+      line.style.cssText = `position:absolute;top:0;left:${x}px;width:1px;height:${totalH}px;background:${isBar ? 'rgba(255,255,255,.18)' : 'rgba(255,255,255,.06)'};pointer-events:none;`;
+      grid.appendChild(line);
+    }
+  }
+
+  // Chord region backgrounds
+  const prog = pt.progId ? progs.find(p => p.id === pt.progId) : null;
+  if (prog && prog.chords.length) {
+    const barsPerChord = Math.max(1, Math.floor(pt.bars / prog.chords.length));
+    const stepsPerBar = beatsPerBar * 4;
+    prog.chords.forEach((chord, ci) => {
+      const x = ci * barsPerChord * stepsPerBar * STEP_W;
+      const w = barsPerChord * stepsPerBar * STEP_W;
+      const bg = document.createElement('div');
+      bg.style.cssText = `position:absolute;top:0;left:${x}px;width:${w}px;height:${totalH}px;background:rgba(123,94,167,.07);border-left:2px solid rgba(123,94,167,.3);pointer-events:none;`;
+      const lbl = document.createElement('div');
+      lbl.style.cssText = 'position:absolute;top:4px;left:6px;font-size:.5rem;color:rgba(123,94,167,.8);font-family:Space Mono,monospace;font-weight:700;pointer-events:none;';
+      lbl.textContent = chord;
+      bg.appendChild(lbl);
+      grid.appendChild(bg);
+    });
+  }
+
+  // Draw notes
+  const notes = rollGetNotes(rollPartIdx);
+  notes.forEach((note, ni) => {
+    const row = ROLL_TOP_NOTE - 1 - note.midi;
+    if (row < 0 || row >= ROLL_TOTAL_ROWS) return;
+    const x = note.beat * STEP_W;
+    const w = Math.max(STEP_W - 1, note.duration * STEP_W - 1);
+    const y = row * ROLL_NOTE_HEIGHT;
+    const noteEl = document.createElement('div');
+    noteEl.className = 'roll-note' + (rollSelectedNotes.has(ni) ? ' selected' : '');
+    noteEl.style.cssText = `left:${x}px;top:${y + 1}px;width:${w}px;height:${ROLL_NOTE_HEIGHT - 2}px;`;
+    noteEl.dataset.ni = ni;
+    noteEl.title = NDISP[note.midi % 12] + Math.floor(note.midi / 12 - 1);
+    noteEl.onmousedown = (e) => {
+      e.stopPropagation();
+      if (rollCurrentTool === 'erase') {
+        notes.splice(ni, 1);
+        renderRoll();
+      } else if (rollCurrentTool === 'select') {
+        if (rollSelectedNotes.has(ni)) rollSelectedNotes.delete(ni);
+        else rollSelectedNotes.add(ni);
+        renderRoll();
+      }
+    };
+    grid.appendChild(noteEl);
+  });
+
+  // Mouse interaction for drawing
+  grid.onmousedown = (e) => {
+    if (e.target !== grid && !e.target.classList.contains('roll-row')) return;
+    if (rollCurrentTool !== 'pencil') return;
+    const rect = grid.getBoundingClientRect();
+    const x = e.clientX - rect.left + grid.parentElement.scrollLeft;
+    const y = e.clientY - rect.top + grid.parentElement.scrollTop;
+    const step = Math.floor(x / STEP_W);
+    const row = Math.floor(y / ROLL_NOTE_HEIGHT);
+    const midi = ROLL_TOP_NOTE - 1 - row;
+    if (midi < 0 || step < 0 || step >= totalSteps) return;
+    const newNote = {midi, beat: step, duration: 4};
+    notes.push(newNote);
+    rollDrawStart = notes.length - 1;
+    renderRoll();
+    // Preview sound
+    pianoPress(midi); setTimeout(() => pianoRelease(midi), 200);
+  };
+}
+
+// ─────────────────────────────────────────────────────────────
+// EXPORT
+// ─────────────────────────────────────────────────────────────
+
+function exportJSON() {
+  const project = {
+    version: '0.3',
+    meta: {
+      title: document.getElementById('note-title')?.value || '',
+      artist: document.getElementById('note-artist')?.value || '',
+      genre: document.getElementById('note-genre')?.value || '',
+    },
+    globalKey: gKey, globalMode: gMode, globalTimeSig: gTS, globalBPM: gBPM,
+    parts, progs, rollNotes, mixerState
+  };
+  const blob = new Blob([JSON.stringify(project, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = (project.meta.title || 'komposit-projekt') + '.json';
+  a.click();
+  showToast('Projekt exporterat!', 'ok');
+}
+
+function importJSON() {
+  document.getElementById('import-file').click();
+}
+
+function importJSONFile(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (data.parts) { parts.length = 0; data.parts.forEach(p => parts.push(p)); }
+      if (data.progs) { progs.length = 0; data.progs.forEach(p => progs.push(p)); }
+      if (data.rollNotes) Object.assign(rollNotes, data.rollNotes);
+      if (data.mixerState) Object.assign(mixerState, data.mixerState);
+      if (data.globalKey) { gKey = data.globalKey; bKey = gKey; }
+      if (data.globalMode) { gMode = data.globalMode; bMode = gMode; }
+      if (data.globalTimeSig) gTS = data.globalTimeSig;
+      if (data.globalBPM) gBPM = data.globalBPM;
+      // Update UI
+      populateGKey();
+      document.getElementById('gkey').value = gKey;
+      document.getElementById('gmode').value = gMode;
+      document.getElementById('gts').value = gTS;
+      document.getElementById('gbpm').value = gBPM;
+      updateGTag();
+      renderKS(); renderGrids(); renderParts(); renderSPS(); renderTL();
+      if (data.meta) {
+        if (data.meta.title) { const el=document.getElementById('note-title'); if(el) el.value=data.meta.title; }
+        if (data.meta.artist) { const el=document.getElementById('note-artist'); if(el) el.value=data.meta.artist; }
+      }
+      showToast('Projekt importerat!', 'ok');
+    } catch (err) {
+      showToast('Fel vid import: ' + err.message, 'error');
+    }
+  };
+  reader.readAsText(file);
+}
+
+// MIDI file export (Standard MIDI Format 0)
+function exportMIDI() {
+  const seq = buildPlaySeq();
+  if (!seq.length) { showToast('Inga delar att exportera', 'warn'); return; }
+
+  const bpm = gBPM || 120;
+  const ppq = 480; // ticks per quarter note
+  const usPerBeat = Math.round(60000000 / bpm);
+
+  function numToBytes(n, bytes) {
+    const arr = [];
+    for (let i = bytes - 1; i >= 0; i--) arr.unshift((n >> (i * 8)) & 0xFF);
+    return arr;
+  }
+  function varLen(n) {
+    if (n < 128) return [n];
+    const bytes = [];
+    bytes.unshift(n & 0x7F);
+    n >>= 7;
+    while (n > 0) { bytes.unshift((n & 0x7F) | 0x80); n >>= 7; }
+    return bytes;
+  }
+
+  const events = [];
+  // Tempo event at tick 0
+  events.push([0, [0xFF, 0x51, 0x03, (usPerBeat >> 16) & 0xFF, (usPerBeat >> 8) & 0xFF, usPerBeat & 0xFF]]);
+  // Time signature
+  const [num, den] = (gTS || '4/4').split('/').map(Number);
+  const denPow = Math.log2(den);
+  events.push([0, [0xFF, 0x58, 0x04, num, denPow, 24, 8]]);
+
+  let tick = 0;
+  const incl_metro = document.getElementById('exp-incl-metro')?.checked;
+  const incl_bass = document.getElementById('exp-incl-bass')?.checked;
+
+  seq.forEach(seg => {
+    if (!seg.chords.length) { tick += seg.bars * num * ppq; return; }
+    const beatsPerBar = parseInt((seg.timeSig || '4/4').split('/')[0]) || 4;
+    const barsPerChord = Math.max(1, Math.floor(seg.bars / seg.chords.length));
+    seg.chords.forEach((chord, ci) => {
+      const startTick = tick + ci * barsPerChord * beatsPerBar * ppq;
+      const durTicks = barsPerChord * beatsPerBar * ppq - ppq / 4;
+      const notes = chordNameToMidi(chord, midiOct);
+      notes.forEach(midi => {
+        events.push([startTick, [0x90, midi, 80]]);
+        events.push([startTick + durTicks, [0x80, midi, 0]]);
+      });
+      // Bass note
+      if (incl_bass) {
+        const bassNote = notes[0] - 12;
+        events.push([startTick, [0x90, bassNote, 70]]);
+        events.push([startTick + durTicks, [0x80, bassNote, 0]]);
+      }
+    });
+    // Metronome clicks
+    if (incl_metro) {
+      const barCount = seg.bars;
+      for (let b = 0; b < barCount * num; b++) {
+        const t = tick + b * ppq;
+        const vel = b % num === 0 ? 100 : 60;
+        events.push([t, [0x99, 37, vel]]); // hi-hat on ch10
+        events.push([t + ppq / 2, [0x89, 37, 0]]);
+      }
+    }
+    tick += seg.bars * num * ppq;
+  });
+
+  // End of track
+  events.push([tick, [0xFF, 0x2F, 0x00]]);
+
+  // Sort events by tick
+  events.sort((a, b) => a[0] - b[0]);
+
+  // Convert to delta ticks
+  const trackData = [];
+  let lastTick = 0;
+  events.forEach(([t, ev]) => {
+    const delta = t - lastTick;
+    lastTick = t;
+    varLen(delta).forEach(b => trackData.push(b));
+    ev.forEach(b => trackData.push(b));
+  });
+
+  // Build SMF
+  const header = [0x4D, 0x54, 0x68, 0x64, 0,0,0,6, 0,0, 0,1, ...numToBytes(ppq, 2)];
+  const trackLen = trackData.length;
+  const track = [0x4D, 0x54, 0x72, 0x6B, ...numToBytes(trackLen, 4), ...trackData];
+  const smf = new Uint8Array([...header, ...track]);
+
+  const blob = new Blob([smf], {type: 'audio/midi'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  const title = document.getElementById('note-title')?.value || 'komposit';
+  a.download = title + '.mid';
+  a.click();
+  showToast('MIDI-fil exporterad!', 'ok');
+}
+
+// PDF chord sheet export
+function exportPDF() {
+  const title = document.getElementById('exp-song-title')?.value || document.getElementById('note-title')?.value || 'Ackordblad';
+  const artist = document.getElementById('exp-song-artist')?.value || document.getElementById('note-artist')?.value || '';
+  const showNums = document.getElementById('exp-pdf-nums')?.checked;
+  const showGrid = document.getElementById('exp-pdf-grid')?.checked;
+  const showNotes = document.getElementById('exp-pdf-notes')?.checked;
+
+  // Build printable HTML in new window
+  const rows = parts.map(pt => {
+    const prog = pt.progId ? progs.find(p => p.id === pt.progId) : null;
+    const col = TCOLS[pt.type] || TCOLS.custom;
+    const chords = prog ? prog.chords.join(' — ') : '—';
+    const nums = prog ? prog.nums.join(' — ') : '';
+    const ek = pt.oKey || gKey;
+    const em = pt.oMode || gMode;
+    const ets = pt.oTS || gTS;
+    return `<tr>
+      <td style="border-left:4px solid ${col};padding-left:8px;font-weight:bold;color:#222;">${pt.label}</td>
+      <td style="color:#555;font-size:10px;">${pt.bars} takter &nbsp;·&nbsp; ${ets} &nbsp;·&nbsp; ${ek} ${em==='major'?'Dur':'Moll'}</td>
+      <td style="font-weight:bold;letter-spacing:1px;">${chords}</td>
+      ${showNums ? `<td style="color:#888;font-size:10px;">${nums}</td>` : ''}
+    </tr>`;
+  }).join('');
+
+  const noteText = showNotes ? (document.getElementById('note-general')?.value || '') : '';
+
+  const html = `<!DOCTYPE html><html><head><meta charset="UTF-8">
+  <style>
+    body{font-family:monospace;margin:30px;color:#111;max-width:700px;}
+    h1{font-size:22px;margin-bottom:4px;}
+    h2{font-size:13px;color:#555;font-weight:normal;margin-bottom:20px;}
+    .meta{display:flex;gap:20px;font-size:11px;color:#777;margin-bottom:20px;border-top:1px solid #ddd;padding-top:10px;}
+    table{width:100%;border-collapse:collapse;margin-bottom:20px;}
+    th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:2px;color:#777;padding:6px 8px;border-bottom:2px solid #ddd;}
+    td{padding:9px 8px;border-bottom:1px solid #eee;font-size:13px;vertical-align:top;}
+    .notes{background:#f9f9f9;border:1px solid #ddd;border-radius:4px;padding:14px;font-size:12px;line-height:1.7;white-space:pre-wrap;}
+    @media print{body{margin:15px;}}
+  </style></head><body>
+  <h1>${title}</h1>
+  ${artist ? `<h2>${artist}</h2>` : ''}
+  <div class="meta">
+    <span>Tonart: <strong>${gKey} ${gMode==='major'?'Dur':'Moll'}</strong></span>
+    <span>Taktart: <strong>${gTS}</strong></span>
+    <span>BPM: <strong>${gBPM}</strong></span>
+  </div>
+  <table>
+    <thead><tr>
+      <th>Del</th><th>Info</th><th>Ackord</th>
+      ${showNums ? '<th>Siffror</th>' : ''}
+    </tr></thead>
+    <tbody>${rows}</tbody>
+  </table>
+  ${noteText ? `<div class="notes">${noteText}</div>` : ''}
+  </body></html>`;
+
+  const w = window.open('', '_blank');
+  if (w) {
+    w.document.write(html);
+    w.document.close();
+    setTimeout(() => w.print(), 500);
+  }
+  showToast('Ackordblad öppnat — skriv ut eller spara som PDF', 'ok');
+}
+
+// MusicXML export
+function exportMusicXML() {
+  const title = document.getElementById('note-title')?.value || 'Komposit';
+  const artist = document.getElementById('note-artist')?.value || '';
+  const [num, den] = (gTS || '4/4').split('/').map(Number);
+  const divisions = 4; // quarter = 4 16th notes
+
+  const measures = [];
+  parts.forEach(pt => {
+    const prog = pt.progId ? progs.find(p => p.id === pt.progId) : null;
+    const barsPerChord = prog && prog.chords.length ? Math.max(1, Math.floor(pt.bars / prog.chords.length)) : pt.bars;
+    for (let b = 0; b < pt.bars; b++) {
+      const chordIdx = prog ? Math.min(Math.floor(b / barsPerChord), prog.chords.length - 1) : -1;
+      const chordName = chordIdx >= 0 ? prog.chords[chordIdx] : null;
+      const notes = chordName ? chordNameToMidi(chordName, midiOct) : [];
+      const noteXML = notes.length ? notes.map((midi, ni) => {
+        const step = NDISP[midi % 12].replace('#', '').replace('b', '');
+        const alter = NDISP[midi % 12].includes('#') ? '<alter>1</alter>' : NDISP[midi % 12].includes('b') ? '<alter>-1</alter>' : '';
+        const oct = Math.floor(midi / 12) - 1;
+        const chord = ni > 0 ? '<chord/>' : '';
+        return `<note>${chord}<pitch><step>${step}</step>${alter}<octave>${oct}</octave></pitch><duration>${divisions * num}</duration><type>whole</type></note>`;
+      }).join('') : `<note><rest/><duration>${divisions * num}</duration><type>whole</type></note>`;
+
+      measures.push(`<measure number="${measures.length + 1}">
+        ${b === 0 ? `<attributes><divisions>${divisions}</divisions><key><fifths>0</fifths></key><time><beats>${num}</beats><beat-type>${den}</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>` : ''}
+        ${noteXML}
+      </measure>`);
+    }
+  });
+
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
+<score-partwise version="3.1">
+  <work><work-title>${title}</work-title></work>
+  <identification><creator type="composer">${artist}</creator></identification>
+  <part-list><score-part id="P1"><part-name>Ackord</part-name></score-part></part-list>
+  <part id="P1">${measures.join('\n')}</part>
+</score-partwise>`;
+
+  const blob = new Blob([xml], {type: 'application/xml'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = (title || 'komposit') + '.musicxml';
+  a.click();
+  showToast('MusicXML exporterad!', 'ok');
+}
+
+// ─────────────────────────────────────────────────────────────
+// ANTECKNINGAR
+// ─────────────────────────────────────────────────────────────
+const DYN_MARKS = ['pp','p','mp','mf','f','ff','fff','sfz','crescendo','decrescendo','ritardando','accelerando','fermata','dal segno','fine','coda'];
+
+function renderNotes() {
+  // Per-part notes
+  const pnList = document.getElementById('part-notes-list');
+  if (pnList) {
+    pnList.innerHTML = parts.map(pt => {
+      const col = TCOLS[pt.type] || TCOLS.custom;
+      return `<div class="part-note-item">
+        <div class="pn-label" style="color:${col};">${pt.label}</div>
+        <textarea class="pn-ta" id="pnote-${pt.id}" placeholder="Anteckningar för ${pt.label}…" onchange="savePartNote(${pt.id},this.value)">${pt.note || ''}</textarea>
+      </div>`;
+    }).join('');
+  }
+
+  // Dynamics chips
+  const dynEl = document.getElementById('dyn-grid');
+  if (dynEl) {
+    dynEl.innerHTML = DYN_MARKS.map(d =>
+      `<div class="dyn-chip" onclick="this.classList.toggle('active')">${d}</div>`
+    ).join('');
+  }
+
+  // Color pickers
+  const colorList = document.getElementById('part-color-list');
+  if (colorList) {
+    colorList.innerHTML = parts.map(pt => {
+      const col = TCOLS[pt.type] || TCOLS.custom;
+      return `<div class="part-color-item">
+        <div class="pc-swatch" style="background:${col}"></div>
+        <span class="pc-label">${pt.label}</span>
+        <input type="color" class="pc-picker" value="${col}" onchange="setPartColor(${pt.id},'${pt.type}',this.value)">
+      </div>`;
+    }).join('');
+  }
+}
+
+function savePartNote(id, val) {
+  const pt = parts.find(p => p.id === id);
+  if (pt) pt.note = val;
+}
+
+function setPartColor(id, type, color) {
+  TCOLS[type] = color;
+  renderParts(); renderTL();
+  renderNotes();
+  showToast('Färg uppdaterad', 'ok');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// DRAG-AND-DROP: Progressions → Song Parts
+// ═══════════════════════════════════════════════════════════════
+let draggingProgId = null;
+let _dragType = null; // 'prog' | 'part' | 'bar'
+
+function progDragStart(e, progId) {
+  draggingProgId = progId;
+  _dragType = 'prog';
+  e.dataTransfer.effectAllowed = 'copy';
+  e.dataTransfer.setData('text/plain', 'prog:' + progId);
+  // Use closest to get the spi element even if event fired on child
+  const spi = e.currentTarget.closest ? e.currentTarget.closest('.spi') : e.currentTarget;
+  if (spi) spi.classList.add('dragging-prog');
+  // Highlight drop targets after a tick (so DOM is ready)
+  requestAnimationFrame(() => {
+    document.querySelectorAll('.song-part').forEach(el => el.classList.add('prog-drop-target'));
+  });
+}
+
+function progDragEnd(e) {
+  draggingProgId = null;
+  _dragType = null;
+  document.querySelectorAll('.spi').forEach(el => el.classList.remove('dragging-prog'));
+  document.querySelectorAll('.song-part').forEach(el => {
+    el.classList.remove('prog-drop-target', 'prog-drop-hover');
+  });
+}
+
+// ── Song-part dragover/drop (handles both prog assignment AND part reorder) ──
+function partDragOver(e, idx) {
+  e.preventDefault();
+  const el = e.currentTarget;
+  if (_dragType === 'prog') {
+    e.dataTransfer.dropEffect = 'copy';
+    document.querySelectorAll('.song-part').forEach(s => s.classList.remove('prog-drop-hover'));
+    el.classList.add('prog-drop-hover');
+  } else if (_dragType === 'part') {
+    e.dataTransfer.dropEffect = 'move';
+    if (idx !== dsrc) el.classList.add('drag-over');
+  }
+}
+
+function partDragLeave(e) {
+  e.currentTarget.classList.remove('drag-over', 'prog-drop-hover');
+}
+
+function partDrop(e, idx) {
+  e.preventDefault();
+  e.stopPropagation();
+  document.querySelectorAll('.song-part').forEach(el => {
+    el.classList.remove('drag-over', 'prog-drop-target', 'prog-drop-hover');
+  });
+
+  const data = e.dataTransfer.getData('text/plain');
+
+  if (data && data.startsWith('prog:')) {
+    const progId = parseInt(data.split(':')[1]);
+    const pt = parts[idx];
+    const prog = progs.find(p => p.id === progId);
+    if (pt && prog) {
+      pt.progId = progId;
+      renderParts(); renderTL();
+      showToast('"' + prog.name + '" tilldelad till ' + pt.label, 'ok');
+    }
+    draggingProgId = null; _dragType = null;
+    return;
+  }
+
+  // Part reorder
+  if (dsrc === null || dsrc === idx) { dsrc = null; return; }
+  const moved = parts.splice(dsrc, 1)[0];
+  parts.splice(idx, 0, moved);
+  dsrc = null; _dragType = null;
+  renderParts(); renderTL();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// DRAG-AND-DROP: Bar boxes within bar grid (move/copy chords)
+// ═══════════════════════════════════════════════════════════════
+let barDragMode = {}; // partId -> 'move' | 'copy'
+let draggingBar = null; // {partId, barIdx, chord, numeral}
+
+function setBarDragMode(partId, mode) {
+  barDragMode[partId] = mode;
+  renderParts(); // re-render to update toolbar buttons
+}
+
+function barDragStart(e, partId, barIdx, el) {
+  const src = el || e.currentTarget;
+  const chord = src ? (src.dataset.chord || '') : '';
+  const numeral = src ? (src.dataset.numeral || '') : '';
+  draggingBar = {partId, barIdx, chord, numeral};
+  _dragType = 'bar';
+  e.dataTransfer.effectAllowed = 'copyMove';
+  e.dataTransfer.setData('text/plain', 'bar:' + partId + ':' + barIdx);
+  if (e.currentTarget) e.currentTarget.classList.add('dragging-bar');
+  e.stopPropagation();
+}
+
+function barDragEnd(e) {
+  draggingBar = null;
+  _dragType = null;
+  document.querySelectorAll('.bar-box').forEach(el => {
+    el.classList.remove('dragging-bar', 'bar-drop-left', 'bar-drop-right');
+  });
+}
+
+function barDragOver(e, partId, barIdx) {
+  if (!draggingBar && !draggingChord) return;
+  e.preventDefault();
+  e.stopPropagation();
+  if (draggingChord) {
+    // Chord drop: highlight the target box
+    document.querySelectorAll('.bar-box').forEach(el => el.classList.remove('chord-drop-hover'));
+    e.currentTarget.classList.add('chord-drop-hover');
+  } else {
+    // Bar swap: show left/right indicator
+    const rect = e.currentTarget.getBoundingClientRect();
+    const midX = rect.left + rect.width / 2;
+    document.querySelectorAll('.bar-box').forEach(el => el.classList.remove('bar-drop-left','bar-drop-right'));
+    e.currentTarget.classList.add(e.clientX < midX ? 'bar-drop-left' : 'bar-drop-right');
+  }
+}
+
+function barDragLeave(e) {
+  e.currentTarget.classList.remove('bar-drop-left', 'bar-drop-right', 'chord-drop-hover');
+}
+
+function barDrop(e, targetPartId, targetBarIdx) {
+  e.preventDefault();
+  e.stopPropagation();
+  document.querySelectorAll('.bar-box').forEach(el =>
+    el.classList.remove('bar-drop-left','bar-drop-right','chord-drop-hover')
+  );
+
+  // ── CHORD DROP: from chord builder ──
+  if (draggingChord) {
+    const {name, numeral} = draggingChord;
+    draggingChord = null;
+    _dragType = null;
+    dropChordOnBar(name, numeral, targetPartId, targetBarIdx);
+    return;
+  }
+
+  if (!draggingBar) return;
+
+  const {partId: srcPartId, barIdx: srcBarIdx, chord: srcChord, numeral: srcNumeral} = draggingBar;
+  draggingBar = null;
+
+  const isAlt = e.altKey;
+  const mode = isAlt ? 'copy' : (barDragMode[targetPartId] || 'move');
+
+  // Helper: get/ensure an editable prog for a part (clones if shared)
+  function getEditProg(pt) {
+    if (!pt.progId) return null;
+    const prog = progs.find(p => p.id === pt.progId);
+    if (!prog) return null;
+    const shared = parts.filter(p => p.progId === pt.progId && p.id !== pt.id);
+    if (shared.length > 0) {
+      const clone = {
+        id: Date.now() + Math.random(),
+        name: prog.name + ' (kopia)',
+        chords: [...prog.chords],
+        nums: [...prog.nums],
+        doms: prog.doms ? [...prog.doms] : prog.chords.map(() => null),
+        key: prog.key, mode: prog.mode
+      };
+      progs.push(clone);
+      pt.progId = clone.id;
+      return clone;
+    }
+    return prog;
+  }
+
+  // Helper: bar index -> chord index in a prog for a part
+  function barToChordIdx(pt, prog, barIdx) {
+    const bpc = Math.max(1, Math.floor(pt.bars / prog.chords.length));
+    return Math.min(Math.floor(barIdx / bpc), prog.chords.length - 1);
+  }
+
+  const targetPt = parts.find(p => p.id === targetPartId);
+  if (!targetPt || !targetPt.progId) {
+    showToast('Tilldela en progression till denna del först', 'warn'); return;
+  }
+
+  const targetProg = getEditProg(targetPt);
+  if (!targetProg) return;
+  const targetChordIdx = barToChordIdx(targetPt, targetProg, targetBarIdx);
+
+  if (mode === 'move' && srcPartId === targetPartId) {
+    // SWAP chords within the same part's progression
+    const srcPt = parts.find(p => p.id === srcPartId);
+    if (!srcPt) return;
+    const srcProg = getEditProg(srcPt); // might be same as targetProg after clone
+    if (!srcProg) return;
+    const srcChordIdx = barToChordIdx(srcPt, srcProg, srcBarIdx);
+
+    if (srcChordIdx === targetChordIdx) {
+      showToast('Samma ackord — inget att flytta', 'info'); return;
+    }
+
+    // Swap chord name AND numeral
+    const tempChord = srcProg.chords[srcChordIdx];
+    const tempNum   = srcProg.nums[srcChordIdx];
+    srcProg.chords[srcChordIdx]  = srcProg.chords[targetChordIdx];
+    srcProg.nums[srcChordIdx]    = srcProg.nums[targetChordIdx];
+    srcProg.chords[targetChordIdx] = tempChord;
+    srcProg.nums[targetChordIdx]   = tempNum;
+    if (srcProg.doms) {
+      const tempDom = srcProg.doms[srcChordIdx];
+      srcProg.doms[srcChordIdx] = srcProg.doms[targetChordIdx];
+      srcProg.doms[targetChordIdx] = tempDom;
+    }
+    showToast('Bytte ' + tempChord + ' ↔ ' + srcProg.chords[srcChordIdx], 'ok');
+
+  } else if (mode === 'move' && srcPartId !== targetPartId) {
+    // Move chord from source part's prog to target part's prog slot
+    targetProg.chords[targetChordIdx] = srcChord;
+    targetProg.nums[targetChordIdx] = srcNumeral;
+    if (targetProg.doms) targetProg.doms[targetChordIdx] = null;
+    // Also clear source slot (replace with a dash placeholder we can show)
+    const srcPt = parts.find(p => p.id === srcPartId);
+    if (srcPt && srcPt.progId) {
+      const srcProg = getEditProg(srcPt);
+      if (srcProg) {
+        const srcChordIdx = barToChordIdx(srcPt, srcProg, srcBarIdx);
+        // Replace source with the chord that was at target (swap cross-part)
+        // Or just overwrite with a rest (—)
+        srcProg.chords[srcChordIdx] = targetProg.chords[targetChordIdx] === srcChord
+          ? srcProg.chords[srcChordIdx] : srcChord; // keep source as-is in cross-part move
+      }
+    }
+    showToast('Flyttade ' + srcChord + ' till takt ' + (targetBarIdx + 1), 'ok');
+
+  } else {
+    // COPY: place chord at target, keep source unchanged
+    targetProg.chords[targetChordIdx] = srcChord;
+    targetProg.nums[targetChordIdx] = srcNumeral;
+    if (targetProg.doms) targetProg.doms[targetChordIdx] = null;
+    showToast('Kopierade ' + srcChord + ' till takt ' + (targetBarIdx + 1), 'ok');
+  }
+
+  renderSPS();
+  renderParts();
+  renderTL();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// DRAG: Chord chips → Bar boxes
+// ═══════════════════════════════════════════════════════════════
+let draggingChord = null; // {name, numeral}
+
+function chordDragStart(e, name, numeral) {
+  draggingChord = {name, numeral};
+  _dragType = 'chord';
+  e.dataTransfer.effectAllowed = 'copy';
+  e.dataTransfer.setData('text/plain', 'chord:' + name + ':' + numeral);
+  e.currentTarget.classList.add('chord-dragging');
+  // Show all bar-boxes as potential targets
+  requestAnimationFrame(() => {
+    document.querySelectorAll('.bar-box').forEach(el => el.style.transition = 'all .12s');
+  });
+}
+
+function chordDragEnd(e) {
+  draggingChord = null;
+  if (_dragType === 'chord') _dragType = null;
+  document.querySelectorAll('.cc, .cce').forEach(el => el.classList.remove('chord-dragging'));
+  document.querySelectorAll('.bar-box').forEach(el => {
+    el.classList.remove('chord-drop-hover');
+    el.style.transition = '';
+  });
+}
+
+// ── Update barDragOver to also handle chord drags ──
+// Override the existing barDragOver
+
+// ── Drop a chord from chord builder onto a bar box ──
+function dropChordOnBar(chordName, chordNumeral, targetPartId, targetBarIdx) {
+  const targetPt = parts.find(p => p.id === targetPartId);
+  if (!targetPt) return;
+
+  if (!targetPt.progId) {
+    // No progression assigned - create a new one on the fly
+    const newProg = {
+      id: Date.now(),
+      name: targetPt.label + ' progression',
+      chords: Array(targetPt.bars).fill('—'),
+      nums:   Array(targetPt.bars).fill('—'),
+      doms:   Array(targetPt.bars).fill(null),
+      key: gKey, mode: gMode
+    };
+    // Fill with the dropped chord at the right slot
+    newProg.chords[targetBarIdx] = chordName;
+    newProg.nums[targetBarIdx]   = chordNumeral;
+    progs.push(newProg);
+    targetPt.progId = newProg.id;
+    renderSPS();
+    renderParts();
+    renderTL();
+    showToast(chordName + ' lagt till — ny progression skapad för ' + targetPt.label, 'ok');
+    return;
+  }
+
+  // Has a progression - clone if shared, then replace chord at target bar slot
+  const existingProg = progs.find(p => p.id === targetPt.progId);
+  if (!existingProg) return;
+
+  const sharedParts = parts.filter(p => p.progId === targetPt.progId && p.id !== targetPt.id);
+  let editProg;
+  if (sharedParts.length > 0) {
+    editProg = {
+      id: Date.now(),
+      name: existingProg.name + ' (redigerad)',
+      chords: [...existingProg.chords],
+      nums:   [...existingProg.nums],
+      doms:   existingProg.doms ? [...existingProg.doms] : existingProg.chords.map(() => null),
+      key: existingProg.key, mode: existingProg.mode
+    };
+    progs.push(editProg);
+    targetPt.progId = editProg.id;
+  } else {
+    editProg = existingProg;
+  }
+
+  // Map bar index → chord slot in progression
+  const bpc = Math.max(1, Math.floor(targetPt.bars / editProg.chords.length));
+  const chordIdx = Math.min(Math.floor(targetBarIdx / bpc), editProg.chords.length - 1);
+
+  const oldChord = editProg.chords[chordIdx];
+  editProg.chords[chordIdx] = chordName;
+  editProg.nums[chordIdx]   = chordNumeral;
+  if (editProg.doms) editProg.doms[chordIdx] = null;
+
+  renderSPS();
+  renderParts();
+  renderTL();
+  showToast(chordName + ' ersatte ' + oldChord + ' i takt ' + (targetBarIdx + 1), 'ok');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// DRUM MACHINE
+// ═══════════════════════════════════════════════════════════════
+
+// GM Drum MIDI notes (channel 10)
+const DRUM_NOTES = {
+  kick:  36, snare: 38, hihat: 42, openhat: 46,
+  crash: 49, ride:  51, clap:  39, tom1:  47, tom2: 45
+};
+
+const DRUM_TRACKS = ['kick','snare','hihat','clap'];
+const DRUM_TRACK_NAMES = {kick:'K', snare:'S', hihat:'H', clap:'C'};
+const DRUM_STEPS = 16; // 16th note steps per bar
+
+// drumPattern[track][step] = 0|1|2 (0=off, 1=on, 2=accent)
+let drumPattern = {
+  kick:  new Array(DRUM_STEPS).fill(0),
+  snare: new Array(DRUM_STEPS).fill(0),
+  hihat: new Array(DRUM_STEPS).fill(0),
+  clap:  new Array(DRUM_STEPS).fill(0),
+  crash: new Array(DRUM_STEPS).fill(0),
+};
+let activeDrumTrack = 'kick';
+let drumVol = 80;
+let bassVol = 85;
+let bassOct = 2;
+let bassStyle = 'root';
+
+// ── Drum presets ──
+const DRUM_PRESETS = {
+  rock: {
+    kick:  [2,0,0,0, 0,0,0,0, 2,0,0,0, 0,0,0,0],
+    snare: [0,0,0,0, 2,0,0,0, 0,0,0,0, 2,0,0,0],
+    hihat: [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0],
+    clap:  [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
+    crash: [2,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
+  },
+  pop: {
+    kick:  [2,0,0,0, 0,0,1,0, 2,0,0,0, 0,0,0,0],
+    snare: [0,0,0,0, 2,0,0,0, 0,0,0,0, 2,0,0,1],
+    hihat: [1,1,1,1, 1,1,1,1, 1,1,1,1, 1,1,1,1],
+    clap:  [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
+    crash: [2,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
+  },
+  jazz: {
+    kick:  [2,0,0,0, 0,0,1,0, 0,0,2,0, 0,1,0,0],
+    snare: [0,0,1,0, 0,0,1,0, 0,0,1,0, 0,0,1,0],
+    hihat: [1,0,0,1, 0,0,1,0, 1,0,0,1, 0,0,1,0],
+    clap:  [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
+    crash: [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
+  },
+  funk: {
+    kick:  [2,0,0,1, 0,0,2,0, 1,0,0,0, 2,0,1,0],
+    snare: [0,0,0,0, 2,0,0,1, 0,0,1,0, 2,0,0,0],
+    hihat: [1,1,1,1, 1,1,1,1, 1,1,1,1, 1,1,1,1],
+    clap:  [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
+    crash: [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
+  },
+  bossa: {
+    kick:  [2,0,0,0, 1,0,0,0, 0,0,2,0, 0,0,1,0],
+    snare: [0,0,1,0, 0,0,0,0, 0,1,0,0, 0,0,0,0],
+    hihat: [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0],
+    clap:  [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
+    crash: [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
+  },
+  hiphop: {
+    kick:  [2,0,0,0, 0,0,1,0, 0,1,0,0, 0,0,0,0],
+    snare: [0,0,0,0, 2,0,0,0, 0,0,0,0, 2,0,0,1],
+    hihat: [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0],
+    clap:  [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,1,0],
+    crash: [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
+  },
+  reggae: {
+    kick:  [2,0,0,0, 0,0,0,0, 1,0,0,0, 0,0,0,0],
+    snare: [0,0,0,0, 0,0,1,0, 0,0,0,0, 0,0,1,0],
+    hihat: [0,0,1,0, 0,0,1,0, 0,0,1,0, 0,0,1,0],
+    clap:  [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
+    crash: [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
+  },
+  latin: {
+    kick:  [2,0,0,0, 1,0,0,1, 0,0,2,0, 1,0,0,0],
+    snare: [0,0,1,0, 0,1,0,0, 0,0,1,0, 0,1,0,0],
+    hihat: [1,1,1,1, 1,1,1,1, 1,1,1,1, 1,1,1,1],
+    clap:  [0,0,0,1, 0,0,1,0, 0,0,0,1, 0,0,1,0],
+    crash: [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
+  }
+};
+
+function loadDrumPreset(name) {
+  if (!name || !DRUM_PRESETS[name]) return;
+  const p = DRUM_PRESETS[name];
+  DRUM_TRACKS.forEach(t => {
+    drumPattern[t] = [...(p[t] || new Array(DRUM_STEPS).fill(0))];
+  });
+  drumPattern.crash = [...(p.crash || new Array(DRUM_STEPS).fill(0))];
+  renderDrumGrid();
+  showToast(name.charAt(0).toUpperCase() + name.slice(1) + '-rytm laddad', 'ok');
+}
+
+function clearDrumPattern() {
+  Object.keys(drumPattern).forEach(t => drumPattern[t] = new Array(DRUM_STEPS).fill(0));
+  renderDrumGrid();
+}
+
+function drumTabSelect(track) {
+  activeDrumTrack = track;
+  document.querySelectorAll('.drum-tab').forEach(b => b.classList.remove('active'));
+  const btn = document.getElementById('dt-' + track);
+  if (btn) btn.classList.add('active');
+  renderDrumGrid();
+}
+
+function toggleDrumStep(track, step) {
+  const cur = drumPattern[track][step];
+  drumPattern[track][step] = (cur + 1) % 3; // 0→1→2→0 (off/on/accent)
+  renderDrumGrid();
+}
+
+function renderDrumGrid() {
+  const grid = document.getElementById('drum-grid');
+  const labels = document.getElementById('drum-step-labels');
+  if (!grid) return;
+
+  // Step labels
+  if (labels) {
+    labels.innerHTML = Array.from({length: DRUM_STEPS}, (_, i) => {
+      const isBeat = i % 4 === 0;
+      const cls = isBeat ? 'drum-step-lbl bar-start' : 'drum-step-lbl';
+      return `<div class="${cls}">${isBeat ? (i/4+1) : ''}</div>`;
+    }).join('');
+  }
+
+  // Show current track pattern
+  const track = activeDrumTrack;
+  const pattern = drumPattern[track] || new Array(DRUM_STEPS).fill(0);
+  grid.innerHTML = `<div class="drum-track">
+    <span class="drum-track-name">${DRUM_TRACK_NAMES[track] || track[0].toUpperCase()}</span>
+    ${pattern.map((val, i) => {
+      const isAccent = val === 2;
+      const isOn = val > 0;
+      const isBeat = i % 4 === 0;
+      return `<div class="drum-step ${isOn ? 'on' : ''} ${isAccent ? 'accent' : ''} ${isBeat ? 'beat-start' : ''}"
+        onclick="toggleDrumStep('${track}', ${i})"
+        title="${isOn ? (isAccent ? 'Accent' : 'På') : 'Av'} — klicka för att ändra"></div>`;
+    }).join('')}
+  </div>`;
+}
+
+// ── Drum audio synthesis ──
+function playDrumHit(track, time, velocity) {
+  const ctx = midiCtx;
+  if (!ctx || !midiGainNode) return;
+  const vel = (velocity / 127) * (drumVol / 127);
+
+  if (playMode === 'midi' || playMode === 'both') {
+    // Send to MIDI channel 10 (drums)
+    const note = DRUM_NOTES[track] || 36;
+    const ch9 = 9; // 0-indexed ch10
+    if (midiOutPort) {
+      const delayMs = Math.max(0, (time - ctx.currentTime) * 1000);
+      setTimeout(() => {
+        midiOutPort.send([0x90 | ch9, note, velocity]);
+        setTimeout(() => midiOutPort.send([0x80 | ch9, note, 0]), 100);
+      }, delayMs);
+    }
+  }
+
+  if (playMode === 'internal' || playMode === 'both') {
+    switch(track) {
+      case 'kick':   synthKick(ctx, time, vel); break;
+      case 'snare':  synthSnare(ctx, time, vel); break;
+      case 'hihat':  synthHihat(ctx, time, vel, false); break;
+      case 'crash':  synthHihat(ctx, time, vel, true); break;
+      case 'clap':   synthClap(ctx, time, vel); break;
+      default:       synthKick(ctx, time, vel);
+    }
+  }
+}
+
+function synthKick(ctx, time, vel) {
+  const osc = ctx.createOscillator();
+  const env = ctx.createGain();
+  osc.frequency.setValueAtTime(150, time);
+  osc.frequency.exponentialRampToValueAtTime(40, time + 0.12);
+  env.gain.setValueAtTime(vel * 0.9, time);
+  env.gain.exponentialRampToValueAtTime(0.001, time + 0.25);
+  osc.connect(env); env.connect(midiGainNode);
+  osc.start(time); osc.stop(time + 0.26);
+}
+
+function synthSnare(ctx, time, vel) {
+  // Noise burst + tone
+  const buf = ctx.createBuffer(1, ctx.sampleRate * 0.15, ctx.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1);
+  const src = ctx.createBufferSource();
+  src.buffer = buf;
+  const env = ctx.createGain();
+  env.gain.setValueAtTime(vel * 0.6, time);
+  env.gain.exponentialRampToValueAtTime(0.001, time + 0.15);
+  src.connect(env); env.connect(midiGainNode);
+  src.start(time);
+  // Tone layer
+  const osc = ctx.createOscillator();
+  const tenv = ctx.createGain();
+  osc.frequency.value = 200;
+  tenv.gain.setValueAtTime(vel * 0.3, time);
+  tenv.gain.exponentialRampToValueAtTime(0.001, time + 0.06);
+  osc.connect(tenv); tenv.connect(midiGainNode);
+  osc.start(time); osc.stop(time + 0.07);
+}
+
+function synthHihat(ctx, time, vel, isOpen) {
+  const buf = ctx.createBuffer(1, ctx.sampleRate * 0.08, ctx.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1);
+  const src = ctx.createBufferSource();
+  src.buffer = buf;
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'highpass'; filter.frequency.value = 8000;
+  const env = ctx.createGain();
+  const dur = isOpen ? 0.25 : 0.04;
+  env.gain.setValueAtTime(vel * 0.4, time);
+  env.gain.exponentialRampToValueAtTime(0.001, time + dur);
+  src.connect(filter); filter.connect(env); env.connect(midiGainNode);
+  src.start(time);
+}
+
+function synthClap(ctx, time, vel) {
+  [0, 0.01, 0.02].forEach(delay => {
+    const buf = ctx.createBuffer(1, ctx.sampleRate * 0.05, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.01));
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(vel * 0.5, time + delay);
+    env.gain.exponentialRampToValueAtTime(0.001, time + delay + 0.1);
+    src.connect(env); env.connect(midiGainNode);
+    src.start(time + delay);
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════
+// BASS LINE GENERATOR
+// ═══════════════════════════════════════════════════════════════
+
+function setBassStyle(style) {
+  bassStyle = style;
+}
+
+function playBassNote(midiNote, time, duration, vel) {
+  if (bassStyle === 'off') return;
+  const ctx = midiCtx;
+  if (!ctx || !midiGainNode) return;
+  const v = (vel / 127) * (bassVol / 127);
+
+  if (playMode === 'midi' || playMode === 'both') {
+    if (midiOutPort) {
+      const delayMs = Math.max(0, (time - ctx.currentTime) * 1000);
+      const durMs = duration * 1000;
+      setTimeout(() => {
+        sendMidiNoteOn(midiNote, vel, 2); // ch2 for bass
+        setTimeout(() => sendMidiNoteOff(midiNote, 2), durMs - 20);
+      }, delayMs);
+    }
+  }
+
+  if (playMode === 'internal' || playMode === 'both') {
+    const osc = ctx.createOscillator();
+    const env = ctx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.value = 440 * Math.pow(2, (midiNote - 69) / 12);
+    // Bass filter
+    const filt = ctx.createBiquadFilter();
+    filt.type = 'lowpass'; filt.frequency.value = 500;
+    env.gain.setValueAtTime(0, time);
+    env.gain.linearRampToValueAtTime(v * 0.7, time + 0.008);
+    env.gain.setValueAtTime(v * 0.5, time + duration * 0.7);
+    env.gain.linearRampToValueAtTime(0, time + duration);
+    osc.connect(filt); filt.connect(env); env.connect(midiGainNode);
+    osc.start(time); osc.stop(time + duration + 0.02);
+  }
+}
+
+function chordRootMidi(chordName, oct) {
+  const noteMap = {C:0,'C#':1,Db:1,D:2,'D#':3,Eb:3,E:4,F:5,'F#':6,Gb:6,G:7,'G#':8,Ab:8,A:9,'A#':10,Bb:10,B:11};
+  const match = chordName && chordName.match(/^([A-G][b#]?)/);
+  if (!match) return 12 * (oct + 1); // C
+  return 12 * (oct + 1) + (noteMap[match[1]] || 0);
+}
+
+function scheduleBassForStep(chordName, step, beatsPerBar, stepDur, time) {
+  if (bassStyle === 'off') return;
+  if (!chordName || chordName === '—') return;
+  const oct = bassOct || 2;
+  const root = chordRootMidi(chordName, oct);
+  const fifth = root + 7;
+  const octUp = root + 12;
+  const vel = Math.round(bassVol * 0.85);
+  const qDur = stepDur * 4; // quarter note duration
+
+  switch (bassStyle) {
+    case 'root':
+      // One note per bar (on beat 1)
+      if (step === 0) playBassNote(root, time, qDur * (beatsPerBar - 0.1), vel);
+      break;
+    case 'octave':
+      // Alternate root and octave on beats 1 and 3
+      if (step === 0) playBassNote(root, time, qDur * 0.9, vel);
+      if (step === 2) playBassNote(octUp, time, qDur * 0.9, vel);
+      break;
+    case 'walking':
+      // Quarter notes on each beat
+      if (step % 4 === 0) {
+        const walkNotes = [root, root+2, fifth, root+9];
+        const beat = step / 4;
+        playBassNote(walkNotes[beat % walkNotes.length], time, qDur * 0.85, vel);
+      }
+      break;
+    case 'arpeggio':
+      // 8th note arpeggio
+      if (step % 2 === 0) {
+        const arpNotes = [root, root+4, fifth, octUp, fifth, root+4];
+        playBassNote(arpNotes[(step/2) % arpNotes.length], time, stepDur * 1.8, vel);
+      }
+      break;
+    case 'riff':
+      // 1-5-8-5 pattern
+      if (step % 2 === 0) {
+        const riffNotes = [root, fifth, octUp, fifth];
+        playBassNote(riffNotes[(step/2) % riffNotes.length], time, stepDur * 1.8, vel);
+      }
+      break;
+    case 'reggae':
+      // Offbeat (beats 2 and 4 in 4/4)
+      if (step === 2 || step === 6 || step === 10 || step === 14) {
+        playBassNote(root, time, qDur * 0.7, vel);
+      }
+      break;
+    case 'funk':
+      // Syncopated funk pattern
+      if ([0,3,6,8,11,14].includes(step)) {
+        playBassNote(step % 6 === 0 ? root : fifth, time, stepDur * 1.5, vel);
+      }
+      break;
+  }
+}
+
+// ── Tabs ──
+function switchTab(n){
+  if (midiPlaying) midiStop();
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  const m={s:0,n:1,m:2};document.querySelectorAll('.tab-btn')[m[n]].classList.add('active');
+  document.getElementById('tab-'+n).classList.add('active');
+  if (n==='n') initMidiTab();
+  if (n==='m') initArrTab();
+}
+
+// ── Init ──
+function init(){
+  populateGKey();renderKS();renderGrids();renderProgSlots();renderSPS();
+  // Seed default
+  addPart('intro');addPart('vers');addPart('vers');addPart('refrang');
+  addPart('vers');addPart('refrang');addPart('brygga');addPart('refrang');addPart('outro');
+}
+
+// ── Keyboard shortcuts ──
+document.addEventListener('keydown', function(e) {
+  // Don't fire if typing in an input
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
+  if (e.code === 'Space') { e.preventDefault(); midiTogglePlay(); }
+  if (e.code === 'Escape') { midiStop(); }
+  if (e.code === 'KeyL') { document.getElementById('chk-loop').click(); }
+  if (e.code === 'KeyM') { document.getElementById('chk-metro').click(); }
+});
+
+document.addEventListener('DOMContentLoaded',init);
+document.getElementById('amod').addEventListener('click',function(e){if(e.target===this)closeModal();});
+</script>
+</body>
+</html>
