@@ -28,7 +28,7 @@ a{color:inherit}h1,h2,h3,p,ul{margin:0;padding:0;font-weight:400}
 #body{flex:1;min-height:0;overflow:hidden;font-size:var(--f,20px);line-height:1.27}
 #body h2{font-size:1.75em;line-height:1.02}
 #body h2 small{font-size:.52em;font-style:italic;white-space:nowrap}
-#pick{display:flex;flex-wrap:wrap;gap:0 1.1em;margin-bottom:.35em}#pick button{min-height:38px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}#pick button[aria-pressed=true]{color:var(--red);text-decoration:none}
+#pick{display:flex;flex-wrap:wrap;gap:0 1.1em;margin-bottom:.35em}#pick button{min-height:38px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}#pick .byt{font-style:italic}#pick button[aria-pressed=true]{color:var(--red);text-decoration:none}
 #body .say{min-height:5.2em}
 #msg{list-style:none;margin:.4em 0 0;padding:0}#msg button{display:grid;grid-template-columns:1.3em auto 1fr;gap:.3em;width:100%;padding:.28em .3em}#msg i{text-align:right;font-size:.88em;align-self:center}#msg .on{background:var(--lit)}#msg .todo{opacity:.55}
 #body .role{margin-top:.2em;font-style:italic;color:var(--red)}
@@ -48,7 +48,7 @@ a{color:inherit}h1,h2,h3,p,ul{margin:0;padding:0;font-weight:400}
 .room:hover rect{fill:#3b2918}.room:focus-visible rect{stroke:var(--pale);stroke-width:4}
 .room.on rect{fill:var(--lit)}.room.on text{fill:var(--ink)}.room.on .n{fill:var(--red)}.room.on .i{stroke:var(--ink)}
 .tube{fill:#0e0a07;stroke:var(--brass);stroke-width:2}
-#cap rect{fill:var(--pale);stroke:var(--red);stroke-width:2}#cap path{fill:none;stroke:var(--red);stroke-width:1.6}
+#cap rect{fill:var(--pale);stroke:var(--red);stroke-width:2}#cap path{fill:none;stroke:var(--red);stroke-width:1.6}#cap .x{stroke:#ff5a3c;stroke-width:6;stroke-linecap:round;visibility:hidden}#cap.lost .x{visibility:visible}#cap.away{visibility:hidden}.brick{fill:#8a3a22;stroke:#15100c;stroke-width:1.6}.gap{fill:#1b130d}.spark{fill:none;stroke:#ff8a5c;stroke-width:3;stroke-linecap:round}
 .wrap rect{fill:#dcc596;stroke:#21160d;stroke-width:1.4}.wrap text{font-size:17px;fill:var(--ink);text-anchor:middle}.wrap .new{fill:var(--lit)}
 .wrap .pdu{font-size:25px;fill:var(--pale);text-anchor:middle;font-style:italic}
 .who{font-size:20px;fill:var(--pale);text-anchor:middle}.state{font-size:19px;fill:var(--brass);text-anchor:middle}
@@ -140,7 +140,26 @@ const SAMTAL = {
     steg: [
       ['ARP request', 1, 'Vem har 192.168.1.20? Frågan går till alla i nätet, med MAC-adressen FF:FF:FF:FF:FF:FF.', 'Till alla', ['MAC = ?', 'MAC slutar på 20'], ['MAC = ?', 'Det är jag']],
       ['ARP reply', -1, 'Bara den som har adressen svarar: det är jag, min MAC-adress är AA:BB:CC:DD:EE:20.', 'Till en', ['MAC = ?', 'Det är jag'], ['MAC slutar på 20', 'Har svarat']],
-      ['Resultat', 0, 'Adressen sparas i ARP-tabellen. Nu kan ett ping skickas. Prova själv med arp -a i kommandotolken.', '', ['MAC slutar på 20', 'Har svarat']]] }
+      ['Resultat', 0, 'Adressen sparas i ARP-tabellen. Nu kan ett ping skickas. Prova själv med arp -a i kommandotolken.', '', ['MAC slutar på 20', 'Har svarat']]] },
+  // När det går fel. hinder ritas i röret. Sjunde fältet i ett steg = brevet kommer bort där.
+  tyst: { fel: true, namn: 'Ping utan svar', lager: 3, hinder: 'avbrott', vem: ['Din dator', 'Server långt bort'], start: ['192.168.1.10', '203.0.113.20'], lappar: [[2, 'MAC-adress'], [3, 'IP-adress']],
+    text: 'Du pingar en server i ett annat nät, men någonstans på vägen är det avbrott. Ingen talar om det för dig. Det enda du märker är tystnaden.',
+    steg: [
+      ['Echo request', 1, 'Paketet åker iväg som vanligt. Din dator vet inte att det är avbrott längre fram.', 'ICMP typ 8', ['Väntar på svar', '203.0.113.20'], ['Väntar på svar', 'Har inte hört något'], 'kabel'],
+      ['Väntan', 0, 'Stoppuret går. Efter några sekunder ger datorn upp och försöker igen.', '', ['Väntar på svar', 'Har inte hört något']],
+      ['Request timed out', 0, 'Ta reda på var det tar stopp. Pinga i tur och ordning 127.0.0.1, din router och sedan 8.8.8.8. Felet finns efter den sista som svarar.', '', ['Timed out', 'Har inte hört något']]] },
+  stangd: { fel: true, namn: 'Stängd port', lager: 4, vem: ['Klient', 'Server, port 8080'], start: ['CLOSED', 'Inget program lyssnar'], lappar: [[2, 'MAC-adress'], [3, 'IP-adress']],
+    text: 'Servern är igång, men inget program lyssnar på port 8080. Då får klienten ett snabbt och tydligt nej.',
+    steg: [
+      ['SYN', 1, 'Klienten vill öppna en förbindelse till port 8080. Brevet kommer fram till våning 4.', 'SYN 8080', ['SYN-SENT', 'Inget program lyssnar'], ['SYN-SENT', 'Ingen hemma']],
+      ['RST, ACK', -1, 'Servern svarar direkt med RST, reset. Det betyder: här finns inget att prata med.', 'RST, ACK', ['SYN-SENT', 'Ingen hemma'], ['CLOSED', 'Har sagt nej']],
+      ['Connection refused', 0, 'Ett snabbt nej är goda nyheter: nätet fungerar och servern lever. Kolla om programmet är startat och om du har rätt port.', '', ['CLOSED', 'Har sagt nej']]] },
+  mur: { fel: true, namn: 'Brandvägg', lager: 4, hinder: 'mur', vem: ['Klient', 'Server, port 443'], start: ['CLOSED', 'LISTEN'], lappar: [[2, 'MAC-adress'], [3, 'IP-adress']],
+    text: 'Programmet lyssnar, men en brandvägg släpper inte in dig. Många brandväggar slänger brevet utan att säga något, för att inte avslöja vad som finns bakom.',
+    steg: [
+      ['SYN', 1, 'Brevet når fram till servern, men brandväggen läser adress och port och slänger det.', 'SYN 100', ['SYN-SENT', 'LISTEN'], ['SYN-SENT', 'LISTEN, har inget hört'], 'mur'],
+      ['SYN igen', 1, 'Klienten tror att brevet kom bort och skickar det en gång till, efter längre och längre väntan.', 'SYN 100', ['SYN-SENT', 'LISTEN, har inget hört'], ['SYN-SENT', 'LISTEN, har inget hört'], 'mur'],
+      ['Connection timed out', 0, 'Jämför med stängd port: där kom ett snabbt nej, här bara tystnad. Lång väntan tyder på brandvägg, fel adress eller avbrott.', '', ['CLOSED', 'LISTEN, har inget hört']]] }
 };
 
 // ---- Ritningarna
@@ -157,7 +176,7 @@ ${ids.map((n) => rum(n)).join('')}${ids.map((n) => rum(n, 1)).join('')}
 <path class="l" d="M0 456H640"/><path class="l t" d="M6 468L18 456M40 468L52 456M74 468L86 456M108 468L120 456M142 468L154 456M176 468L188 456M276 468L288 456M310 468L322 456M344 468L356 456M430 468L442 456M464 468L476 456M498 468L510 456M532 468L544 456M566 468L578 456M600 468L612 456"/>
 <path class="tube" d="M227 84H245V487Q245 489 247 489H393Q395 489 395 487V84H413V499Q413 507 405 507H235Q227 507 227 499z"/>
 <text class="small" x="320" y="533">Kabel, fiber eller radio</text><g id="sides"></g><g id="wrap" class="wrap"></g>
-<g id="cap"><rect x="-13" y="-9" width="26" height="18" rx="2"/><path d="M-13 -8L0 3L13 -8"/></g></svg>`;
+<g id="cap"><rect x="-13" y="-9" width="26" height="18" rx="2"/><path d="M-13 -8L0 3L13 -8"/><path class="x" d="M-15 -15L15 15M15 -15L-15 15"/></g></svg>`;
 const STN = [[110, 110, 'M-26 30L0 -32L26 30M-15 4H15M0 -32V-42M-34 36Q0 46 34 36'], [330, 170, 'M-30 -18H10V-34H-30zM-16 -18V36H-4V-18M10 -30L30 -22'], [530, 110, 'M0 -32A32 32 0 1 0 0 32A32 32 0 1 0 0 -32M0 0L16 -20M-24 34L-30 42M24 34L30 42M0 -24V-32M24 0H32M-24 0H-32'], [470, 370, 'M-8 -34A25 25 0 1 0 -8 16A25 25 0 1 0 -8 -34M10 10L34 36M-20 -12A12 12 0 0 1 -8 -22'], [190, 400, 'M0 -34A34 34 0 1 0 0 34A34 34 0 1 0 0 -34M0 -22V0L15 10M0 -34V-28M34 0H28M0 34V28M-34 0H-28']];
 const KARTA = `<svg viewBox="0 0 640 545" role="group" aria-label="Fem steg längs en kabel"><path d="M110 110C180 210 250 210 330 170S470 50 530 110S600 320 470 370S290 340 190 400" fill="none" stroke="#c8944a" stroke-width="9" stroke-linecap="round"/><path d="M110 110C180 210 250 210 330 170S470 50 530 110S600 320 470 370S290 340 190 400" fill="none" stroke="#15100c" stroke-width="4" stroke-dasharray="2 12" stroke-linecap="round"/>
 ${BYGG.map((b, i) => `<g class="stop" data-k="${i + 1}" tabindex="0" role="button" aria-label="Steg ${i + 1}, ${b.namn}" transform="translate(${STN[i][0]} ${STN[i][1]})"><circle r="62"/><path class="i" d="${STN[i][2]}"/><text y="92" text-anchor="middle">${i + 1}. ${b.namn}</text></g>`).join('')}</svg>`;
@@ -185,7 +204,10 @@ const tand = (key) => document.querySelectorAll('[data-k]').forEach((e) => { e.c
 
 // ---- Samtalen: varje brev åker från sin våning i det ena huset till samma våning i det andra
 let ex = 'ping', nr = 0, spelar = false, vantar = 0, storlek = 0;
-const sidor = (lage) => { $('#sides').innerHTML = SAMTAL[ex].vem.map((v, i) => `<text class="who" x="${i ? 528 : 112}" y="490">${v}</text><text class="state" x="${i ? 528 : 112}" y="515">${lage[i]}</text>`).join(''); };
+const sidor = (lage) => { $('#sides').innerHTML = SAMTAL[ex].vem.map((v, i) => `<text class="who" x="${i ? 528 : 112}" y="490">${v}</text><text class="state" x="${i ? 528 : 112}" y="515">${lage[i]}</text>`).join('') + (HINDER[SAMTAL[ex].hinder] || ''); };
+const HINDER = { avbrott: '<rect class="gap" x="308" y="485" width="24" height="26"/><path class="spark" d="M303 491L311 496L303 502M337 491L329 496L337 502"/>',
+  mur: `<g transform="translate(384 ${yv(3) + H - 15})">${[0, 1, 2].map((v) => (v % 2 ? [[0, 10], [10, 20], [30, 10]] : [[0, 20], [20, 20]]).map(([x, w]) => `<rect class="brick" x="${x}" y="${v * 9}" width="${w}" height="9"/>`).join('')).join('')}</g>` };
+const bort = (s) => (s[6] === 'kabel' ? BOTTEN - TOPP + 62 : plats(2, 'u') + 2);
 const PDU = ['Bits', 'Bits', 'Frame', 'Packet', 'Segment', 'Data', 'Data', 'Data'];
 function kuvert(n, inre) {
   if (!inre) { $('#wrap').innerHTML = ''; return; } const S = SAMTAL[ex], L = n < 2 ? LAPP[1] : [...S.lappar.filter(([v]) => v >= n).map(([, x]) => x), inre];
@@ -195,11 +217,14 @@ function stanna() { spelar = false; clearTimeout(vantar); cancelAnimationFrame(r
 function visa(k, vidare) { // k = 0 är startläget, annars steg k
   const S = SAMTAL[ex]; clearTimeout(vantar); cancelAnimationFrame(raf); nr = k; spelar = !!vidare; const s = S.steg[k - 1]; let sist = -1;
   const ljus = (p, inre) => { const [n, u] = vaning(p); if (n + u === sist) return; sist = n + u; tand(n ? n + u : ''); kuvert(n, inre); };
-  if (!s || !s[1]) { const u = s ? (S.steg[k - 2][1] > 0 ? 'u' : '') : ''; pos = null; resa(plats(S.lager, u)); tand(S.lager + u); kuvert(S.lager, s ? '' : S.steg[0][3]); sidor(s ? s[4] : S.start); spelar = false; return text(); }
-  const fran = plats(S.lager, s[1] > 0 ? '' : 'u'), till = plats(S.lager, s[1] > 0 ? 'u' : ''); pos = null; sidor(s[4]); kuvert(S.lager, s[3]); text();
-  const c = $('#cap'); pos = fran; c.setAttribute('transform', `translate(${punkt(fran).join(' ')})`); ljus(fran, s[3]);
-  const fram = () => { ljus(till, s[3]); sidor(s[5]); if (spelar) vantar = setTimeout(() => visa(k + 1, true), 1900); };
-  vantar = setTimeout(() => resa(till, 3600, (p) => ljus(p, s[3]), fram), 900);
+  const c = $('#cap'); c.classList.remove('lost', 'away');
+  if (!s || !s[1]) { // ingen resa: starten, en väntan eller slutet
+    const f = S.steg.slice(0, Math.max(0, k - 1)).reverse().find((x) => x[1]), u = f && !f[6] && f[1] > 0 ? 'u' : ''; pos = null; resa(plats(S.lager, u)); c.classList.toggle('away', !!f?.[6]); tand(S.lager + u); kuvert(S.lager, s ? '' : S.steg[0][3]); sidor(s ? s[4] : S.start);
+    spelar = !!(s && vidare && k < S.steg.length); if (spelar) vantar = setTimeout(() => visa(k + 1, true), 4200); return text(); }
+  const fran = plats(S.lager, s[1] > 0 ? '' : 'u'), till = s[6] ? bort(s) : plats(S.lager, s[1] > 0 ? 'u' : ''), hela = Math.abs(plats(S.lager, 'u') - plats(S.lager, '')); sidor(s[4]); text();
+  pos = fran; c.setAttribute('transform', `translate(${punkt(fran).join(' ')})`); ljus(fran, s[3]);
+  const fram = () => { ljus(till, s[3]); c.classList.toggle('lost', !!s[6]); sidor(s[5]); if (spelar) vantar = setTimeout(() => visa(k + 1, true), s[6] ? 2600 : 1900); };
+  vantar = setTimeout(() => resa(till, 3600 * Math.abs(till - fran) / hela, (p) => ljus(p, s[3]), fram), 900);
 }
 function styr() {
   const n = SAMTAL[ex].steg.length, w = $('#where'); w.disabled = false; w.className = 'play'; w.textContent = spelar ? 'Pausa' : nr === n ? 'Spela igen' : 'Spela'; w.onclick = () => { if (spelar) { stanna(); styr(); } else visa(nr === n ? 1 : Math.max(1, nr), true); };
@@ -207,7 +232,7 @@ function styr() {
 }
 function samtalstext() {
   const B = $('#body'), S = SAMTAL[ex], rita = (k) => {
-    const p = el('div'); p.id = 'pick'; Object.entries(SAMTAL).forEach(([id, s]) => { const b = el('button', '', s.namn); b.setAttribute('aria-pressed', id === ex); b.onclick = () => { location.hash = 'samtal/' + id; }; p.append(b); });
+    const p = el('div'); p.id = 'pick'; Object.entries(SAMTAL).filter(([, s]) => !s.fel === !S.fel).forEach(([id, s]) => { const b = el('button', '', s.namn); b.setAttribute('aria-pressed', id === ex); b.onclick = () => { location.hash = 'samtal/' + id; }; p.append(b); }); const v = el('button', 'byt', S.fel ? 'När det fungerar' : 'När det går fel'); v.onclick = () => { location.hash = 'samtal/' + (S.fel ? 'ping' : 'tyst'); }; p.append(v);
     const u = el('ol'); u.id = 'msg'; S.steg.forEach((s, i) => { const b = el('button', i + 1 === k ? 'on' : i + 1 > k ? 'todo' : ''); b.append(el('span', '', i + 1), el('span', '', s[0]), el('i', '', s[1] > 0 ? 'till ' + S.vem[1] : s[1] < 0 ? 'till ' + S.vem[0] : '')); b.onclick = () => visa(i + 1); const l = el('li'); l.append(b); u.append(l); });
     B.replaceChildren(p, el('p', 'say', k ? S.steg[k - 1][2] : S.text), u); };
   // Samma textstorlek i alla steg, så att inget hoppar
@@ -216,7 +241,7 @@ function samtalstext() {
 }
 const lista = (rader) => { const u = el('ul'); rader.forEach((r) => u.append(el('li', '', r))); return u; };
 function go(m, i) { location.hash = m === 'bygg' ? 'bygg/' + (i + 1) : 'lager/' + RESA[i][0] + (RESA[i][1] ? '/upp' : ''); }
-const DELAR = { lager: ['De sju lagren', 'Ingångar till nätverk', 'Följ ett brev genom husets sju våningar, ut i kabeln och upp på andra sidan.'], samtal: ['Skicka något', 'Så pratar datorer', 'Fyra vanliga samtal. Titta hur högt upp i huset breven går.'], bygg: ['Bygg ett nät', 'Så byggs ett nät', 'Samma fem steg, oavsett om nätet är till en lägenhet eller en skola.'] };
+const DELAR = { lager: ['De sju lagren', 'Ingångar till nätverk', 'Följ ett brev genom husets sju våningar, ut i kabeln och upp på andra sidan.'], samtal: ['Skicka något', 'Så pratar datorer', 'Följ vanliga samtal mellan datorer, både när de fungerar och när de går fel.'], bygg: ['Bygg ett nät', 'Så byggs ett nät', 'Samma fem steg, oavsett om nätet är till en lägenhet eller en skola.'] };
 function route() {
   const [a, b, c] = location.hash.slice(1).split('/'), m = a === 'bygg' || a === 'samtal' ? a : 'lager'; stanna();
   at = m === 'bygg' ? Math.min(4, Math.max(0, (parseInt(b) || 1) - 1)) : Math.max(0, RESA.findIndex(([n, u]) => n === parseInt(b) && u === (c === 'upp' ? 'u' : ''))); andra = false;
