@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sällskapsspel</title>
+<meta name="description" content="Sällskapsspel på stor skärm med mobilerna som händer. Fia och Plump, utan konto eller app.">
+<style>
+@font-face{font-family:"IM Fell English";src:url(../fia/fell.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"IM Fell English";font-style:italic;src:url(../fia/fell-kursiv.woff2) format("woff2");font-display:swap}
+:root{
+  color-scheme:dark;
+  --dark:#15100c; --tan:#cbb08a; --pale:#ecd9b4; --paper:#bfa67c; --ink:#21160d; --brass:#c8944a; --vin:#6b2115;
+  --s0:#c24a33; --s1:#dba63f; --s2:#5aa88c; --s3:#6288c4; --s4:#a77bb5;
+  --massing:var(--brass); --bra:#8fc49a; --fel:#f0a080; --kant:#5b4329; --skiva:#2a1d12; --dov:var(--tan); --text:var(--pale);
+  --bok:"IM Fell English",Georgia,serif;
+  --blad:#c4ab80 linear-gradient(100deg,rgba(255,236,190,.38),rgba(90,58,24,.24));
+  --riv:polygon(0 1.5%,22% 0,58% 1%,100% 0,99.4% 46%,100% 99%,71% 100%,34% 98.8%,.6% 100%,0 62%);
+}
+*{box-sizing:border-box;margin:0}
+html,body{min-height:100%}
+body{background:var(--dark) radial-gradient(circle at 50% 35%,#3a2717,#15100c 75%) fixed;color:var(--pale);font:1.125rem/1.35 var(--bok);-webkit-text-size-adjust:100%;overflow-wrap:break-word;-webkit-tap-highlight-color:transparent}
+h1,h2,.kod{font-weight:400;line-height:1.08;text-wrap:balance}
+h1{font-size:clamp(2.2rem,5vw,3.6rem)} h2{font-size:1.5rem} b{font-weight:400}
+p{max-width:56ch}
+.dov{color:var(--tan)}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:4px}
+[hidden]{display:none!important}
+button,input{font:inherit;color:inherit}
+button{min-height:48px;padding:.45rem 1.1rem .55rem;border:1px solid #7d5f3a;border-radius:3px;background:rgba(21,16,12,.72);cursor:pointer;touch-action:manipulation;text-align:center}
+button:hover:not(:disabled){border-color:var(--pale)}
+button:active:not(:disabled){transform:translateY(2px)}
+button:disabled{opacity:.55;cursor:default}
+button.stor{background:var(--vin);border-color:#a5492f;color:#f6e6c4;font-size:1.3rem;min-height:56px}
+button.stor:hover:not(:disabled){background:#7d2a1b}
+:focus-visible{outline:2px solid var(--pale);outline-offset:3px}
+input[type=text]{width:100%;min-height:52px;padding:.5rem .9rem;border-radius:3px;border:1px solid #93744a;background:#e0c999;color:var(--ink);font-size:1.3rem}
+label{display:block;margin-bottom:.35rem}
+.mitt{position:relative;width:min(100%,34rem);margin-inline:auto;padding:max(1.4rem,env(safe-area-inset-top)) 1.25rem 3rem;display:grid;gap:1.5rem}
+.stapel{display:grid;gap:.75rem}
+.rad{display:flex;gap:.75rem;flex-wrap:wrap;align-items:center}
+.qr{background:#fffaf0;overflow:hidden;width:min(100%,50vh,27rem);aspect-ratio:1;box-shadow:0 14px 40px rgba(0,0,0,.6)}
+.qr.vantar{background:none;border:1px dashed var(--tan);box-shadow:none;display:grid;place-items:center;padding:1.5rem;text-align:center}
+.qr svg{display:block;width:100%;height:100%}
+.kod{font-size:clamp(2.6rem,7vw,4.6rem);letter-spacing:.14em;color:var(--pale)}
+.varning{border:1px solid var(--fel);background:rgba(21,16,12,.75);padding:.7rem 1rem;color:var(--fel)}
+.beta{display:inline-block;font-size:1.05rem;letter-spacing:0;color:var(--brass);border:1.5px solid var(--brass);border-radius:3px;padding:.1rem .5rem .2rem;vertical-align:middle;transform:rotate(-3deg)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+#grain,#gears{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
+body.spelar #gears{opacity:.3}
+#mitt{position:absolute}
+.figur{width:1.7em;height:2.2em;flex:none;display:block;overflow:visible}
+.blad{background:var(--blad);color:var(--ink);clip-path:var(--riv)}
+.skugga{filter:drop-shadow(0 8px 14px rgba(0,0,0,.5))}
+.omslag{width:min(78%,20rem);margin:0 auto -.6rem;display:block;aspect-ratio:760/561}
+/* Lobby */
+.lobby{min-height:100vh;padding:clamp(1.25rem,3vw,3rem);display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:clamp(1.5rem,4vw,4rem);align-content:start}
+.lobby section{align-content:start}
+.platser{list-style:none;padding:0;display:grid;gap:.5rem;max-width:36rem}
+.platser li{display:flex;align-items:center;gap:.8rem;min-height:3.7rem;padding:.3rem .8rem .3rem 1rem;font-size:1.35rem}
+.platser li.blad button{background:none;border:0;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;padding-inline:.5rem}
+.platser span{flex:1;min-width:0}
+.platser li.ledig{border:1px dashed #7d5f3a;color:var(--tan);background:rgba(21,16,12,.45)}
+.platser button{min-height:44px;font-size:1.05rem}
+fieldset{border:0;padding:0} legend{padding:0;margin-bottom:.4rem}
+.valj{display:flex;gap:.5rem;flex-wrap:wrap}
+.valj button[aria-pressed=true]{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+/* Spelbord */
+.bord{height:100vh;height:100dvh;display:grid;grid-template-columns:auto minmax(15rem,1fr);gap:clamp(1rem,2.4vw,2.5rem);padding:clamp(.4rem,1.2vw,1rem) clamp(.6rem,2vw,2rem) clamp(.4rem,1.2vw,1rem) clamp(.4rem,1.2vw,1rem);overflow:hidden}
+.plan{position:relative;height:100%;aspect-ratio:1;min-height:0;max-width:68vw;max-height:68vw;align-self:center}
+.plan>svg,#mplan>svg{display:block;width:100%;height:100%;overflow:visible}
+.sida{display:flex;flex-direction:column;gap:clamp(.6rem,1.8vh,1.4rem);min-height:0;min-width:0;padding-block:.5rem}
+.tur{display:flex;align-items:center;gap:1rem}
+.namnlapp{flex:1;min-width:0;display:flex;align-items:center;gap:.7rem;padding:.7rem 1.1rem .8rem .9rem}
+.namnlapp .figur{font-size:clamp(1.5rem,2.6vw,2.4rem)}
+.namnlapp h1{font-size:clamp(1.6rem,3.2vw,3rem)} .namnlapp p{font-style:italic;font-size:clamp(1rem,1.4vw,1.3rem)}
+.stallning{list-style:none;padding:0;display:grid}
+.stallning li{display:flex;align-items:center;gap:.7rem;padding:.3rem .6rem .35rem;font-size:clamp(1.1rem,1.7vw,1.55rem);border-bottom:1px solid rgba(200,148,74,.28)}
+.stallning li.nu{background:linear-gradient(90deg,rgba(200,148,74,.28),transparent)}
+.stallning .figur{font-size:.85em}
+.stallning b{flex:1;min-width:0}
+.stallning small{color:var(--tan);font-size:.85em;white-space:nowrap}
+.stallning button{min-height:42px;padding:.1rem .7rem .2rem;font-size:1rem}
+.logg{list-style:none;padding:0;display:grid;gap:.25rem;font-size:clamp(1.05rem,1.5vw,1.35rem);font-style:italic;color:var(--tan);min-height:0;overflow:hidden;flex:1;align-content:start}
+.logg li:first-child{color:var(--pale);font-size:1.15em}
+.fot{display:flex;gap:.4rem 1rem;align-items:center;flex-wrap:wrap;color:var(--tan);font-size:1.05rem}
+.fot span{margin-right:auto} .fot b{letter-spacing:.1em;color:var(--pale)}
+.fot button{border:0;background:none;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;padding-inline:.2rem;min-height:44px}
+@media (max-aspect-ratio:1/1){
+  .bord{height:auto;min-height:100vh;grid-template-columns:minmax(0,1fr);overflow:visible}
+  .plan{width:100%;height:auto;max-width:none;max-height:none}
+}
+/* Tärningen */
+.tarning{--t:clamp(5rem,9vw,8rem);width:var(--t);height:var(--t);flex:none;display:grid;place-items:center;perspective:calc(var(--t)*5)}
+.kub{--a:calc(var(--t)*.6);position:relative;width:var(--a);height:var(--a);transform-style:preserve-3d;transition:transform .88s cubic-bezier(.16,.72,.28,1)}
+.kub i{position:absolute;inset:0;border-radius:13%;background:#efe0bd;border:1px solid #6e5433;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:12%;backface-visibility:hidden}
+.kub i:nth-child(2n){background:#dcc899}.kub i:nth-child(3n){background:#cdb684}
+.kub i::after{content:"";position:absolute;inset:0;border-radius:inherit;background:repeating-linear-gradient(115deg,transparent 0 5px,rgba(80,50,20,.1) 5px 6px)}
+.kub u{width:76%;aspect-ratio:1;border-radius:50%;background:#21160d;place-self:center}
+.kast .kub{animation:none}
+.kast{animation:kast .88s cubic-bezier(.3,.1,.4,1)}
+@keyframes kast{0%{translate:0 0}18%{translate:-6% -46%}42%{translate:4% 6%}58%{translate:3% -17%}74%{translate:1% 3%}86%{translate:0 -4%}100%{translate:0 0}}
+.vilar{opacity:.45}
+/* Spelat kort och diplom */
+.visat{position:absolute;left:50%;top:50%;width:clamp(9rem,26%,15rem);aspect-ratio:5/7;margin:0;translate:-50% -50%;padding:1rem;display:grid;justify-items:center;align-content:center;gap:.5rem;text-align:center;font-size:clamp(1.3rem,2.4vw,2.2rem);animation:visa 1.3s ease both;pointer-events:none}
+.visat svg{width:70%} .visat small{font-size:.6em;font-style:italic}
+@keyframes visa{0%{opacity:0;transform:translateY(40%) rotateY(110deg) rotate(-8deg)}28%,76%{opacity:1;transform:rotate(-2deg)}100%{opacity:0;transform:translateY(-16%) scale(.92)}}
+.diplom{position:absolute;left:50%;top:50%;translate:-50% -50%;width:min(74%,34rem);padding:clamp(1.2rem,3.5vw,3rem) clamp(1.2rem,3vw,2.6rem);text-align:center;display:grid;justify-items:center;gap:.5rem;font-size:clamp(1rem,1.7vw,1.5rem);animation:fram .5s ease both}
+.diplom h2{font-size:clamp(2.2rem,5.4vw,4.8rem)} .diplom .figur{font-size:clamp(1.8rem,3.4vw,3.2rem)}
+.diplom em{font-style:normal;margin-top:.6rem;font-size:1.25em;color:var(--vin);border:3px double var(--vin);border-radius:4px;padding:.15em .7em .3em;animation:stampel .35s .7s cubic-bezier(.5,0,1,.6) both;transform:rotate(-5deg)}
+@keyframes fram{from{opacity:0;transform:scale(.9) rotate(2deg)}}
+@keyframes stampel{from{opacity:0;transform:rotate(-14deg) scale(3)}to{opacity:1;transform:rotate(-5deg)}}
+/* Mobil */
+.hand{width:min(100%,30rem);margin-inline:auto;padding:max(.9rem,env(safe-area-inset-top)) 1rem max(1.5rem,env(safe-area-inset-bottom));display:grid;gap:1rem;align-content:start}
+.jag{display:flex;align-items:center;gap:.5rem;font-size:1.25rem}
+.jag span{flex:1;min-width:0} .jag small{color:var(--tan);font-size:1.05rem}
+.nu-ruta h1{font-size:2.4rem} .nu-ruta p{font-style:italic;color:var(--tan);font-size:1.15rem;min-height:1.4em}
+#bricka{display:grid;justify-items:center;align-content:center;gap:0;width:100%;min-height:9.5rem;padding:.4rem;border:0;border-radius:6px;color:var(--pale);opacity:1;
+  background:radial-gradient(ellipse at 50% 42%,#4d3220,#24160d 78%);box-shadow:inset 0 0 0 2px #7d5f3a,inset 0 0 0 7px #2b1a0e,inset 0 0 0 8px rgba(200,148,74,.5),inset 0 8px 30px rgba(0,0,0,.7)}
+#bricka .tarning{--t:7.4rem}
+#bricka.slå{background:radial-gradient(ellipse at 50% 42%,#8a3220,#3c120b 80%);animation:gloda 1.8s ease-in-out infinite}
+#bricka span{font-size:1.5rem;padding-bottom:.6rem;margin-top:-.5rem}
+@keyframes gloda{50%{filter:brightness(1.22)}}
+.drag{display:grid;gap:.55rem}
+.drag button{display:flex;align-items:center;gap:.8rem;text-align:left;min-height:3.9rem;width:100%;font-size:1.2rem;border:0;padding:.3rem 1rem .4rem .8rem}
+.drag button.ut{justify-content:center;border:1px solid #7d5f3a}
+.drag button.blad:disabled{opacity:.7}
+.kort{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}
+.kort button{display:grid;grid-template-columns:2.7rem 1fr;align-items:center;gap:.25rem .6rem;align-content:start;text-align:left;border:0;padding:.9rem .9rem 1rem;min-height:9.6rem;color:var(--ink);opacity:1;border-radius:0}
+.kort button:disabled{background:#8d7957 linear-gradient(100deg,rgba(255,236,190,.14),rgba(60,38,16,.2))}
+.kort button:not(:disabled){rotate:-1deg}.kort button:nth-child(2n):not(:disabled){rotate:1deg}
+.kort svg{width:2.7rem} .kort b{font-size:1.35rem} .kort small{grid-column:1/-1;font-size:1.02rem;line-height:1.2}
+.kort i{grid-column:1/-1;justify-self:start;font-style:normal;font-size:.98rem;color:#5a170d;border:1.5px solid #5a170d;border-radius:3px;padding:0 .45em .12em;transform:rotate(-2deg);align-self:end}
+.kort button:disabled i{color:#2c1a0e;border-color:#2c1a0e}
+#mplan{width:calc(100% + 1rem);margin-inline:-.5rem;aspect-ratio:1}
+
+.kortet{aspect-ratio:5/7;background:#f0e0ba linear-gradient(120deg,#f8ebca,#dcc592);border-radius:6%/4.3%;box-shadow:0 0 0 1px #6e5433,0 3px 8px rgba(0,0,0,.5);overflow:hidden}
+.kortet svg{display:block;width:100%;height:100%}
+.baksida{background:#5b1c10 radial-gradient(circle,#7a2a18,#47140b)}
+.plump{width:1.5em;height:1.5em;display:inline-block;vertical-align:middle;overflow:visible}
+/* Bordet */
+.plan{overflow:visible}
+.plan>svg{position:absolute;inset:0}
+.lykta{position:absolute;inset:3.5%;border-radius:50%;overflow:hidden;pointer-events:none}
+.lykta i{position:absolute;left:-50%;top:-50%;width:200%;height:200%;background:radial-gradient(circle,rgba(255,196,110,.26),rgba(255,180,90,.05) 26%,rgba(8,4,2,.1) 38%,rgba(8,4,2,.48) 62%);transition:transform .8s ease-in-out}
+.skylt{position:absolute;translate:-50% -50%;width:27%;filter:drop-shadow(0 6px 10px rgba(0,0,0,.55));transition:scale .3s}
+.skylt>div{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:0 .4em;padding:.4em .8em .5em .6em;font-size:clamp(1rem,1.75vw,1.6rem);line-height:1.1}
+.skylt .figur{font-size:.95em;grid-row:1/3}
+.skylt b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .skylt .po{font-size:1.1em}
+.skylt small{grid-column:2/4;font-size:.84em;white-space:nowrap;display:flex;align-items:center;gap:.28em;min-height:1.35em}
+.skylt.nu{scale:1.08}.skylt.nu>div{background:#ead7a8 linear-gradient(100deg,#f6e8c2,#d9bd85)}
+.skylt .giv{position:absolute;right:-.4em;top:-.9em;font-size:clamp(.85rem,1.2vw,1.05rem);background:var(--vin);color:#f6e6c4;padding:0 .5em .15em;border-radius:3px;rotate:4deg}
+.stick{display:inline-block;width:.62em;height:.86em;border:1.5px solid currentColor;border-radius:2px}.stick.tagen{background:currentColor}.stick.over{background:#8f2413;border-color:#8f2413;rotate:14deg}
+.lagd{position:absolute;width:13.5%;translate:-50% -50%;transition:left .42s cubic-bezier(.2,.7,.3,1),top .42s cubic-bezier(.2,.7,.3,1),transform .42s cubic-bezier(.2,.7,.3,1),opacity .3s .15s}
+.lagd.vann{box-shadow:0 0 0 3px #ffd98c,0 0 26px #ffc261;z-index:4}
+.mitten{position:absolute;left:50%;top:50%;translate:-50% -50%;width:34%;text-align:center;font-size:clamp(1.2rem,2.3vw,2.1rem);line-height:1.15;color:var(--pale);text-shadow:0 2px 8px #000}
+.mitten small{display:block;font-style:italic;color:var(--tan);font-size:.75em}
+/* Protokollet */
+.protokoll{position:absolute;left:50%;top:50%;translate:-50% -50%;width:min(86%,44rem);max-height:96%;padding:clamp(1rem,2.6vw,2.2rem);z-index:6;animation:fram .45s ease both;font-size:clamp(1rem,1.7vw,1.5rem);overflow:hidden}
+.protokoll h2{font-size:1.7em;text-align:center;margin-bottom:.2em}
+table{width:100%;border-collapse:collapse;table-layout:fixed;text-align:center}
+th{font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-bottom:2px solid #4a2f16;padding:.1em .15em .25em}
+td{border-bottom:1px solid rgba(74,47,22,.35);padding:.06em;height:1.75em;line-height:1}
+th:first-child,td:first-child{width:4.6em;font-style:italic;font-size:.85em}
+tr.summa td{border-bottom:0;border-top:2px solid #4a2f16;font-size:1.2em;padding-top:.25em}
+td s{text-decoration:none;opacity:.6;font-size:.72em;margin-left:.3em}
+.ny .plump{animation:plask .32s cubic-bezier(.2,1.5,.4,1) both;animation-delay:calc(.5s + var(--i)*.22s)}
+@keyframes plask{from{opacity:0;transform:scale(0)}50%{opacity:1;transform:scale(1.9)}}
+.protokoll .rad{justify-content:center;margin-top:.8em}
+.budrad{font-size:clamp(1.1rem,1.7vw,1.5rem)}
+/* Mobilen */
+#mhand{display:grid;gap:.5rem;justify-content:center;touch-action:manipulation}
+#mhand button{border:0;padding:0;min-height:0;background:none;transition:translate .16s,rotate .16s;border-radius:6px}
+#mhand button:disabled{opacity:1;cursor:default}
+#mhand button.nej .kortet{filter:brightness(.56) saturate(.7)}
+#mhand button.vald{translate:0 -10px;rotate:-2deg}#mhand button.vald .kortet{box-shadow:0 0 0 3px #ffd98c,0 8px 18px rgba(0,0,0,.6)}
+.siffror{display:grid;gap:.5rem}
+.siffror button{font-size:1.6rem;min-height:3.5rem;padding:0 0 .2rem;background:var(--paper);color:var(--ink);border-color:var(--paper)}
+.siffror button[aria-pressed=true]{background:var(--vin);color:#f6e6c4;border-color:#e0a080}
+.siffror button:disabled{text-decoration:line-through;text-decoration-thickness:2px;background:#6f5d40}
+#mbord{display:flex;gap:.5rem;justify-content:center;min-height:0}
+#mbord>div{width:min(18%,4.6rem);text-align:center;font-size:1rem;line-height:1.1}#mbord span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:.25rem}
+#mbord .vann .kortet{box-shadow:0 0 0 3px #ffd98c}
+.minbud{display:flex;gap:.35em;align-items:center;font-size:1.2rem}
+#mtabell{padding:1rem .9rem 1.2rem;font-size:1.1rem}
+.val3 button.stor{width:100%}
+.po,td,.siffror,.stallning li>span{font-family:Baskerville,"Times New Roman",Tinos,serif}td:first-child{font-family:inherit}
+.valpar{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:1.2rem 2rem}
+.skylt em,.minbud em{font-style:normal;font-family:Baskerville,"Times New Roman",Tinos,serif}
+.nyckel{max-width:none;text-align:center;font-style:italic;font-size:max(.95rem,.75em);margin-top:.4em}
+
+main{width:min(100%,66rem);margin-inline:auto;padding:max(1.2rem,env(safe-area-inset-top)) 1.25rem 3rem;display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(1.2rem,3vw,2rem)}
+.askar{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr));gap:clamp(1rem,2.5vw,2rem);list-style:none;padding:0}
+.ask{display:block;text-decoration:none;filter:drop-shadow(0 12px 20px rgba(0,0,0,.55));transition:transform .2s}
+.ask:hover{transform:translateY(-4px) rotate(-.5deg)}
+.ask>div{height:100%;padding:1.2rem 1.5rem 1.6rem;display:grid;grid-template-rows:auto auto 1fr auto;gap:.5rem}
+.ask h2{font-size:2.3rem} .ask p{line-height:1.25} .ask small{font-style:italic;font-size:1.05rem}
+.bild{height:10.5rem;display:flex;justify-content:center;align-items:center;margin-bottom:.3rem}
+.bild .figur{font-size:clamp(2.5rem,10.5vw,3.5rem);margin-inline:-.1em}.bild .figur:nth-child(2n){translate:0 .18em}
+.bild .kortet{width:clamp(4.4rem,20vw,5.6rem);margin-inline:-.75rem}.bild .kortet:nth-child(1){rotate:-13deg;translate:0 .4rem}.bild .kortet:nth-child(3){rotate:13deg;translate:0 .4rem}
+.bild .plump{width:4.6rem;height:4.6rem;margin-left:1rem;align-self:flex-end}
+</style>
+</head>
+<body>
+<main>
+<p><a href="../#spel">Tillbaka till skrivbordet</a></p>
+<div class="stapel"><h1>Sällskapsspel <span class="beta">Beta</span></h1><p>En skärm är bordet och mobilerna är era händer. Öppna spelet på en iPad eller dator, så skannar de andra in sig med mobilen. Inget konto, ingen app.</p></div>
+<ul class="askar">
+<li><a class="ask" href="../fia/"><div class="blad"><div class="bild" id="b-fia" aria-hidden="true"></div><h2>Fia</h2><p>Knuffas som förr, eller smyg in hemliga kort och fällor.</p><small>2 till 4 spelare</small></div></a></li>
+<li><a class="ask" href="../plump/"><div class="blad"><div class="bild" id="b-plump" aria-hidden="true"></div><h2>Plump</h2><p>Gissa hur många stick du tar. Missar du blir det bläck i protokollet.</p><small>2 till 5 spelare</small></div></a></li>
+</ul>
+<p class="dov">Är ni för få går det att fylla på med datorspelare. Läs mer om <a href="../fia/guide/">hur ni spelar tillsammans</a>, eller <a href="../fia/test/">testa era enheter</a> om anslutningen krånglar.</p>
+</main>
+<script>
+// Reglerna för Plump, utan skärm och nätverk. Körs bara hos värden.
+const Plump = (() => {
+  const ORDER = [0, 2, 1, 3, 4], rnd = n => crypto.getRandomValues(new Uint32Array(1))[0] % n;
+  const LANGD = { kort: [5, 4, 3, 2, 1, 2, 3, 4, 5], ner: [10, 9, 8, 7, 6, 5, 4, 3, 2, 1], helt: [10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10] };
+  const suit = c => c / 13 | 0, rank = c => c % 13;
+  const SUIT = ['spader', 'hjärter', 'klöver', 'ruter'], RANK = ['tvåa', 'trea', 'fyra', 'femma', 'sexa', 'sjua', 'åtta', 'nia', 'tia', 'knekt', 'dam', 'kung', 'ess'];
+  const cardName = c => SUIT[suit(c)] + ' ' + RANK[rank(c)];
+  const create = () => ({ started: false, len: 'kort', sim: true, players: [], r: -1, dealer: 0, turn: null, phase: 'lobby', trick: [], winner: null, seq: 0, ev: null });
+  function addPlayer(S, { name, token = null, bot = false }) {
+    if (S.started || S.players.length >= 5) return null;
+    const pl = { seat: ORDER.find(s => !S.players.some(p => p.seat === s)), name, token, bot, auto: false, online: !bot, hand: [], bid: null, won: 0, score: 0, rows: [] };
+    S.players.push(pl); return pl;
+  }
+  const P = (S, seat) => S.players.find(p => p.seat === seat), at = (S, i) => S.players[(i % S.players.length + S.players.length) % S.players.length], idx = (S, seat) => S.players.findIndex(p => p.seat === seat);
+  const n = S => LANGD[S.len][S.r], sum = S => S.players.reduce((a, p) => a + (p.bid ?? 0), 0);
+  const mark = (S, ev) => { S.seq++; S.ev = { ...ev, seq: S.seq }; return true; };
+  function start(S) {
+    if (S.players.length < 2) return false;
+    Object.assign(S, { started: true, r: -1, dealer: rnd(S.players.length), winner: null });
+    for (const p of S.players) { p.score = 0; p.rows = []; }
+    return deal(S);
+  }
+  function deal(S) {
+    S.r++; if (S.r) S.dealer = (S.dealer + 1) % S.players.length;
+    const d = [...Array(52).keys()]; for (let i = 51; i > 0; i--) { const j = rnd(i + 1); [d[i], d[j]] = [d[j], d[i]]; }
+    for (const p of S.players) { p.hand = d.splice(0, n(S)).sort((a, b) => a - b); p.bid = null; p.won = 0; }
+    Object.assign(S, { phase: 'bid', seen: [], trick: [], turn: S.sim ? null : at(S, S.dealer + 1).seat });
+    return mark(S, { do: 'deal', from: at(S, S.dealer).seat, n: n(S) });
+  }
+  // Talet den sista får inte bjuda, för då går buden jämnt ut
+  function banned(S, seat) {
+    if (S.phase === 'rebid') return n(S) - sum(S);
+    return S.phase === 'bid' && !S.sim && S.players.every(p => p.seat === seat || p.bid !== null) ? n(S) - sum(S) : null;
+  }
+  const pending = S => !S.started ? [] : S.phase === 'bid' && S.sim ? S.players.filter(p => p.bid === null).map(p => p.seat) : ['bid', 'rebid', 'play'].includes(S.phase) ? [S.turn] : [];
+  const legal = (S, p) => { if (!S.trick.length) return p.hand.slice(); const f = p.hand.filter(c => suit(c) === suit(S.trick[0].c)); return f.length ? f : p.hand.slice(); };
+  const best = t => t.reduce((b, x) => suit(x.c) === suit(b.c) && rank(x.c) > rank(b.c) ? x : b);
+
+  function act(S, seat, a) {
+    const p = P(S, seat);
+    if (!p || !a || !pending(S).includes(seat)) return false;
+    if (a.do === 'bid') {
+      if (!['bid', 'rebid'].includes(S.phase) || a.r !== S.r || !Number.isInteger(a.v) || a.v < 0 || a.v > n(S) || a.v === banned(S, seat)) return false;
+      p.bid = a.v;
+      if (S.players.some(q => q.bid === null)) { if (!S.sim) S.turn = at(S, idx(S, seat) + 1).seat; return mark(S, { do: 'bid', seat }); }
+      if (sum(S) === n(S)) { const d = at(S, S.dealer), old = d.bid; d.bid = null; S.phase = 'rebid'; S.turn = d.seat; return mark(S, { do: 'even', seat: d.seat, old }); }
+      const top = Math.max(...S.players.map(q => q.bid)); let i = S.dealer + 1; while (at(S, i).bid !== top) i++;
+      S.phase = 'play'; S.turn = at(S, i).seat;
+      return mark(S, { do: 'bids', seat });
+    }
+    if (a.do === 'card') {
+      if (S.phase !== 'play' || !legal(S, p).includes(a.c)) return false;
+      p.hand.splice(p.hand.indexOf(a.c), 1); S.trick.push({ seat, c: a.c }); S.seen = [...(S.seen || []), a.c];
+      const ev = { do: 'card', seat, c: a.c, trick: S.trick.slice(), win: null, end: false };
+      if (S.trick.length < S.players.length) S.turn = at(S, idx(S, seat) + 1).seat;
+      else {
+        ev.win = best(S.trick).seat; P(S, ev.win).won++; S.trick = []; S.turn = ev.win;
+        if (!p.hand.length) {
+          ev.end = true; S.turn = null;
+          for (const q of S.players) { const pts = q.bid === q.won ? (q.bid ? 10 + q.bid : 5) : null; q.score += pts || 0; q.rows.push({ n: n(S), bid: q.bid, won: q.won, pts }); }
+          S.phase = S.r + 1 < LANGD[S.len].length ? 'pause' : 'over';
+          if (S.phase === 'over') { const key = q => q.score * 100 - q.rows.filter(r => r.pts === null).length, top = Math.max(...S.players.map(key)); S.winner = S.players.filter(q => key(q) === top).map(q => q.seat); }
+        }
+      }
+      return mark(S, ev);
+    }
+    return false;
+  }
+  const next = S => S.phase === 'pause' && deal(S);
+
+  // Datorspelaren: gissar hur många kort som står sig, och spelar för att träffa budet exakt
+  function guess(S, p) {
+    const N = n(S), o = S.players.length - 1;
+    const e = p.hand.reduce((a, c) => {
+      const mine = p.hand.filter(x => suit(x) === suit(c)).length, higher = 12 - rank(c) - p.hand.filter(x => suit(x) === suit(c) && x > c).length;
+      const free = Math.pow(1 - higher / (52 - N), N * o * .62); // ingen annan har högre i färgen
+      return a + free * (N === 1 ? .8 : mine > 4 ? .62 : .74);
+    }, 0);
+    return Math.max(0, Math.min(N, Math.round(e + (Math.random() - .5) * .3)));
+  }
+  function simple(S, seat) {
+    const p = P(S, seat), N = n(S);
+    if (S.phase !== 'play') { let v = guess(S, p); const b = banned(S, seat); if (v === b) v = v === 0 ? 1 : v === N ? N - 1 : v + (Math.random() < .5 ? 1 : -1); return { do: 'bid', v, r: S.r }; }
+    const L = legal(S, p).sort((a, b) => rank(a) - rank(b)), need = p.bid - p.won, lo = L[0], hi = L[L.length - 1];
+    if (!S.trick.length) return { do: 'card', c: need > 0 ? hi : lo };
+    const b = best(S.trick), wins = L.filter(c => suit(c) === suit(b.c) && rank(c) > rank(b.c)), lose = L.filter(c => !wins.includes(c)), last = S.trick.length === S.players.length - 1;
+    if (need > 0) return { do: 'card', c: wins.length ? (last ? wins[0] : wins[wins.length - 1]) : lo };
+    return { do: 'card', c: lose.length ? lose[lose.length - 1] : last ? hi : wins[0] };
+  }
+  // Tänker sig in i möjliga givar utifrån egna kort och det som spelats. Tittar aldrig på andras händer eller dolda bud.
+  function dream(S, seat) {
+    const me = P(S, seat), known = new Set([...me.hand, ...S.trick.map(x => x.c), ...(S.seen || [])]), d = [...Array(52).keys()].filter(c => !known.has(c));
+    for (let i = d.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [d[i], d[j]] = [d[j], d[i]]; }
+    const open = S.phase !== 'bid' || !S.sim;
+    return { ...S, ev: null, trick: S.trick.slice(), players: S.players.map(p => ({ ...p, rows: [], score: 0, hand: p === me ? me.hand.slice() : d.splice(0, p.hand.length), bid: open && p !== me ? p.bid : null })) };
+  }
+  function outcome(T, seat) { while (T.phase === 'play') act(T, T.turn, simple(T, T.turn)); const r = P(T, seat).rows[0]; return r.pts ?? -Math.abs(r.won - r.bid) * .5; }
+  function think(S, seat) {
+    const p = P(S, seat), N = n(S);
+    if (S.phase !== 'play') {
+      const g = guess(S, p), ban = banned(S, seat); let top = null;
+      for (let v = Math.max(0, g - 2); v <= Math.min(N, g + 2); v++) {
+        if (v === ban) continue; let tot = 0; const M = 30;
+        for (let i = 0; i < M; i++) {
+          const T = dream(S, seat); for (const q of T.players) q.bid = q.seat === seat ? v : q.bid ?? guess(T, q);
+          const m = Math.max(...T.players.map(q => q.bid)); let k = T.dealer + 1; while (at(T, k).bid !== m) k++; T.phase = 'play'; T.turn = at(T, k).seat; tot += outcome(T, seat);
+        }
+        if (!top || tot > top.tot) top = { v, tot };
+      }
+      return { do: 'bid', v: top.v, r: S.r };
+    }
+    const L = legal(S, p); if (L.length === 1) return { do: 'card', c: L[0] };
+    const M = Math.max(8, Math.round(120 / L.length)), tot = L.map(() => 0);
+    for (let i = 0; i < M; i++) { const D = dream(S, seat); L.forEach((c, j) => { const T = { ...D, trick: D.trick.slice(), players: D.players.map(q => ({ ...q, hand: q.hand.slice(), rows: [], bid: q.seat === seat ? p.bid : q.bid })) }; act(T, seat, { do: 'card', c }); tot[j] += outcome(T, seat); }); }
+    return { do: 'card', c: L[tot.indexOf(Math.max(...tot))] };
+  }
+  // Det en viss spelare får veta. Andras kort och dolda bud skickas aldrig.
+  function view(S, seat = null) {
+    const dolt = S.phase === 'bid' && S.sim;
+    const v = { started: S.started, len: S.len, sim: S.sim, r: S.r, rounds: LANGD[S.len].length, n: S.started ? n(S) : 0, phase: S.phase, turn: S.turn, dealer: S.started ? at(S, S.dealer).seat : null, trick: S.trick, winner: S.winner, seq: S.seq, ev: S.ev,
+      players: S.players.map(p => ({ seat: p.seat, name: p.name, bot: p.bot, auto: p.auto, online: p.online, left: p.hand.length, bid: dolt ? null : p.bid, done: p.bid !== null, won: p.won, score: p.score, rows: p.rows })) };
+    const p = P(S, seat);
+    if (p) v.me = { seat, hand: p.hand, bid: p.bid, mine: pending(S).includes(seat), legal: S.phase === 'play' && S.turn === seat ? legal(S, p) : [], banned: banned(S, seat) };
+    return v;
+  }
+  const time = ev => !ev ? 0 : ev.do === 'deal' ? 1300 : ev.do === 'even' ? 1500 : ev.do === 'bids' ? 500 : ev.do === 'card' ? 430 + (ev.win !== null ? 1750 : 0) + (ev.end ? 300 : 0) : 0;
+  return { create, addPlayer, start, act, next, think, view, pending, time, suit, rank, cardName, best, max: 5 };
+})();
+if (typeof module !== 'undefined') module.exports = Plump;
+
+// Gemensam grund för spelen: startsida, lobby, värd och spelare.
+const $ = id => document.getElementById(id);
+const show = id => { for (const m of document.querySelectorAll('main')) m.hidden = m.id !== id; };
+const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter(k => k !== null && k !== undefined)); return e; };
+// Spelar upp händelser i tur och ordning. Hamnar vi efter hoppas det fram.
+function kö(scen) { const q = []; let on = false; return { push(v) { q.push(v); if (!on) (async () => { on = true; while (q.length) { const x = q.shift(); try { await scen(x, q.length > 3); } catch (e) { console.error(e); } } on = false; })(); }, töm() { q.length = 0; }, get på() { return on; } }; }
+
+const Rum = ({ id, G, bots, lobby, scen, slut, auto, hand }) => {
+  const PREFIX = `aftn-${id}-`, SPARA = PREFIX + 'parti';
+  $('fil').hidden = !Net.local;
+  function host(saved) {
+    let S = saved?.S || G.create(), net, timer; const seats = new Map(), P = s => S.players.find(p => p.seat === s), ko = kö((v, fort) => S.started && scen(v, fort, api));
+    for (const p of S.players) p.online = false;
+    const api = { get S() { return S; }, sync, P, get code() { return net?.code; }, takeover(seat) { P(seat).auto = true; sync(); } };
+    function sync() {
+      store.set(SPARA, JSON.stringify({ S, code: net?.code || saved?.code }));
+      for (const [c, seat] of seats) net.send(c, { t: 'vy', v: G.view(S, seat) });
+      if (S.started) { show('bord'); ko.push(structuredClone(G.view(S))); } else { ko.töm(); show('lobby'); lob(); }
+      clearTimeout(timer); const seq = S.seq, job = S.started && auto(S);
+      if (job) timer = setTimeout(() => { if (S.seq === seq && job.run() !== false) sync(); }, (S.ev?.seq === seq ? G.time(S.ev) : 0) + job.ms);
+    }
+    function lob() {
+      const ul = $('platser'); ul.replaceChildren();
+      for (const p of S.players) ul.append(el('li', { className: 'blad', innerHTML: badge(p.seat) }, el('span', { textContent: p.name + (!p.bot && !p.online ? ' (frånkopplad)' : '') }), el('button', { textContent: 'Ta bort', ariaLabel: 'Ta bort ' + p.name, onclick: () => { for (const [c, s] of seats) if (s === p.seat) { seats.delete(c); net.send(c, { t: 'nej', text: 'Värden tog bort dig från partiet.' }); } S.players = S.players.filter(x => x !== p); sync(); } })));
+      if (S.players.length < G.max) ul.append(el('li', { className: 'ledig' }, el('span', { textContent: 'Ledig plats' }), el('button', { textContent: 'Lägg till datorspelare', onclick: () => { G.addPlayer(S, { name: bots.find(n => !S.players.some(p => p.name === n)), bot: true }); sync(); } })));
+      $('starta').disabled = S.players.length < 2; $('starthint').textContent = S.players.length < 2 ? 'Det behövs minst två spelare.' : ''; lobby(S);
+    }
+    Net.qrWait($('qr'), Net.local ? 'Ingen QR-kod här. Sidan är öppnad som fil eller förhandsvisning. Öppna den från aftn.se i stället.' : 'Hämtar QR-kod.');
+    net = Net.host({
+      prefix: PREFIX, code: saved?.code,
+      onCode: c => { $('lkod').textContent = $('bkod').textContent = c; if (!Net.local) Net.qr($('qr'), Net.joinUrl(c)); store.set(SPARA, JSON.stringify({ S, code: c })); },
+      onStatus: s => { if (s === 'förmedlare-borta' && !Net.local && !$('qr').querySelector('svg')) Net.qrWait($('qr'), 'Ingen QR-kod än. Når inte förmedlaren. Kontrollera internet, VPN och reklamblockerare.'); $('lstatus').textContent = { 'förmedlare': 'Öppnar rummet.', klar: Net.local ? '' : 'Rummet är öppet.', 'förmedlare-borta': 'Når inte förmedlaren. Du kan spela mot datorn medan sidan försöker igen.', 'återtar': 'Öppnar rummet igen.' }[s]; },
+      onMessage: (c, m) => {
+        if (m.t === 'hej') {
+          const token = String(m.token || '').slice(0, 60), name = String(m.namn || '').trim().slice(0, 14) || 'Spelare'; if (token.length < 16) return;
+          let p = S.players.find(p => p.token === token);
+          if (!p) { if (S.started) return net.send(c, { t: 'nej', text: 'Partiet har redan börjat. Vänta på nästa.' }); p = G.addPlayer(S, { name, token }); if (!p) return net.send(c, { t: 'nej', text: 'Alla platser är upptagna.' }); }
+          else for (const [o, s] of seats) if (s === p.seat && o !== c) { seats.delete(o); net.drop(o); }
+          if (!S.started) p.name = name; p.online = true; p.auto = false; seats.set(c, p.seat); sync();
+        } else if (m.t === 'gör' && seats.has(c)) { if (G.act(S, seats.get(c), m.a)) sync(); else net.send(c, { t: 'vy', v: G.view(S, seats.get(c)) }); }
+      },
+      onLeave: c => { const p = P(seats.get(c)); seats.delete(c); if (p && ![...seats.values()].includes(p.seat)) { p.online = false; sync(); } },
+    });
+    $('starta').onclick = $('igen').onclick = () => { if (G.start(S)) { for (const p of S.players) p.auto = !p.bot && !p.online; slut?.(); sync(); } };
+    let sure = 0; $('avsluta').onclick = e => {
+      const b = e.currentTarget;
+      if (!sure && S.phase !== 'over') { b.textContent = 'Säker? Tryck igen'; sure = setTimeout(() => { sure = 0; b.textContent = 'Avsluta partiet'; }, 3000); return; }
+      clearTimeout(sure); sure = 0; b.textContent = 'Avsluta partiet'; const old = S; S = G.create(); for (const k of ['len', 'sim']) if (k in old) S[k] = old[k];
+      for (const p of old.players) { const q = G.addPlayer(S, p); q.seat = p.seat; q.online = p.online; } slut?.(); sync();
+    };
+    const ljud = () => $('ljud').textContent = Snd.on ? 'Stäng av ljudet' : 'Slå på ljudet'; ljud(); $('ljud').onclick = () => { Snd.toggle(); ljud(); };
+    Net.awake(); sync();
+  }
+  let saved = null; try { saved = JSON.parse(store.get(SPARA)); } catch {}
+  if (saved?.S?.started && saved.S.phase !== 'over' && saved.code) { $('fortsatt').hidden = false; $('fortsatt').onclick = () => host(saved); }
+  $('nytt').onclick = () => host(null);
+
+  function player(code, name) {
+    document.body.classList.add('spelar'); show('hand'); $('spel').hidden = true; Net.awake();
+    let token = store.get('aftn-fia-jag'); if (!token) { token = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join(''); store.set('aftn-fia-jag', token); }
+    let no = false; const fel = t => { $('mfel').hidden = !t; $('mfel').textContent = t || ''; };
+    const net = Net.client({
+      prefix: PREFIX, code,
+      onStatus: s => {
+        if (s === 'ansluten') { fel(''); h?.up(true); return; } if (no) return; h?.up(false);
+        fel({ 'förmedlare-borta': 'Når inte förmedlaren. Kontrollera internet. Försöker igen.', 'inget-rum': `Hittar inte rum ${code}. Kontrollera att stora skärmen är öppen. Försöker igen.`, 'ingen-direktväg': 'Får ingen direktkontakt. Stäng av VPN, undvik gästnät eller prova en hotspot. Försöker igen.', tappad: 'Tappade kontakten. Ansluter igen.' }[s] || ($('mfel').hidden ? 'Ansluter.' : $('mfel').textContent));
+      },
+      onOpen: () => { no = false; net.send({ t: 'hej', token, namn: name }); },
+      onMessage: m => { if (m.t === 'nej') { no = true; $('spel').hidden = true; $('jag').replaceChildren(); fel(m.text); } if (m.t === 'vy') { no = false; fel(''); $('spel').hidden = false; h.view(m.v); } },
+    });
+    var h = hand({ code, go: a => net.send({ t: 'gör', a }) });
+  }
+  $('anslut').onsubmit = e => { e.preventDefault(); const c = Net.cleanCode($('kod').value); if (c.length === 5) location.href = Net.joinUrl(c); else $('kod').focus(); };
+  if (Net.room.length === 5) { show('namnval'); $('namn').value = store.get('aftn-fia-namn') || ''; $('namnform').onsubmit = e => { e.preventDefault(); const n = $('namn').value.trim(); if (!n) return; store.set('aftn-fia-namn', n); player(Net.room, n); }; }
+};
+
+/* ---------- Brädet ---------- */
+const TRACK = [[0,4],[1,4],[2,4],[3,4],[4,4],[4,3],[4,2],[4,1],[4,0],[5,0],[6,0],[6,1],[6,2],[6,3],[6,4],[7,4],[8,4],[9,4],[10,4],[10,5],[10,6],[9,6],[8,6],[7,6],[6,6],[6,7],[6,8],[6,9],[6,10],[5,10],[4,10],[4,9],[4,8],[4,7],[4,6],[3,6],[2,6],[1,6],[0,6],[0,5]];
+const LANE = [[[1,5],[2,5],[3,5],[4,5]],[[5,1],[5,2],[5,3],[5,4]],[[9,5],[8,5],[7,5],[6,5]],[[5,9],[5,8],[5,7],[5,6]]];
+const BASE = [[1.5,1.5],[8.5,1.5],[8.5,8.5],[1.5,8.5]];
+const OFF4 = [[-.6,-.42],[.6,-.42],[-.6,.72],[.6,.72]], OFF2 = [[-.62,.2],[.62,.2]]; let OFF = OFF4;
+const GOALDIR = [[-1,0],[0,-1],[1,0],[0,1]];
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const INK = '#1a0f08';
+document.body.insertAdjacentHTML('afterbegin', `<canvas id="grain" aria-hidden="true"></canvas><svg id="gears" aria-hidden="true"></svg><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="ljus"><stop offset="0" stop-color="#fff0cf" stop-opacity=".5"/><stop offset=".38" stop-color="#fff0cf" stop-opacity="0"/><stop offset="1" stop-color="#140a04" stop-opacity=".55"/></linearGradient>
+<linearGradient id="ram" x2="1" y2="1"><stop offset="0" stop-color="#8a4f2e"/><stop offset=".5" stop-color="#5f3019"/><stop offset="1" stop-color="#40200f"/></linearGradient>
+<radialGradient id="hal" cx=".4" cy=".35"><stop offset="0" stop-color="#ecd6a6"/><stop offset="1" stop-color="#c6a873"/></radialGradient>
+<radialGradient id="massing" cx=".35" cy=".3"><stop offset="0" stop-color="#f3cf86"/><stop offset=".55" stop-color="#c08a3e"/><stop offset="1" stop-color="#7a5020"/></radialGradient>
+<pattern id="gravyr" width=".13" height=".13" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><path d="M0 .05H.13" stroke="#170c05" stroke-width=".026" opacity=".55"/></pattern>
+<pattern id="adring" width="3" height=".17" patternUnits="userSpaceOnUse"><path d="M0 .08C.7 .02 1.3 .14 2 .07S2.7 .05 3 .08" fill="none" stroke="#150b05" stroke-width=".025" opacity=".6"/></pattern>
+</defs></svg>`);
+// Varje spelare har både färg och form på huvudet, så att de går att skilja åt utan färgseende
+const head = s => [`<circle cy="-.56" r=".25"/>`, `<rect x="-.225" y="-.785" width=".45" height=".45" rx=".05"/>`, `<path d="M0-.9L.33-.56L0-.22L-.33-.56Z"/>`, `<path d="M-.16-.8H.16L.31-.56L.16-.32H-.16L-.31-.56Z"/>`, `<path d="M0-.95L.31-.36H-.31Z"/>`][s];
+const figure = (s, n = '') => {
+  const body = `<path d="M-.35.1V.17C-.35.34.35.34.35.17V.1C.35-.03-.35-.03-.35.1Z"/><path d="M-.21.1C-.12-.04-.1-.16-.085-.33H.085C.1-.16.12-.04.21.1C.1.17-.1.17-.21.1Z"/><ellipse cy="-.32" rx=".17" ry=".06"/>${head(s)}`;
+  return `<g fill="var(--s${s})" stroke="${INK}" stroke-width=".04" stroke-linejoin="round">${body}</g><g fill="url(#ljus)">${body}</g><path d="M-.3.2C-.15.28.15.28.3.2" fill="none" stroke="${INK}" stroke-width=".02" opacity=".6"/>${n ? `<text y="-.445" text-anchor="middle" font-size=".36" fill="${INK}" stroke="#fff3d6" stroke-opacity=".45" stroke-width=".05" paint-order="stroke">${n}</text>` : ''}`;
+};
+const badge = (s, n) => `<svg class="figur" viewBox="-.42 -.94 .84 1.28" aria-hidden="true">${figure(s, n)}</svg>`;
+const star = (x, y) => { let p = ''; for (let i = 0; i < 10; i++) { const r = i % 2 ? .12 : .3, a = Math.PI * i / 5 - Math.PI / 2; p += (i ? 'L' : 'M') + (x + r * Math.cos(a)).toFixed(3) + ' ' + (y + r * Math.sin(a)).toFixed(3); } return `<path d="${p}Z" fill="#8d5a1c" stroke="#40270c" stroke-width=".03"/>`; };
+function cog(r, n) { let p = ''; for (let i = 0; i < n; i++) [[0, .84], [.2, .84], [.3, 1], [.6, 1], [.7, .84]].forEach(([k, q], j) => { const a = (i + k) / n * Math.PI * 2; p += (i || j ? 'L' : 'M') + (Math.cos(a) * r * q).toFixed(3) + ' ' + (Math.sin(a) * r * q).toFixed(3); }); return p + 'Z'; }
+const ICON = {
+  omkast: '<path d="M15 20h18v18H15zM15 20l6-6h18l-6 6M39 14v18l-6 6"/><path d="M19 25h.1M29 33h.1M24 29h.1" stroke-width="4"/><path d="M8 30A18 18 0 0 1 12 12M12 12l-6 1M12 12l1 6"/>',
+  medvind: '<path d="M4 17h24c8 0 8-11 1-11-4 0-5 3-4 6M4 25h34c8 0 8 12 0 12-4 0-5-3-4-6M4 33h18c7 0 7 10 1 10-3 0-4-2-4-5"/>',
+  skold: '<path d="M24 5c6 4 11 5 16 5 0 16-4 27-16 34C12 37 8 26 8 10c5 0 10-1 16-5z"/><path d="M24 5v39M9 21h30"/><path d="M27 12l9 3M27 16l11 1M27 25l10 0M27 29l8 0M27 33l6 0" stroke-width="1.2"/>',
+  falla: '<path d="M5 33a19 19 0 0 1 38 0z"/><path d="M5 33l4 -7 4 7 4-9 4 9 3-10 3 10 4-9 4 9 4-7 4 7"/><path d="M2 38h44M24 38v5M18 43h12"/>',
+};
+const icon = c => `<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${ICON[c]}</svg>`;
+
+function spot(seat, k, p) {
+  if (p < 0) { const [x, y] = BASE[seat], [a, b] = OFF[k]; return [x + a, y + b, 1]; }
+  if (p < 40) return [...TRACK[(seat * 10 + p) % 40], 1];
+  if (p < 44) return [...LANE[seat][p - 40], 1];
+  const [dx, dy] = GOALDIR[seat], t = (k - 1.5) * .24; return [5 + dx * .42 + (dx ? 0 : t), 5 + dy * .42 + (dy ? 0 : t) + .1, .46];
+}
+const tween = (ms, f) => new Promise(done => {
+  if (document.hidden || calm.matches || ms <= 0) { f(1); return done(); }
+  const t0 = performance.now(), go = t => { const q = Math.min(1, Math.max(0, (t - t0) / ms)); f(q); q < 1 ? requestAnimationFrame(go) : done(); }; requestAnimationFrame(go);
+});
+const sleep = ms => new Promise(r => setTimeout(r, calm.matches ? Math.min(ms, 300) : ms));
+const ease = t => t < .5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2;
+let gearTurn = 0;
+
+class Board {
+  constructor(box, { cards, size }) {
+    this.box = box; this.typ = cards + '-' + size; OFF = size === 2 ? OFF2 : OFF4; document.body.classList.add('spelar'); this.el = new Map(); this.light = [5, 5];
+    let h = `<svg viewBox="-1.12 -1.2 12.24 12.24" role="img" aria-label="Spelbräde"><rect x="-.82" y="-.72" width="11.9" height="11.76" rx=".25" fill="#000" opacity=".45"/>
+    <rect x="-.95" y="-.95" width="11.9" height="11.9" rx=".22" fill="url(#ram)" stroke="${INK}" stroke-width=".05"/><rect x="-.95" y="-.95" width="11.9" height="11.9" rx=".22" fill="url(#adring)"/>
+    <rect x="-.62" y="-.62" width="11.24" height="11.24" fill="#2c1b10" stroke="#d09a50" stroke-width=".045"/><rect x="-.62" y="-.62" width="11.24" height="11.24" fill="url(#adring)"/><rect x="-.5" y="-.5" width="11" height="11" fill="none" stroke="#d09a50" stroke-width=".018" opacity=".7"/>`;
+    for (const [x, y] of [[-.78, -.78], [10.78, -.78], [10.78, 10.78], [-.78, 10.78]]) h += `<circle cx="${x}" cy="${y}" r=".11" fill="url(#massing)" stroke="${INK}" stroke-width=".02"/><path d="M${x - .06} ${y - .05}L${x + .06} ${y + .05}" stroke="${INK}" stroke-width=".025"/>`;
+    BASE.forEach(([x, y], s) => h += `<circle cx="${x}" cy="${y}" r="1.72" fill="#21130a" stroke="#d09a50" stroke-width=".05"/><circle cx="${x}" cy="${y}" r="1.58" fill="var(--s${s})" opacity=".62"/><circle cx="${x}" cy="${y}" r="1.58" fill="url(#gravyr)"/><circle cx="${x}" cy="${y}" r="1.3" fill="none" stroke="#f3dcae" stroke-width=".025" opacity=".5"/>` + OFF.map(([a, b]) => `<ellipse cx="${x + a}" cy="${y + b + .17}" rx=".42" ry=".24" fill="${INK}" opacity=".4"/>`).join(''));
+    const hole = (x, y, r, tint) => `<circle cx="${x + .03}" cy="${y + .05}" r="${r + .02}" fill="#0c0603" opacity=".7"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#hal)" stroke="${INK}" stroke-width=".035"/>` + (tint ? `<circle cx="${x}" cy="${y}" r="${r - .05}" fill="var(--s${tint - 1})"/><circle cx="${x}" cy="${y}" r="${r - .05}" fill="url(#gravyr)" opacity=".7"/>` : `<circle cx="${x}" cy="${y}" r="${r - .08}" fill="none" stroke="#6e4c25" stroke-width=".018"/>`);
+    TRACK.forEach(([x, y], i) => h += hole(x, y, .43, i % 10 ? 0 : i / 10 + 1));
+    if (cards) Fia.STARS.forEach(i => h += star(...TRACK[i]));
+    LANE.forEach((l, s) => l.forEach(([x, y]) => h += hole(x, y, .36, s + 1)));
+    h += `<g transform="translate(5 5)"><g class="nav"><path d="${cog(.66, 14)}" fill="url(#massing)" stroke="${INK}" stroke-width=".04"/><circle r=".4" fill="none" stroke="${INK}" stroke-width=".025"/><path d="M0-.4V.4M-.4 0H.4M-.28-.28L.28.28M.28-.28L-.28.28" stroke="${INK}" stroke-width=".03"/><circle r=".13" fill="#5d3a15" stroke="${INK}" stroke-width=".03"/></g></g>
+    <g class="fallor"></g><g class="mal"></g><g class="pjaser" font-family="IM Fell English,Georgia,serif"></g>
+    <radialGradient id="lykta" gradientUnits="userSpaceOnUse" cx="5" cy="5" r="8.5"><stop offset="0" stop-color="#ffc26a" stop-opacity=".17"/><stop offset=".3" stop-color="#ffb050" stop-opacity=".04"/><stop offset=".48" stop-color="#0a0603" stop-opacity=".1"/><stop offset="1" stop-color="#0a0603" stop-opacity=".34"/></radialGradient>
+    <rect x="-.95" y="-1.2" width="11.9" height="12.15" rx=".22" fill="url(#lykta)" pointer-events="none"/></svg>`;
+    box.innerHTML = h; this.g = box.querySelector('.pjaser'); this.lamp = box.querySelector('#lykta'); this.nav = box.querySelector('.nav');
+  }
+  put(e, x, y, s = 1, lift = 0, tilt = 0) {
+    Object.assign(e, { x, y, s }); e.node.setAttribute('transform', `translate(${x.toFixed(3)} ${(y).toFixed(3)}) scale(${s})`);
+    e.fig.setAttribute('transform', `translate(0 ${(-lift).toFixed(3)}) rotate(${tilt.toFixed(1)})`);
+    e.sh.setAttribute('transform', `translate(${(lift * .45).toFixed(3)} ${(lift * .12).toFixed(3)}) scale(${(1 - lift * .15).toFixed(2)})`);
+  }
+  turn(d) { gearTurn += d; this.nav.setAttribute('transform', `rotate(${gearTurn})`); Skrivbord.turn(d / 60); }
+  aim(x, y) { this.light = [x, y]; this.lamp.setAttribute('cx', x.toFixed(2)); this.lamp.setAttribute('cy', y.toFixed(2)); }
+  glide(x, y, ms = 700) { const [a, b] = this.light, id = this.gid = {}; return tween(ms, t => { if (this.gid !== id) return; const q = ease(t); this.aim(a + (x - a) * q, b + (y - b) * q); }); }
+  goalOf(p, k) {
+    const pos = p.pos[k]; let [x, y, s] = spot(p.seat, k, pos);
+    if (pos >= 0 && pos < 44) { const same = p.pos.map((q, i) => q === pos ? i : -1).filter(i => i >= 0); if (same.length > 1) { x += (same.indexOf(k) - (same.length - 1) / 2) * .42; s = .84; } }
+    return [x, y, s];
+  }
+  // Ställ alla pjäser rätt, tänd lampan hos den som har turen och märk ut möjliga drag
+  async rest(v, moves = [], quick = false) {
+    const seen = new Set(), jobs = [];
+    for (const p of v.players) p.pos.forEach((pos, k) => {
+      const id = p.seat + '-' + k; seen.add(id); let e = this.el.get(id); const [x, y, s] = this.goalOf(p, k);
+      if (!e) {
+        const node = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        node.innerHTML = `<ellipse cx=".14" cy=".2" rx=".4" ry=".15" fill="#080402" opacity=".5"/><g>${figure(p.seat, k + 1)}</g>`;
+        e = { node, sh: node.firstChild, fig: node.lastChild }; this.el.set(id, e); this.g.append(node); this.put(e, x, y, s);
+      } else if (Math.abs(e.x - x) + Math.abs(e.y - y) + Math.abs(e.s - s) > .01) { const { x: a, y: b, s: c } = e; jobs.push(tween(quick ? 0 : 200, t => this.put(e, a + (x - a) * t, b + (y - b) * t, c + (s - c) * t))); }
+    });
+    for (const [id, e] of this.el) if (!seen.has(id)) { e.node.remove(); this.el.delete(id); }
+    await Promise.all(jobs); this.sort();
+    this.box.querySelector('.fallor').innerHTML = (v.me?.traps || []).map(i => { const [x, y] = TRACK[i]; return `<circle cx="${x}" cy="${y}" r=".45" fill="none" stroke="#8c1f10" stroke-width=".09" stroke-dasharray=".12 .09"/>`; }).join('');
+    const seat = v.winner ?? v.turn;
+    this.box.querySelector('.mal').innerHTML = moves.map(m => { const [x, y] = spot(seat, m.k, m.to); return `<circle cx="${x}" cy="${y}" r=".47" fill="#ffcf7a" fill-opacity=".35" stroke="#ffe3a6" stroke-width=".08"><animate attributeName="stroke-opacity" values="1;.35;1" dur="1.4s" repeatCount="indefinite"/></circle>`; }).join('');
+    for (const [id, e] of this.el) { const on = moves.some(m => id === seat + '-' + m.k || id === seat + '-' + m.k2); this.put(e, e.x, e.y, e.s, on ? .16 : 0); }
+    if (seat !== null && seat !== undefined) { const [x, y] = BASE[seat]; this.glide(x + (5 - x) * .3, y + (5 - y) * .3); }
+  }
+  sort(top) { [...this.el.values()].sort((a, b) => (a === top) - (b === top) || a.y - b.y).forEach(e => this.g.append(e.node)); }
+  async hop(e, x, y, s, ms, high, tilt = 0) { const { x: a, y: b, s: c } = e; await tween(ms, t => this.put(e, a + (x - a) * t, b + (y - b) * t, c + (s - c) * t, 4 * high * t * (1 - t), tilt * t)); this.put(e, x, y, s); }
+  async play(ev, snd) {
+    this.box.querySelector('.mal').innerHTML = '';
+    const e = this.el.get(ev.seat + '-' + ev.k), e2 = ev.k2 !== null ? this.el.get(ev.seat + '-' + ev.k2) : null; if (!e) return;
+    this.sort(e); this.gid = null;
+    const track = ([x, y]) => this.glide(x, y, Fia.STEP);
+    if (ev.from < 0) { const to = spot(ev.seat, ev.k, 0); track(to); if (e2) this.hop(e2, to[0] + .2, to[1], 1, 420, .9); await this.hop(e, ...to, 420, .9); snd.step(0); this.turn(20); }
+    else for (let p = ev.from + 1; p <= ev.to; p++) { const to = spot(ev.seat, ev.k, p); track(to); const t = gearTurn; await Promise.all([this.hop(e, ...to, Fia.STEP, .3), tween(Fia.STEP, q => this.turn(t + 12 * q - gearTurn))]); snd.step(p - ev.from); }
+    if (ev.to === Fia.GOAL) { snd.goal(); const t = gearTurn; tween(900, q => this.turn(t + 180 * ease(q) - gearTurn)); }
+    if (ev.hits.length) { snd.hit(); await Promise.all(ev.hits.map(h => { const q = this.el.get(h.seat + '-' + h.k); this.g.append(q.node); return this.hop(q, ...spot(h.seat, h.k, -1), 600, 2.1, h.seat % 2 ? 360 : -360); })); snd.step(0); }
+    if (ev.trap !== null) {
+      const [x, y] = spot(ev.seat, ev.k, ev.to), g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      const jaw = d => `<path d="M-.55 0A.55 .5 0 0 ${d > 0 ? 0 : 1} .55 0L.4 ${.13 * d}L.25 0L.1 ${.15 * d}L-.05 0L-.2 ${.15 * d}L-.35 0Z" fill="#8f8674" stroke="${INK}" stroke-width=".04"/>`;
+      g.innerHTML = `<g>${jaw(-1)}</g><g>${jaw(1)}</g>`; g.setAttribute('transform', `translate(${x} ${y})`); this.g.append(g); snd.trap();
+      await tween(170, t => { g.firstChild.setAttribute('transform', `translate(0 ${-.5 * (1 - t)})`); g.lastChild.setAttribute('transform', `translate(0 ${.5 * (1 - t)})`); });
+      await tween(260, t => this.put(e, x + Math.sin(t * 25) * .07 * (1 - t), y, 1)); g.remove(); this.sort(e);
+      await this.hop(e, ...spot(ev.seat, ev.k, -1), 500, 1.8, -360); snd.step(0);
+    }
+  }
+}
+
+/* ---------- Tärningen ---------- */
+class Die {
+  constructor(box) {
+    const P = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] }, T = { 1: '', 6: 'rotateY(180deg)', 3: 'rotateY(90deg)', 4: 'rotateY(-90deg)', 2: 'rotateX(90deg)', 5: 'rotateX(-90deg)' };
+    box.innerHTML = `<div class="kub">${Object.keys(P).map(n => `<i style="transform:${T[n]} translateZ(calc(var(--a)/2))">${P[n].map(i => `<u style="grid-area:${(i / 3 | 0) + 1}/${i % 3 + 1}"></u>`).join('')}</i>`).join('')}</div>`;
+    box.setAttribute('role', 'img'); this.box = box; this.kub = box.firstChild; this.n = 0; this.set(1);
+  }
+  set(n, roll = false) {
+    n = n || 1; const [x, y] = { 1: [0, 0], 6: [0, 180], 3: [0, -90], 4: [0, 90], 2: [-90, 0], 5: [90, 0] }[n];
+    if (roll) this.n++; this.kub.style.transitionDuration = roll ? '' : '0s';
+    this.kub.style.transform = `rotateX(-16deg) rotateY(-20deg) rotateX(${x + this.n * 720}deg) rotateY(${y + this.n * 360}deg)`;
+    this.box.setAttribute('aria-label', 'Tärningen visar ' + n);
+    if (roll) { this.box.classList.remove('kast', 'vilar'); void this.box.offsetWidth; this.box.classList.add('kast'); }
+  }
+}
+
+/* ---------- Ljud, allt görs i webbläsaren ---------- */
+const Snd = (() => {
+  let c, out, noise, on = store.get('aftn-fia-ljud') !== 'av';
+  function wake() { if (c) { c.resume?.(); return; } try { c = new (window.AudioContext || window.webkitAudioContext)(); } catch { return; } out = c.createGain(); out.gain.value = .5; out.connect(c.destination); noise = c.createBuffer(1, c.sampleRate, c.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; c.resume?.(); }
+  const env = (t, a, len) => { const g = c.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(a, t + .004); g.gain.exponentialRampToValueAtTime(.0001, t + len); g.connect(out); return g; };
+  const tone = (f, at, len, a, type = 'sine', f2 = f) => { const t = c.currentTime + at, o = c.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f2, t + len); o.connect(env(t, a, len)); o.start(t); o.stop(t + len + .02); };
+  const hiss = (f, at, len, a, q = 1.5) => { const t = c.currentTime + at, s = c.createBufferSource(), b = c.createBiquadFilter(); s.buffer = noise; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; s.connect(b); b.connect(env(t, a, len)); s.start(t, Math.random() * .5, len + .03); };
+  const safe = f => (...a) => { if (on && c && c.state === 'running') try { f(...a); } catch {} };
+  return {
+    wake, get on() { return on; }, toggle() { on = !on; store.set('aftn-fia-ljud', on ? 'på' : 'av'); wake(); },
+    dice: safe(() => [0, .07, .15, .24, .42, .5, .68, .78, .9].forEach((t, i) => { hiss(1900 + Math.random() * 900, t, .05, .5 - i * .035, 3); tone(330 + Math.random() * 120, t, .05, .28 - i * .02, 'triangle', 190); })),
+    step: safe(n => { tone(300 + n * 14, 0, .07, .5, 'triangle', 170); hiss(1300, 0, .035, .4, 2); }),
+    hit: safe(() => { tone(150, 0, .28, .9, 'triangle', 52); hiss(700, 0, .13, .8, 1); tone(520, .12, .4, .12, 'sine', 980); }),
+    trap: safe(() => { [870, 1310, 2140, 3050].forEach((f, i) => tone(f, 0, .5 - i * .08, .2, 'square', f * .985)); hiss(3200, 0, .07, .9, .8); tone(95, 0, .2, .8, 'triangle', 60); }),
+    card: safe(() => { hiss(2600, 0, .16, .3, .7); hiss(4200, .1, .1, .2, .7); }),
+    goal: safe(() => [659, 831, 988].forEach((f, i) => { tone(f, i * .1, .8, .25); tone(f * 2.01, i * .1, .4, .07); })),
+    blot: safe(() => { tone(260, 0, .16, .7, 'sine', 62); hiss(900, .02, .12, .5, .8); tone(180, .13, .1, .3, 'sine', 70); }),
+    win: safe(() => { [[392, 0], [494, .14], [587, .28], [784, .42], [740, .7], [784, .84]].forEach(([f, t]) => { tone(f, t, .5, .22, 'triangle'); tone(f / 2, t, .5, .16); }); tone(80, .95, .3, .9, 'triangle', 45); hiss(500, .95, .12, .7, 1); }),
+  };
+})();
+addEventListener('pointerdown', () => Snd.wake());
+
+// Kortleken, tecknad som gravyrer. c är 0 till 51: färg = c / 13, valör = c % 13.
+const Kort = (() => {
+  const S = [
+    '<path d="M0-10C2-5 9-2 9 4 9 9 3 9.500 1.200 6 1.500 9 2.500 10.500 4 11.500H-4C-2.500 10.500-1.500 9-1.200 6-3 9.500-9 9-9 4-9-2-2-5 0-10Z"/>',
+    '<path d="M0 10C-2 5-9.500 1-9.500-4.500-9.500-10-2-11 0-5.500 2-11 9.500-10 9.500-4.500 9.500 1 2 5 0 10Z"/>',
+    '<path d="M1.200 3.500C1.500 7.500 2.500 10 4 11.500H-4C-2.500 10-1.500 7.500-1.200 3.500-3 7-9.500 6.500-9.500 1.500-9.500-2.500-6-4-3.500-2.800-6-6-3.500-10 0-10S6-6 3.500-2.800C6-4 9.500-2.500 9.500 1.500 9.500 6.500 3 7 1.200 3.500Z"/>',
+    '<path d="M0-11C2-6 5-2.500 8.500 0 5 2.500 2 6 0 11-2 6-5 2.500-8.500 0-5-2.500-2-6 0-11Z"/>'];
+  const R = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'Kn', 'D', 'K', 'E'], col = s => s % 2 ? '#8f2413' : '#1d120a';
+  const pip = (s, x, y, k, v) => `<g transform="translate(${x} ${y}) scale(${k} ${v ? -k : k})">${S[s]}</g>`;
+  const X = [34, 50, 66], P = { 0: [[1, 32], [1, 108]], 1: [[1, 32], [1, 70], [1, 108]], 2: [[0, 32], [2, 32], [0, 108], [2, 108]], 3: [[0, 32], [2, 32], [1, 70], [0, 108], [2, 108]], 4: [[0, 32], [2, 32], [0, 70], [2, 70], [0, 108], [2, 108]], 5: [[0, 32], [2, 32], [1, 51], [0, 70], [2, 70], [0, 108], [2, 108]], 6: [[0, 32], [2, 32], [1, 51], [0, 70], [2, 70], [1, 89], [0, 108], [2, 108]], 7: [[0, 30], [2, 30], [0, 56], [2, 56], [1, 70], [0, 84], [2, 84], [0, 110], [2, 110]], 8: [[0, 30], [2, 30], [1, 43], [0, 56], [2, 56], [0, 84], [2, 84], [1, 97], [0, 110], [2, 110]] };
+  // Halva klädda kort: kung med krona, dam med diadem, knekt med fjäder. Speglas nedtill.
+  const face = {
+    9: '<path d="M37 36C37 27 63 27 63 36L60 41H40Z"/><path d="M60 34C72 30 77 20 74 13 66 15 60 23 60 34M63 30L73 15" /><path d="M41 41V51C41 58 46 62 50 62S59 58 59 51V41"/><path d="M45 49h3M52 49h3M47 56h6"/><path d="M40 50C34 52 34 58 38 61M60 50C66 52 66 58 62 61"/>',
+    10: '<path d="M36 36L41 27 45 33 50 22 55 33 59 27 64 36Z"/><circle cx="50" cy="20" r="2.200"/><path d="M41 36V49C41 57 46 61 50 61S59 57 59 49V36"/><path d="M45 47h3M52 47h3M48 55c1 1 3 1 4 0"/><path d="M41 38C31 42 33 54 29 62M59 38C69 42 67 54 71 62M37 44c-3 6-1 11-4 18M63 44c3 6 1 11 4 18"/>',
+    11: '<path d="M34 37V21L42 29 50 17 58 29 66 21V37Z"/><path d="M34 33H66"/><circle cx="50" cy="15" r="2.200"/><circle cx="34" cy="19" r="1.800"/><circle cx="66" cy="19" r="1.800"/><path d="M39 37V48M61 37V48"/><path d="M39 47C38 62 46 66 50 66S62 62 61 47C57 52 43 52 39 47Z"/><path d="M44 43h4M52 43h4M50 44v4M45 55v6M50 56v8M55 55v6"/>' };
+  function svg(c) {
+    const s = c / 13 | 0, r = c % 13, f = col(s), t = R[r];
+    const cor = `<text x="12.500" y="21" text-anchor="middle" font-size="${t.length > 1 ? 18 : 22}" letter-spacing="-1">${t}</text>${pip(s, 12.5, 32, .62)}`;
+    let mid;
+    if (r === 12) mid = `<circle cx="50" cy="70" r="27" fill="none" stroke="${f}" stroke-width="1"/><circle cx="50" cy="70" r="30" fill="none" stroke="${f}" stroke-width="1.600" stroke-dasharray="2.200 2.513"/>${pip(s, 50, 70, 1.85)}`;
+    else if (r > 8) { const h = `<g fill="none" stroke="${f}" stroke-width="1.500" stroke-linejoin="round" stroke-linecap="round">${face[r]}<path d="M26 70V67C30 61 40 62 50 66 60 62 70 61 74 67V70" /></g>${pip(s, 31, 22, .5)}`; mid = `<rect x="23" y="10" width="54" height="120" fill="url(#kgrav)" stroke="${f}" stroke-width="1"/>${h}<g transform="rotate(180 50 70)">${h}</g><path d="M23 70H77" stroke="${f}" stroke-width="1"/>`; }
+    else mid = P[r].map(([x, y]) => pip(s, X[x], y, .78, y > 70)).join('');
+    return `<svg viewBox="0 0 100 140" aria-hidden="true" fill="${f}" font-family="Baskerville,Times New Roman,Tinos,serif">${mid}${cor}<g transform="rotate(180 50 70)">${cor}</g></svg>`;
+  }
+  const BACK = `<svg viewBox="0 0 100 140" aria-hidden="true" fill="none" stroke="#e0b878"><rect x="7" y="7" width="86" height="126" rx="3" stroke-width="1.500"/><rect x="11" y="11" width="78" height="118" stroke-width=".7"/><path d="${cog(30, 12)}" transform="translate(50 70)" stroke-width="1.500"/><circle cx="50" cy="70" r="17"/><path d="M50 53V87M33 70H67M38 58L62 82M62 58L38 82"/><circle cx="50" cy="70" r="5" fill="#5b1c10"/><path d="M14 14L26 26M86 14L74 26M14 126L26 114M86 126L74 114"/></svg>`;
+  return { svg, make: (c, cls = '') => el('div', { className: 'kortet ' + cls, innerHTML: svg(c), role: 'img', ariaLabel: Plump.cardName(c) }), back: () => el('div', { className: 'kortet baksida', innerHTML: BACK }) };
+})();
+// Bläckplumpen: samma spelare och giv får alltid samma fläck
+function plumpen(seed) {
+  let s = seed * 7919 + 13; const r = () => (s = s * 16807 % 2147483647) / 2147483647; r(); r(); let d = ''; const n = 11, pts = Array.from({ length: n }, (_, i) => { const a = i / n * 6.283, q = 10 + r() * 7; return [Math.cos(a) * q, Math.sin(a) * q * .9]; });
+  pts.forEach((p, i) => { const q = pts[(i + 1) % n], m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; d += (i ? 'Q' : `M${((pts[n - 1][0] + p[0]) / 2).toFixed(1)} ${((pts[n - 1][1] + p[1]) / 2).toFixed(1)}Q`) + `${p[0].toFixed(1)} ${p[1].toFixed(1)} ${m[0].toFixed(1)} ${m[1].toFixed(1)}`; });
+  let drops = ''; for (let i = 0; i < 4; i++) { const a = r() * 6.283, q = 17 + r() * 5; drops += `<circle cx="${(Math.cos(a) * q).toFixed(1)}" cy="${(Math.sin(a) * q).toFixed(1)}" r="${(.8 + r() * 1.6).toFixed(1)}"/>`; }
+  return `<svg class="plump" viewBox="-23 -23 46 46" role="img" aria-label="Plump"><g fill="#120b12"><path d="${d}Z"/>${drops}</g><path d="M-6-6C-4-9 0-9 2-8" stroke="#6d6178" stroke-width="1.500" fill="none" stroke-linecap="round"/></svg>`;
+}
+
+// Skrivbordet från aftn.se: ådring, ritningar och kugghjul
+const Skrivbord = (() => {
+const $ = s => document.querySelector(s); let W = 0, H = 0, turn = 0, cogs = [];
+function drawGrain() {
+  const c = $('#grain'), d = Math.min(2, devicePixelRatio || 1); if (c.width === Math.round(W * d) && c.height === Math.round(H * d)) return; c.width = Math.round(W * d); c.height = Math.round(H * d); const g = c.getContext('2d'); g.scale(d, d); let s = 11; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  g.fillStyle = '#1b130d'; g.fillRect(0, 0, W, H); const plank = Math.max(90, H / 5.5), knots = Array.from({ length: 7 }, () => [r() * W, r() * H, 14 + r() * 26]);
+  for (let y = 0; y < H; y += 3.4) { const p = Math.floor(y / plank); g.beginPath(); for (let x = -10; x <= W + 12; x += 12) { let v = y + Math.sin(x / 170 + p * 9) * 5 + Math.sin(x / 57 + p * 5 + y / 40) * 1.6; knots.forEach(([kx, ky, kr]) => { const q = Math.exp(-(((x - kx) / kr / 2.2) ** 2) - ((y - ky) / kr / 1.2) ** 2); v += (y < ky ? -1 : 1) * q * kr * .55; }); x < 0 ? g.moveTo(x, v) : g.lineTo(x, v); } g.strokeStyle = `rgba(196,142,88,${(.05 + r() * .085).toFixed(3)})`; g.lineWidth = .5 + r() * 1.1; g.stroke(); }
+  for (let y = plank; y < H; y += plank) { g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, y - 1, W, 2.4); g.fillStyle = 'rgba(210,160,105,.09)'; g.fillRect(0, y + 1.6, W, 1); }
+  const sheet = (x, y, w, h, a, f) => { g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = 'rgba(150,122,82,.1)'; g.fillRect(-w / 2, -h / 2, w, h); g.strokeStyle = 'rgba(214,180,128,.2)'; g.lineWidth = 1; g.strokeRect(-w / 2 + 7, -h / 2 + 7, w - 14, h - 14); f(w, h); g.restore(); };
+  const ring = (x, y, q) => { g.beginPath(); g.arc(x, y, q, 0, 7); g.stroke(); }, m = Math.min(W, H);
+  sheet(W * .56, H * .56, m * .62, m * .46, -.16, (w, h) => { const q = h * .3; [1, .86, .5, .16].forEach((k) => ring(-w * .14, 0, q * k)); for (let i = 0; i < 24; i++) { const a = i / 24 * 6.283; g.beginPath(); g.moveTo(-w * .14 + Math.cos(a) * q * .86, Math.sin(a) * q * .86); g.lineTo(-w * .14 + Math.cos(a) * q * 1.1, Math.sin(a) * q * 1.1); g.stroke(); } ring(w * .22, -h * .1, q * .5); ring(w * .22, -h * .1, q * .4); g.setLineDash([9, 4, 2, 4]); g.beginPath(); g.moveTo(-w * .45, 0); g.lineTo(w * .45, 0); g.moveTo(-w * .14, -h * .42); g.lineTo(-w * .14, h * .42); g.stroke(); g.setLineDash([]); for (let i = 0; i < 5; i++) { g.beginPath(); g.moveTo(w * .12, h * (.2 + i * .045)); g.lineTo(w * (.3 + (i % 3) * .05), h * (.2 + i * .045)); g.stroke(); } });
+  sheet(W * .14, H * .92, m * .42, m * .36, .22, (w, h) => { for (let i = 0; i < 9; i++) { g.beginPath(); g.moveTo(-w * .4, -h * .32 + i * h * .08); g.lineTo(w * (.1 + (i * 7 % 5) * .06), -h * .32 + i * h * .08); g.stroke(); } });
+}
+function gearPath(r, n) { let p = ''; const h = r * .15; for (let i = 0; i < n; i++) [[0, r - h], [.2, r - h], [.32, r], [.6, r], [.72, r - h]].forEach(([k, q], j) => { const a = (i + k) / n * Math.PI * 2; p += (i || j ? 'L' : 'M') + (Math.cos(a) * q).toFixed(1) + ' ' + (Math.sin(a) * q).toFixed(1); }); p += 'Z'; const hole = (q0, q1, a, b) => { const P = (q, t) => (Math.cos(t) * q).toFixed(1) + ' ' + (Math.sin(t) * q).toFixed(1); return `M${P(q1, a)}A${q1} ${q1} 0 0 1 ${P(q1, b)}L${P(q0, b - .1)}A${q0} ${q0} 0 0 0 ${P(q0, a + .1)}Z`; }; const m = r > 60 ? 6 : 4; for (let i = 0; i < m; i++) p += hole(r * .3, r * .68, (i + .12) * 6.283 / m, (i + .88) * 6.283 / m); return p + `M${r * .11} 0A${r * .11} ${r * .11} 0 1 0 ${-r * .11} 0A${r * .11} ${r * .11} 0 1 0 ${r * .11} 0Z`; }
+function drawGears() {
+  const u = Math.max(5.2, Math.min(W, H) * .0105), svg = $('#gears'); svg.replaceChildren(); cogs = []; const NS = 'http://www.w3.org/2000/svg';
+  // [tänder, vinkel mot förra hjulet]. Varje kedja börjar i ett hörn.
+  [[W - u * 6, u * 1.5, W > H ? [[22], [12, 2.45], [16, 1.35]] : [[22]]], [u * 3, H - u * 1, [[18], [11, -.62]]]].forEach(([x, y, chain]) => {
+    let prev; chain.forEach(([n, a]) => { const r = n * u / 2; let cx = x, cy = y, ph = 0, dir = 1; if (prev) { const d = (prev.r + r) * .935; cx = prev.x + Math.cos(a) * d; cy = prev.y + Math.sin(a) * d; dir = -prev.dir; const pt = ((a - prev.ph) / (Math.PI * 2) * prev.n) % 1; ph = a + Math.PI + ((pt - .46) - .46 - .5) / n * Math.PI * 2; ph = a + Math.PI - ((.92 - pt + .5) % 1) / n * Math.PI * 2; }
+      const p = document.createElementNS(NS, 'path'); p.setAttribute('d', gearPath(r, n)); p.setAttribute('fill', '#2b1e13'); p.setAttribute('fill-rule', 'evenodd'); p.setAttribute('stroke', '#9a7442'); p.setAttribute('stroke-width', '1.3'); p.setAttribute('opacity', '.8'); svg.append(p); prev = { p, n, r, x: cx, y: cy, ph, dir }; cogs.push(prev); });
+  }); turnGears();
+}
+function turnGears() { cogs.forEach((c) => c.p.setAttribute('transform', `translate(${c.x.toFixed(1)} ${c.y.toFixed(1)}) rotate(${(c.ph * 57.2958 + c.dir * turn * 60 / c.n).toFixed(2)})`)); }
+const lay = () => { const w = innerWidth, h = innerHeight; if (w === W && Math.abs(h - H) < 120) return; W = w; H = Math.max(h, document.documentElement.clientHeight); drawGrain(); drawGears(); };
+addEventListener('resize', lay); lay();
+return { turn: d => { turn += d; turnGears(); } };
+})();
+
+document.body.insertAdjacentHTML('afterbegin', '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="kgrav" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><path d="M0 2H5" stroke="#6e4c25" stroke-width=".6" opacity=".45"/></pattern></defs></svg>');
+$('b-fia').innerHTML = [0, 1, 2, 3].map(s => badge(s)).join('');
+$('b-plump').append(...[12, 24, 36].map(c => Kort.make(c))); $('b-plump').insertAdjacentHTML('beforeend', plumpen(8));
+</script>
+</body>
+</html>
