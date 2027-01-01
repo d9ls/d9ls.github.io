@@ -1,5 +1,5 @@
 // Nätet först, så att ändringar syns direkt. Utan täckning används den sparade kopian.
-const BOX = 'snowboard-1', FILES = ['./', '600.woff2', '800.woff2', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+const BOX = 'snowboard-2', FILES = ['./', '/typsnitt/fell.woff2', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(BOX).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((n) => n.startsWith('snowboard-') && n !== BOX).map((n) => caches.delete(n)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', (e) => {

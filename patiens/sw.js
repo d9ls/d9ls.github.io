@@ -1,11 +1,11 @@
 // Service worker: gör att appen startar och går att spela utan internet.
 // VERSION byts av web/build.py vid varje bygge, så att telefonen hämtar den nya versionen.
-const VERSION = '0259cfd23b';
+const VERSION = '49d2c98abd';
 const CACHE = 'patiens-' + VERSION;
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then((c) => Promise.all([c.addAll(SHELL), c.add("/typsnitt/fell.woff2").catch(() => {})])).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {

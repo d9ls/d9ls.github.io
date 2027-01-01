@@ -9,8 +9,8 @@
   "display": "fullscreen",
   "display_override": ["fullscreen", "standalone"],
   "orientation": "any",
-  "background_color": "#163467",
-  "theme_color": "#1a3a72",
+  "background_color": "#15100c",
+  "theme_color": "#15100c",
   "categories": ["games"],
   "icons": [
     { "src": "../../patiens/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },

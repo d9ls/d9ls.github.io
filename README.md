@@ -15,3 +15,6 @@ Kör `python3 seo/bygg.py`. Det skriver rubriker, beskrivningar och delningstagg
 ## Besöksstatistik
 
 `matare.js` räknar besök utan kakor och skickar till aftn.goatcounter.com. Den läggs in på alla sidor av `seo/bygg.py`. Egna händelser: `window.matare?.('Namn på händelsen')`.
+
+## Utseende
+Alla sidor delar trä, papper, mässing och typsnittet IM Fell English, som ligger i `typsnitt/` (licens: OFL). Undantag: kortens siffror i patiensen och måtten i skrivbordsplaneraren har raka siffror så att de inte kan misstas.

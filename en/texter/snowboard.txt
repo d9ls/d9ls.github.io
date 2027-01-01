@@ -4,10 +4,6 @@
 + The Snowboard Game
 - href="icon-192.png"
 + href="../../snowboard/icon-192.png"
-- 600.woff2
-+ ../../snowboard/600.woff2
-- 800.woff2
-+ ../../snowboard/800.woff2
 - 'aftn-snowboard'
 + 'aftn-snowboard-en'
 - 'sv-SE'

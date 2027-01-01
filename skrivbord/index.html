@@ -22,20 +22,29 @@
 <!-- /seo -->
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https: http:; object-src 'none'; base-uri 'none'; form-action 'none'">
-<style>@font-face{font-family:"Familjen Grotesk";font-weight:400 700;font-display:swap;src:url(lib/familjen-grotesk.woff2) format("woff2")}</style>
+<style>@font-face{font-family:"IM Fell English";font-display:swap;src:url(/typsnitt/fell.woff2) format("woff2")}
+@font-face{font-family:"IM Fell English";font-style:italic;font-display:swap;src:url(/typsnitt/fell-kursiv.woff2) format("woff2")}
+</style>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#10131f);--ink:light-dark(#12162a,#eef0fa);--mut:light-dark(#555b75,#a9afc9);--line:light-dark(#d3d7e6,#343a55);--fill:light-dark(#eef0f8,#1d2236);--stage:light-dark(#2f55d4,#1b2f7d);--act:light-dark(#2447bd,#9db2ff);--on:light-dark(#fff,#10131f);--bad:light-dark(#b3063f,#ff8fae)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--bg:#1d140d;--ink:#ecd9b4;--mut:#cbb08a;--line:#5d4527;--fill:#33241a;--stage:radial-gradient(circle at 50% 40%,#5a4630,#2c2016 70%,#1a120b);--act:#6b2115;--on:#f6e8c6;--bad:#f0a084}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Familjen Grotesk",system-ui,sans-serif;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr) 372px;overflow:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.35 "IM Fell English",Georgia,serif;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr) 372px;overflow:hidden}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;min-height:44px;border:0;border-radius:8px;background:var(--fill);padding:0 14px;font-weight:600}
 button:disabled{opacity:.45;cursor:default}
-:focus-visible{outline:3px solid #ff8a4c;outline-offset:2px}
+:focus-visible{outline:3px solid #f3c873;outline-offset:2px}
 [hidden]{display:none!important}
 @media(max-width:699px){body{grid-template:minmax(0,46fr) minmax(0,54fr)/minmax(0,1fr)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+*{font-weight:400!important}
+button,.file,.f input,.f select,#say,.own{border-radius:5px!important}
+button{border:1px solid #5d4527}[role=tab]{border:0;border-bottom:3px solid transparent}[role=tab][aria-selected=true]{border-color:#c8944a}
+.bar button{border-color:#8b6a3c}.card a,a{color:#cbb08a}#hint,#wait{color:#ecd9b4}#say{background:#6b2115}
+.f input,.f select{background:#2a1d12}
+/* mått ska gå att läsa utan att tveka mellan 1 och I */
+.f input,#labs span,.cut i,td,#list span:last-child{font-family:"Times New Roman",Tinos,"Liberation Serif","Noto Serif",serif}
 </style>
 </head>
 <body>
@@ -44,12 +53,12 @@ button:disabled{opacity:.45;cursor:default}
 #stage canvas{display:block;position:absolute;inset:0;touch-action:none}
 .bar{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;z-index:2;pointer-events:none}
 .bar div{display:flex;gap:4px;pointer-events:auto}
-.bar button{background:#fff;color:#12162a;padding:0 12px;min-width:44px;display:grid;place-items:center}
+.bar button{background:#d8c194;color:#21160d;padding:0 12px;min-width:44px;display:grid;place-items:center}
 .bar button:disabled{opacity:.55}
 .bar svg{width:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#hint,#wait{position:absolute;left:12px;right:12px;bottom:12px;color:#fff;font-size:15px;margin:0;pointer-events:none;text-align:center}
+#hint,#wait{position:absolute;left:12px;right:12px;bottom:12px;color:#fff;font-size:16.8px;margin:0;pointer-events:none;text-align:center}
 #wait{bottom:auto;top:45%}
-#labs span{position:absolute;left:0;top:0;background:#12162a;color:#fff;font-size:13px;font-weight:600;padding:1px 7px;border-radius:5px;white-space:nowrap;pointer-events:none}
+#labs span{position:absolute;left:0;top:0;background:#d8c194;color:#21160d;font-size:14.6px;font-weight:600;padding:1px 7px;border-radius:5px;white-space:nowrap;pointer-events:none}
 </style>
 <main id="stage" aria-label="3D-vy av skrivbordet">
   <p id="wait">Laddar 3D-vyn …</p>
@@ -67,30 +76,30 @@ h1{font-size:22px;line-height:1.1;margin:0 0 8px}
 [role=tab]{background:none;border-radius:0;padding:0 2px;margin-right:22px;color:var(--mut);border-bottom:3px solid transparent}
 [role=tab][aria-selected=true]{color:var(--ink);border-color:var(--act)}
 .body{overflow-y:auto;padding:16px;flex:1;overscroll-behavior:contain}
-h2{font-size:17px;margin:22px 0 8px}h2:first-child{margin-top:0}
+h2{font-size:19px;margin:22px 0 8px}h2:first-child{margin-top:0}
 #types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-#types button{padding:8px 4px;font-size:14px;line-height:1.15;display:grid;justify-items:center;align-content:space-between;gap:6px;min-height:92px}
-#types svg{height:42px;width:64px;fill:#e3c797;stroke:#7a5a2a;stroke-width:1.5;vector-effect:non-scaling-stroke}
+#types button{padding:8px 4px;font-size:15.7px;line-height:1.15;display:grid;justify-items:center;align-content:space-between;gap:6px;min-height:92px}
+#types svg{height:42px;width:64px;fill:#c9b088;stroke:#7a5a2a;stroke-width:1.5;vector-effect:non-scaling-stroke}
 [aria-pressed=true]{background:var(--act);color:var(--on)}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-label,.lab{display:block;font-size:14px;color:var(--mut);font-weight:500}
+label,.lab{display:block;font-size:15.7px;color:var(--mut);font-weight:500}
 .f{position:relative}
-.f input,.f select{display:block;width:100%;height:46px;margin-top:3px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:0 10px;font-size:17px;font-weight:600}
-.f.mm input{padding-right:40px}.f.mm::after{content:attr(data-u);position:absolute;right:11px;top:34px;color:var(--mut);font-size:14px}
-.f small{display:none;color:var(--bad);font-size:13px;line-height:1.25;margin-top:3px}
+.f input,.f select{display:block;width:100%;height:46px;margin-top:3px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:0 10px;font-size:19px;font-weight:600}
+.f.mm input{padding-right:40px}.f.mm::after{content:attr(data-u);position:absolute;right:11px;top:34px;color:var(--mut);font-size:15.7px}
+.f small{display:none;color:var(--bad);font-size:14.6px;line-height:1.25;margin-top:3px}
 .f.err small{display:block}.f.err input{border-color:var(--bad)}
 .seg{display:flex;gap:4px;margin-top:3px}.seg button{flex:1;padding:0 6px}
-.chk{display:flex;align-items:center;gap:10px;min-height:44px;color:var(--ink);font-size:16px}.chk input{width:22px;height:22px;accent-color:var(--act)}
-.note{font-size:14px;color:var(--mut);margin:8px 0 0}
-#add{display:flex;flex-wrap:wrap;gap:6px}#add button{padding:0 12px;font-size:15px}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;color:var(--ink);font-size:17.9px}.chk input{width:22px;height:22px;accent-color:var(--act)}
+.note{font-size:15.7px;color:var(--mut);margin:8px 0 0}
+#add{display:flex;flex-wrap:wrap;gap:6px}#add button{padding:0 12px;font-size:16.8px}
 #list{display:grid;gap:4px}
 #list button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;padding:6px 12px}
-#list span:last-child{font-weight:500;font-size:14px;flex:none}
+#list span:last-child{font-weight:500;font-size:15.7px;flex:none}
 #list .bad span:last-child{color:var(--bad)}#list [aria-pressed=true] span:last-child{color:inherit}
 #warn{color:var(--bad);font-weight:600;margin:10px 0 0}
 .row{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 #edit{border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:18px}
-#say{position:absolute;left:12px;right:12px;bottom:12px;background:#12162a;color:#fff;border-radius:8px;padding:10px 14px;z-index:3;text-align:center}
+#say{position:absolute;left:12px;right:12px;bottom:12px;background:#21160d;color:#fff;border-radius:8px;padding:10px 14px;z-index:3;text-align:center}
 </style>
 <section id="panel">
   <header><h1>Skrivbordsplanerare</h1><a href="/#makerspace" style="float:right;margin-top:-34px;padding:8px 0;color:inherit;font-size:14px;text-underline-offset:3px">aftn.se</a><div role="tablist"><button role="tab" id="t-desk" aria-controls="p-desk" aria-selected="true">Skrivbord</button><button role="tab" id="t-items" aria-controls="p-items" aria-selected="false">Prylar</button><button role="tab" id="t-tubes" aria-controls="p-tubes" aria-selected="false">Rör</button></div></header>
@@ -132,8 +141,8 @@ label,.lab{display:block;font-size:14px;color:var(--mut);font-weight:500}
     </div>
     <style>
     .own{border:1px solid var(--line);border-radius:8px;padding:0 14px;margin-bottom:14px}.own summary{min-height:44px;display:flex;align-items:center;gap:5px;cursor:pointer;font-weight:600}.own[open]{padding-bottom:14px}.own .f,.own button{margin-top:10px}.own button{width:100%}
-    .file{position:relative;display:inline-grid;place-items:center;min-height:44px;border-radius:8px;padding:0 14px;font-weight:600;font-size:16px;background:var(--act);color:var(--on);cursor:pointer}
-    .file input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer;font-size:16px}.file:focus-within{outline:3px solid #ff8a4c;outline-offset:2px}
+    .file{position:relative;display:inline-grid;place-items:center;min-height:44px;border-radius:8px;padding:0 14px;font-weight:600;font-size:17.9px;background:var(--act);color:var(--on);cursor:pointer}
+    .file input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer;font-size:17.9px}.file:focus-within{outline:3px solid #f3c873;outline-offset:2px}
     .file.sec{background:var(--fill);color:var(--ink)}.file.off{opacity:.45;pointer-events:none}
     #pstat{margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;font-weight:600}
     .card{border-top:1px solid var(--line);padding:14px 0}.card .top{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:start}
@@ -149,11 +158,11 @@ label,.lab{display:block;font-size:14px;color:var(--mut);font-weight:500}
     <p class="note">Prylarna från start är ett exempel. Layouten och fotona sparas i den här webbläsaren.</p>
   </div>
   <style>
-  .cut{display:flex;height:34px;border-radius:6px;overflow:hidden;background:var(--fill);margin:6px 0;font-size:13px;font-weight:600}
-  .cut i{font-style:normal;display:grid;place-items:center;overflow:hidden;background:var(--c);color:#12162a;border-right:2px solid var(--bg)}
-  table{width:100%;border-collapse:collapse;font-size:15px;margin:6px 0 14px}td,th{text-align:left;padding:6px 6px 6px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:13px;color:var(--mut);font-weight:500}td+td,th+th{text-align:right}
-  h3{font-size:16px;margin:14px 0 4px}#load{margin:12px 0 0;padding:0;list-style:none;font-size:15px}#load .bad{color:var(--bad);font-weight:600}
-  .mods{display:grid;gap:4px}.mods button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left}.mods span:last-child{font-weight:500;font-size:14px}
+  .cut{display:flex;height:34px;border-radius:6px;overflow:hidden;background:var(--fill);margin:6px 0;font-size:14.6px;font-weight:600}
+  .cut i{font-style:normal;display:grid;place-items:center;overflow:hidden;background:var(--c);color:#21160d;border-right:2px solid var(--bg)}
+  table{width:100%;border-collapse:collapse;font-size:16.8px;margin:6px 0 14px}td,th{text-align:left;padding:6px 6px 6px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:14.6px;color:var(--mut);font-weight:500}td+td,th+th{text-align:right}
+  h3{font-size:17.9px;margin:14px 0 4px}#load{margin:12px 0 0;padding:0;list-style:none;font-size:16.8px}#load .bad{color:var(--bad);font-weight:600}
+  .mods{display:grid;gap:4px}.mods button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left}.mods span:last-child{font-weight:500;font-size:15.7px}
   </style>
   <div class="body" id="p-tubes" role="tabpanel" aria-labelledby="t-tubes" hidden>
     <div id="medit" style="border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:18px">
@@ -315,10 +324,10 @@ function init3(){
   const st=$('stage'),r=new THREE.WebGLRenderer({antialias:true,alpha:true});r.outputEncoding=THREE.sRGBEncoding;r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;r.setPixelRatio(Math.min(devicePixelRatio,2));
   st.prepend(r.domElement);r.domElement.tabIndex=0;r.domElement.setAttribute('aria-label','3D-vy. Piltangenter flyttar vald pryl.');
   const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(36,1,50,40000);
-  sc.add(new THREE.HemisphereLight(0xffffff,0x8f9ee0,.6));
+  sc.add(new THREE.HemisphereLight(0xfff1d8,0xa9804e,.6));
   const sun=new THREE.DirectionalLight(0xfff4e2,.72);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0006;sun.shadow.normalBias=3;sc.add(sun,sun.target);
   const fl=new THREE.Mesh(new THREE.PlaneGeometry(30000,30000),new THREE.ShadowMaterial({opacity:.28}));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;sc.add(fl);
-  const gr=new THREE.GridHelper(12000,24,0xffffff,0xffffff);gr.material.transparent=true;gr.material.opacity=.14;gr.position.y=1;sc.add(gr);
+  const gr=new THREE.GridHelper(12000,24,0xecd9b4,0xecd9b4);gr.material.transparent=true;gr.material.opacity=.14;gr.position.y=1;sc.add(gr);
   const mods=new THREE.Group(),desk=new THREE.Group(),items=new THREE.Group(),dim=new THREE.Group();sc.add(desk,items,dim,mods);
   R3={r,sc,cam,sun,mods,hits:[],desk,items,dim,view:'iso',labs:[],map:new Map()};
   pointer(r.domElement); // before OrbitControls, so a grab can switch it off
@@ -338,9 +347,9 @@ function kill(g){g.traverse(o=>o.geometry?.dispose());g.clear()}
 function mesh(geo,m,x=0,y=0,z=0){const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;return o}
 const B=(w,h,d,m,x=0,y=0,z=0)=>mesh(new THREE.BoxGeometry(w,h,d),m,x,y+h/2,z), C=(a,b,h,m,x=0,y=0,z=0)=>mesh(new THREE.CylinderGeometry(a,b,h,32),m,x,y+h/2,z);
 let screenMat;
-function screen(){if(screenMat)return screenMat;const c=document.createElement('canvas');c.width=512;c.height=288;const x=c.getContext('2d'),f=(k,a,b,w,h)=>{x.fillStyle=k;x.fillRect(a,b,w,h)};f('#17306f',0,0,512,288);f('#ff8a4c',0,190,512,98);x.fillStyle='#ffd9a0';x.beginPath();x.arc(370,190,62,Math.PI,0);x.fill();f('#fff',36,36,220,150);f('#cfd6ee',36,36,220,18);['#2f55d4','#9aa5c9','#9aa5c9','#ff8a4c','#9aa5c9'].forEach((k,i)=>f(k,52,70+i*21,[120,180,150,90,165][i],9));f('#0d1a40',0,268,512,20);
+function screen(){if(screenMat)return screenMat;const c=document.createElement('canvas');c.width=512;c.height=288;const x=c.getContext('2d'),f=(k,a,b,w,h)=>{x.fillStyle=k;x.fillRect(a,b,w,h)};f('#2a1d12',0,0,512,288);f('#c8944a',0,190,512,98);x.fillStyle='#ffd9a0';x.beginPath();x.arc(370,190,62,Math.PI,0);x.fill();f('#fff',36,36,220,150);f('#c9b088',36,36,220,18);['#6b2115','#a98d5e','#a98d5e','#c8944a','#a98d5e'].forEach((k,i)=>f(k,52,70+i*21,[120,180,150,90,165][i],9));f('#0d1a40',0,268,512,20);
   const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return screenMat=new THREE.MeshBasicMaterial({map:t})}
-function model(i){const g=new THREE.Group(),{w,d,h}=i,dk=M(0x23283a),md=M(0x5a6178),lt=M(0xe9ecf4),add=(...a)=>g.add(...a);
+function model(i){const g=new THREE.Group(),{w,d,h}=i,dk=M(0x2a211a),md=M(0x6b5a45),lt=M(0xe9ecf4),add=(...a)=>g.add(...a);
   const face=(fw,fh,x,y,z)=>{const s=new THREE.Mesh(new THREE.PlaneGeometry(fw,fh),screen());s.position.set(x,y,z);return s};
   if(i.k==='skarm'){const ph=h*.8,th=Math.min(45,d*.3);add(B(w*.38,10,d,md),B(w*.09,h*.6,Math.min(30,d*.2),md,0,8,-th*.9),B(w,ph,th,dk,0,h-ph),face(w-16,ph-22,0,h-ph/2+3,th/2+1))}
   else if(i.k==='panel')add(B(w,h,d*.6,dk,0,0,d*.2),B(Math.min(130,w*.5),Math.min(130,h*.6),d*.4,md,0,h*.3,-d*.3),face(w-16,h-22,0,h/2+3,d/2+1));
@@ -348,12 +357,12 @@ function model(i){const g=new THREE.Group(),{w,d,h}=i,dk=M(0x23283a),md=M(0x5a61
   else if(i.k==='tang'){add(B(w,h*.55,d,dk));const n=Math.max(6,Math.round(w/21)),r=5,kw=(w-14)/n,kd=(d-14)/r,m=new THREE.InstancedMesh(new THREE.BoxGeometry(kw*.84,h*.45,kd*.84),lt,n*r),q=new THREE.Matrix4();let k=0;for(let a=0;a<n;a++)for(let b=0;b<r;b++)m.setMatrixAt(k++,q.makeTranslation(-w/2+7+kw*(a+.5),h*.775,-d/2+7+kd*(b+.5)));m.castShadow=true;add(m)}
   else if(i.k==='mus'){const s=mesh(new THREE.SphereGeometry(1,28,14,0,Math.PI*2,0,Math.PI/2),lt);s.scale.set(w/2,h,d/2);add(s,B(w*.1,h*.12,d*.16,dk,0,h*.86,-d*.22))}
   else if(i.k==='hog'){add(B(w,h,d-6,dk,0,0,-3));for(const [y,r]of[[.33,.36],[.76,.2]]){const q=Math.min(w*r,h*r*.7);const c=mesh(new THREE.CylinderGeometry(q,q,6,32),M(0xd98a52,{metalness:.3,roughness:.45}),0,h*y,d/2-3);c.rotation.x=Math.PI/2;const e=mesh(new THREE.SphereGeometry(q*.35,20,12),dk,0,h*y,d/2-q*.32);add(c,e)}}
-  else if(i.k==='lampa'){const br=Math.min(w,d)*.42,m=M(0xf2b632),L=Math.max(10,d-br-w*.45);add(C(br,br,14,m,0,0,-d/2+br),C(6,6,h-20,md,0,12,-d/2+br));const a=mesh(new THREE.CylinderGeometry(5,5,L,16),md,0,h-10,-d/2+br+L/2);a.rotation.x=Math.PI/2;add(a,mesh(new THREE.CylinderGeometry(w*.16,w*.45,Math.min(90,h*.25),32),m,0,h-10-Math.min(90,h*.25)/2,d/2-w*.45))}
-  else if(i.k==='dator'){add(B(w,h,d,dk),B(w*.7,h*.6,2,md,0,h*.1,d/2),B(w*.7,h*.015,3,M(0x7fe0ff,{emissive:0x3fb8e0}),0,h*.78,d/2),B(w*.12,w*.12,4,lt,0,h*.86,d/2))}
-  else if(i.k==='skriv'){add(B(w,h*.92,d,lt),B(w*.8,h*.2,4,dk,0,h*.25,d/2-1),B(w*.6,3,d*.5,M(0xffffff),0,h*.92,-d*.1),B(w*.22,h*.12,3,M(0x2f55d4),w*.3,h*.68,d/2))}
-  else if(i.k==='mugg'){const r=Math.min(d,w*.8)/2,m=M(0xff8a4c),x=-w/2+r;add(C(r,r*.92,h,m,x),C(r*.86,r*.86,1.5,M(0x3a2015),x,h-.5));const t=mesh(new THREE.TorusGeometry(h*.26,Math.max(3,h*.06),10,24,Math.PI),m,x+r*.93,h*.5);t.rotation.z=-Math.PI/2;t.scale.y=clamp((w-2*r)/(h*.32),.4,1.4);add(t)}
+  else if(i.k==='lampa'){const br=Math.min(w,d)*.42,m=M(0xc8944a),L=Math.max(10,d-br-w*.45);add(C(br,br,14,m,0,0,-d/2+br),C(6,6,h-20,md,0,12,-d/2+br));const a=mesh(new THREE.CylinderGeometry(5,5,L,16),md,0,h-10,-d/2+br+L/2);a.rotation.x=Math.PI/2;add(a,mesh(new THREE.CylinderGeometry(w*.16,w*.45,Math.min(90,h*.25),32),m,0,h-10-Math.min(90,h*.25)/2,d/2-w*.45))}
+  else if(i.k==='dator'){add(B(w,h,d,dk),B(w*.7,h*.6,2,md,0,h*.1,d/2),B(w*.7,h*.015,3,M(0xf3c873,{emissive:0xc8944a}),0,h*.78,d/2),B(w*.12,w*.12,4,lt,0,h*.86,d/2))}
+  else if(i.k==='skriv'){add(B(w,h*.92,d,lt),B(w*.8,h*.2,4,dk,0,h*.25,d/2-1),B(w*.6,3,d*.5,M(0xffffff),0,h*.92,-d*.1),B(w*.22,h*.12,3,M(0x6b2115),w*.3,h*.68,d/2))}
+  else if(i.k==='mugg'){const r=Math.min(d,w*.8)/2,m=M(0xf3c873),x=-w/2+r;add(C(r,r*.92,h,m,x),C(r*.86,r*.86,1.5,M(0x3a2015),x,h-.5));const t=mesh(new THREE.TorusGeometry(h*.26,Math.max(3,h*.06),10,24,Math.PI),m,x+r*.93,h*.5);t.rotation.z=-Math.PI/2;t.scale.y=clamp((w-2*r)/(h*.32),.4,1.4);add(t)}
   else if(i.k==='vaxt'){const r=Math.min(w,d)/2;add(C(r*.62,r*.46,h*.36,lt));for(let n=0;n<11;n++){const a=n*2.4,l=mesh(new THREE.SphereGeometry(1,12,8),M(n%2?0x3f9b57:0x2c7d49),Math.cos(a)*r*.42,h*(.52+.032*n),Math.sin(a)*r*.42);l.scale.set(r*.2,h*.15,r*.34);l.rotation.set(.5*Math.sin(a),-a,.5*Math.cos(a));add(l)}}
-  else{add(B(w,h,d,M(0xc9d2f2)));const e=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w,h,d)),new THREE.LineBasicMaterial({color:0x12162a}));e.position.y=h/2;add(e)}
+  else{add(B(w,h,d,M(0xc9b088)));const e=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w,h,d)),new THREE.LineBasicMaterial({color:0x21160d}));e.position.y=h/2;add(e)}
   return g}
 /* Photo cut-outs: a flat picture on the face, with darker copies behind it for thickness */
 const IMG=new Map();
@@ -361,7 +370,7 @@ const idb=(mode,f)=>new Promise((ok,no)=>{const q=indexedDB.open('skrivbord-foto
 async function loadImgs(){try{const keys=await idb('readonly',o=>o.getAllKeys()),used=new Set(S.items.map(i=>i.img));for(const k of keys){if(!used.has(k)){await idb('readwrite',o=>o.delete(k));continue}IMG.set(k,{url:await idb('readonly',o=>o.get(k))})}drawItems()}catch{}}
 function texOf(id){const e=IMG.get(id);if(!e||!R3)return null;if(!e.tex){const im=new Image();e.tex=new THREE.Texture(im);e.tex.encoding=THREE.sRGBEncoding;e.tex.anisotropy=8;e.tex.generateMipmaps=false;e.tex.minFilter=THREE.LinearFilter;im.onload=()=>{e.tex.needsUpdate=true;draw()};im.src=e.url;
     e.face=new THREE.MeshBasicMaterial({map:e.tex,alphaTest:.5,side:THREE.DoubleSide});e.body=new THREE.MeshStandardMaterial({map:e.tex,color:0x565c70,alphaTest:.5,side:THREE.DoubleSide,roughness:.8})}return e}
-function photoModel(i,e){const g=new THREE.Group(),{w,d,h}=i,dk=M(0x2b3045),pl=(top,m,at)=>{const o=mesh(new THREE.PlaneGeometry(w,top?d:h),m,0,top?at:h/2,top?0:at);if(top)o.rotation.x=-Math.PI/2;g.add(o)},
+function photoModel(i,e){const g=new THREE.Group(),{w,d,h}=i,dk=M(0x33241a),pl=(top,m,at)=>{const o=mesh(new THREE.PlaneGeometry(w,top?d:h),m,0,top?at:h/2,top?0:at);if(top)o.rotation.x=-Math.PI/2;g.add(o)},
     slab=(top,a,b)=>{const n=clamp(Math.ceil((b-a)/3),2,24);for(let k=0;k<n;k++)pl(top,e.body,a+(b-a)*k/n);pl(top,e.face,b)};
   if(i.imgf==='t')slab(true,1,h);
   else if(['hog','dator','skriv','lada'].includes(i.k)){g.add(B(w-2,h-2,d-3,dk,0,1,-1.5));pl(false,e.face,d/2)}
@@ -372,14 +381,14 @@ function photoModel(i,e){const g=new THREE.Group(),{w,d,h}=i,dk=M(0x2b3045),pl=(
 function build(i){const ph=i.img&&i.imgf?texOf(i.img):null;let e=R3.map.get(i.id),key=[i.k,i.w,i.d,i.h,ph?i.img+i.imgf:''].join();if(e&&e.key!==key){kill(e.g);R3.items.remove(e.g);e=null}
   if(!e){const g=ph?photoModel(i,ph):model(i),hb=new THREE.Mesh(new THREE.BoxGeometry(Math.max(i.w,70),Math.max(i.h,40),Math.max(i.d,70)),new THREE.MeshBasicMaterial({visible:false}));hb.position.y=Math.max(i.h,40)/2;hb.userData.id=i.id;
     const bx=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(i.w+6,i.h+6,i.d+6)),new THREE.LineBasicMaterial());bx.position.y=i.h/2+1;
-    const fill=new THREE.Mesh(new THREE.BoxGeometry(i.w+4,i.h+4,i.d+4),new THREE.MeshBasicMaterial({color:0xff2f6d,transparent:true,opacity:.28,depthWrite:false}));fill.position.y=i.h/2+1;
+    const fill=new THREE.Mesh(new THREE.BoxGeometry(i.w+4,i.h+4,i.d+4),new THREE.MeshBasicMaterial({color:0xd8452b,transparent:true,opacity:.28,depthWrite:false}));fill.position.y=i.h/2+1;
     g.add(hb,bx,fill);R3.items.add(g);e={g,key,hb,bx,fill};R3.map.set(i.id,e)}
-  e.g.position.set(i.x,S.h+i.z,i.y);e.g.rotation.y=rad(i.a);const bad=!!problem(i),s=i.id===S.sel;e.bx.visible=s||bad;e.bx.material.color.set(s?0xff8a4c:0xff2f6d);e.fill.visible=bad}
+  e.g.position.set(i.x,S.h+i.z,i.y);e.g.rotation.y=rad(i.a);const bad=!!problem(i),s=i.id===S.sel;e.bx.visible=s||bad;e.bx.material.color.set(s?0xf3c873:0xd8452b);e.fill.visible=bad}
 function drawItems(){if(!R3)return;for(const [id,e]of R3.map)if(!S.items.some(i=>i.id===id)){kill(e.g);R3.items.remove(e.g);R3.map.delete(id)}S.items.forEach(build);drawMods();R3.hits=[...[...R3.map.values()].map(v=>v.hb),...R3.mhits];draw()}
 let modKey='';
 function drawMods(){const key=JSON.stringify([S.mods.map(m=>[m,mprob(m)?1:0,hung(m).map(i=>[i.x,i.y,support(i).l])]),S.wall,S.ins,S.h,selM()?.id]);if(key===modKey)return;modKey=key;kill(R3.mods);R3.mhits=[];
   const inv=new THREE.MeshBasicMaterial({visible:false});
-  for(const m of S.mods){const g=geo(m),G3=new THREE.Group(),bad=mprob(m),on=m.id===S.sel,cu=TUBE[m.tube][1]==='cu',tm=cu?M(0xd98a52,{metalness:.35,roughness:.35}):M(0xd5dae6,{metalness:.35,roughness:.35}),jm=bad?M(0xff2f6d):on?M(0xff8a4c):M(0x2a2f45),r=g.D/2,R=g.R;
+  for(const m of S.mods){const g=geo(m),G3=new THREE.Group(),bad=mprob(m),on=m.id===S.sel,cu=TUBE[m.tube][1]==='cu',tm=cu?M(0xd98a52,{metalness:.35,roughness:.35}):M(0xd5dae6,{metalness:.35,roughness:.35}),jm=bad?M(0xd8452b):on?M(0xf3c873):M(0x33241a),r=g.D/2,R=g.R;
     const bar=(x,y,z,len,rad,ax,mt)=>{const o=mesh(new THREE.CylinderGeometry(rad,rad,len,28),mt,x,z,y);if(ax==='x')o.rotation.z=Math.PI/2;if(ax==='y')o.rotation.x=Math.PI/2;G3.add(o)},hb=(x,y,z,w,d,h)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),inv);o.position.set(x,z,y);o.userData.id=m.id;G3.add(o);R3.mhits.push(o)};
     for(const [x,y]of g.ups){bar(x,y,(g.top+FOOT)/2,g.top-FOOT,r,'z',tm);bar(x,y,FOOT/2,FOOT,R+20,'z',jm);bar(x,y,SLEEVE/2,SLEEVE,R,'z',jm);hb(x,y,g.top/2,46,46,g.top);
       for(const z of g.rail){bar(x,y,z+(r-R-16)/2,R+16+r,R,'z',jm);bar(x-Math.sign(x)*(R+S.ins)/2,y,z,R+S.ins,R,'x',jm);if(g.hy)bar(x,y-Math.sign(y)*(R+S.ins)/2,z,R+S.ins,R,'y',jm)}}
@@ -389,9 +398,9 @@ function drawMods(){const key=JSON.stringify([S.mods.map(m=>[m,mprob(m)?1:0,hung
 function drawDesk(){if(!R3)return;const {desk,dim,sun}=R3,g=G(),b=box(P.p);kill(desk);kill(dim);R3.labs=[];$('labs').textContent='';
   const sh=new THREE.Shape(P.p.map(([x,y])=>new THREE.Vector2(x,-y))),geo=new THREE.ExtrudeGeometry(sh,{depth:S.t,bevelEnabled:false});geo.rotateX(-Math.PI/2);
   const top=new THREE.Mesh(geo,[M(0xe9cfa0,{roughness:.8}),M(0xb98a50)]);top.position.y=S.h-S.t;top.castShadow=top.receiveShadow=true;desk.add(top);
-  const lh=S.h-S.t;for(const [x,y]of P.legs)desk.add(C(20,20,lh,M(0xd98a52,{metalness:.35,roughness:.4}),x,0,y),C(34,34,8,M(0x23283a),x,0,y));
+  const lh=S.h-S.t;for(const [x,y]of P.legs)desk.add(C(20,20,lh,M(0xd98a52,{metalness:.35,roughness:.4}),x,0,y),C(34,34,8,M(0x2a211a),x,0,y));
   const cx=(b.x0+b.x1)/2,cy=(b.y0+b.y1)/2,q=Math.max(b.x1-b.x0,b.y1-b.y0)*.9+500;sun.target.position.set(cx,0,cy);sun.position.set(cx-900,3200,cy+1500);Object.assign(sun.shadow.camera,{left:-q,right:q,top:q,bottom:-q,near:100,far:9000});sun.shadow.camera.updateProjectionMatrix();
-  if(S.show){const y=S.h,m=new THREE.LineBasicMaterial({color:0xffffff}),line=(a,c,txt)=>{const dx=c[0]-a[0],dy=c[1]-a[1],n=Math.hypot(dx,dy)||1,px=-dy/n*28,py=dx/n*28,v=(p,s)=>new THREE.Vector3(p[0]+px*s,y,p[1]+py*s);dim.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints([v(a,0),v(c,0),v(a,1),v(a,-1),v(c,1),v(c,-1)]),m));const e=document.createElement('span');e.textContent=txt;$('labs').append(e);R3.labs.push({p:new THREE.Vector3((a[0]+c[0])/2,y,(a[1]+c[1])/2),e})},mm=v=>String(v).replace('.',',')+' mm',o=90;
+  if(S.show){const y=S.h,m=new THREE.LineBasicMaterial({color:0xecd9b4}),line=(a,c,txt)=>{const dx=c[0]-a[0],dy=c[1]-a[1],n=Math.hypot(dx,dy)||1,px=-dy/n*28,py=dx/n*28,v=(p,s)=>new THREE.Vector3(p[0]+px*s,y,p[1]+py*s);dim.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints([v(a,0),v(c,0),v(a,1),v(a,-1),v(c,1),v(c,-1)]),m));const e=document.createElement('span');e.textContent=txt;$('labs').append(e);R3.labs.push({p:new THREE.Vector3((a[0]+c[0])/2,y,(a[1]+c[1])/2),e})},mm=v=>String(v).replace('.',',')+' mm',o=90;
     line([0,-o],[g.w,-o],mm(g.w));
     if(corner(S.type)){const X=x=>g.m?g.w-x:x;line([X(-o),0],[X(-o),g.l],mm(g.l));line([X(g.w+o),0],[X(g.w+o),g.d1],mm(g.d1));line([X(0),g.l+o],[X(g.d2),g.l+o],mm(g.d2))}
     else line([g.w+o,0],[g.w+o,g.d],mm(g.d))}
@@ -450,7 +459,7 @@ function tubes(){const m=selM(),esc=t=>t.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt
   $('mlist').replaceChildren(...S.mods.map(n=>{const b=document.createElement('button'),x=document.createElement('span'),y=document.createElement('span');x.textContent=n.name;y.textContent=mprob(n)?'Behöver ändras':TUBE[n.tube][0];b.setAttribute('aria-pressed',n.id===S.sel);b.append(x,y);b.onclick=()=>{S.sel=n.id;refresh();$('p-tubes').scrollTop=0};return b}));
   if(!S.mods.length)$('mlist').textContent='Inga än. En hylla bär det som står på den. En skärmbåge bär skärmar som hängs upp med VESA-fäste.';
   const c=cutList(),ks=Object.keys(c),mt=l=>(l/1000).toFixed(2).replace(/0$/,'').replace('.',',');
-  $('cuts').innerHTML=ks.map(k=>{const t=c[k],T=TUBE[k];return`<h3>${T[0]}, vägg ${fmt(T[3])} mm</h3><div>Köp ${t.bars.length} st à ${mt(t.L)} m, ca ${Math.round(t.kr)} kr</div>${t.bars.map(b=>`<div class="cut" style="--c:${T[1]==='cu'?'#eaa273':'#c3cbe0'}">${b.p.map(l=>`<i style="width:${Math.min(100,l/t.L*100)}%">${fmt(l)}</i>`).join('')}</div>`).join('')}<table><thead><tr><th>Del</th><th>Antal</th><th>Längd</th><th>Hål från änden</th></tr></thead><tbody>${t.rows.map(q=>`<tr><td>${q.name}</td><td>${q.q}</td><td>${fmt(q.len)} mm</td><td>${q.holes.map(fmt).join(' / ')}</td></tr>`).join('')}</tbody></table>`}).join('')+(ks.length?'<p class="note">Borra 5,5 mm rakt igenom röret, alla hål i samma riktning. Mät stolpens hål från nederänden. Längderna räknar med 2 mm sågspår. VESA-hållarens hål borras på plats, och hållaren träs på röret före montering.</p>':'<p class="note">Kaplistan fylls när du lägger till en ställning.</p>');
+  $('cuts').innerHTML=ks.map(k=>{const t=c[k],T=TUBE[k];return`<h3>${T[0]}, vägg ${fmt(T[3])} mm</h3><div>Köp ${t.bars.length} st à ${mt(t.L)} m, ca ${Math.round(t.kr)} kr</div>${t.bars.map(b=>`<div class="cut" style="--c:${T[1]==='cu'?'#eaa273':'#c9b088'}">${b.p.map(l=>`<i style="width:${Math.min(100,l/t.L*100)}%">${fmt(l)}</i>`).join('')}</div>`).join('')}<table><thead><tr><th>Del</th><th>Antal</th><th>Längd</th><th>Hål från änden</th></tr></thead><tbody>${t.rows.map(q=>`<tr><td>${q.name}</td><td>${q.q}</td><td>${fmt(q.len)} mm</td><td>${q.holes.map(fmt).join(' / ')}</td></tr>`).join('')}</tbody></table>`}).join('')+(ks.length?'<p class="note">Borra 5,5 mm rakt igenom röret, alla hål i samma riktning. Mät stolpens hål från nederänden. Längderna räknar med 2 mm sågspår. VESA-hållarens hål borras på plats, och hållaren träs på röret före montering.</p>':'<p class="note">Kaplistan fylls när du lägger till en ställning.</p>');
   $('parts').innerHTML=`<table><tbody>${partList().map(([n,q])=>`<tr><td>${esc(n)}</td><td>${q} st</td></tr>`).join('')}</tbody></table>`;$('ccopy').disabled=!ks.length;
   const ds=[...new Set((S.mods.length?S.mods.map(Dm):[20]))].sort((a,b)=>a-b),old=$('sd').value;opts($('sd'),ds.map(d=>[String(d),d+' mm']),ds.includes(+old)?old:String(ds[0]));for(const q in F)if(q.startsWith('s-'))F[q].put()}
 const m2=()=>selM();

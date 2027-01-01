@@ -21,7 +21,7 @@
 <script defer src="/matare.js"></script>
 <!-- /seo -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1a3a72">
+<meta name="theme-color" content="#15100c">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="../../patiens/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="../../patiens/apple-touch-icon.png">
@@ -30,21 +30,20 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--felt:#1d4384;--felt2:#2b5aa6;--bar:rgba(8,18,44,.62);--ink:#f2f5fb;--muted:#c7d3ea;--card:#ffffff;--red:#d1121b;--black:#111114;--gold:#f2c14e;--line:rgba(255,255,255,.3);
-  --idx:"Barlow Condensed","Arial Narrow","Roboto Condensed",system-ui,sans-serif;
+@font-face{font-family:"IM Fell English";font-display:swap;src:url(/typsnitt/fell.woff2) format("woff2")}
+@font-face{font-family:"IM Fell English";font-style:italic;font-display:swap;src:url(/typsnitt/fell-kursiv.woff2) format("woff2")}
+
+:root{color-scheme:dark;--felt:#1b2c20;--felt2:#35523a;--bar:#1d140d;--ink:#ecd9b4;--muted:#cbb08a;--card:#f1e2bf;--red:#a3200f;--black:#1b120a;--gold:#f3c873;--line:#8b6a3c;
+  --idx:"IM Fell English",Georgia,serif;
   --sym:"Segoe UI Symbol","Apple Symbols","DejaVu Sans","Noto Sans Symbols 2",system-ui,sans-serif}
-:root[data-theme=dark]{--felt:#163467;--felt2:#22498a}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--felt:#163467;--felt2:#22498a}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 html,body{min-height:100%}
-body{margin:0;background:radial-gradient(ellipse at 50% 35%,var(--felt2),var(--felt) 72%) fixed,var(--felt);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
-button,select{font:600 15px Barlow,sans-serif;color:var(--ink);touch-action:manipulation;user-select:none;-webkit-user-select:none;cursor:pointer}
+body{margin:0;background:radial-gradient(ellipse at 50% 35%,var(--felt2),var(--felt) 72%) fixed,var(--felt);color:var(--ink);font:16px/1.45 "IM Fell English",Georgia,serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,select{font:600 15px "IM Fell English",Georgia,serif;color:var(--ink);touch-action:manipulation;user-select:none;-webkit-user-select:none;cursor:pointer}
 button:focus-visible,select:focus-visible,.card:focus-visible,.slot:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 button:disabled{opacity:.38;cursor:default}
 
@@ -72,7 +71,7 @@ button:disabled{opacity:.38;cursor:default}
 .slot{position:relative;width:var(--cw);height:var(--ch);border-radius:calc(var(--cw)*.09);background:rgba(0,0,0,.16);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);display:grid;place-items:center;color:rgba(255,255,255,.28);font:700 calc(var(--cw)*.42) var(--idx)}
 .slot.sym{font-family:var(--sym)}
 .stock{cursor:pointer}
-.badge{position:absolute;z-index:30;right:calc(var(--cw)*-.06);bottom:calc(var(--cw)*-.06);min-width:calc(var(--cw)*.42);padding:1px 4px;border-radius:999px;background:#0b1730;color:var(--ink);border:1px solid var(--line);font:700 max(11px,calc(var(--cw)*.24))/1.2 Barlow,sans-serif;text-align:center;pointer-events:none}
+.badge{position:absolute;z-index:30;right:calc(var(--cw)*-.06);bottom:calc(var(--cw)*-.06);min-width:calc(var(--cw)*.42);padding:1px 4px;border-radius:999px;background:#1d140d;color:var(--ink);border:1px solid var(--line);font:700 max(11px,calc(var(--cw)*.24))/1.2 "IM Fell English",Georgia,serif;text-align:center;pointer-events:none}
 .done{display:flex;align-items:center;font:600 16px/1.25 var(--idx);color:var(--muted);height:var(--ch)}
 
 /* kort: vit framsida, valör uppe till vänster, färg uppe till höger, stor färg i mitten */
@@ -88,10 +87,10 @@ button:disabled{opacity:.38;cursor:default}
 .card.tight .c{top:0;font-size:var(--ix);line-height:1;letter-spacing:0}
 .card.tight .s{top:0;font-size:calc(var(--ix)*.85)}
 /* baksida: mönster med vit ram, skiljer sig tydligt från framsidan */
-.card.down{background:#10317a;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.18) 0 2px,transparent 2px 7px),repeating-linear-gradient(-45deg,rgba(255,255,255,.18) 0 2px,transparent 2px 7px);border:max(2px,calc(var(--cw)*.05)) solid #fff;outline:1px solid rgba(0,0,0,.4);outline-offset:-1px;cursor:default;touch-action:manipulation}
+.card.down{background:#6b2115;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.18) 0 2px,transparent 2px 7px),repeating-linear-gradient(-45deg,rgba(255,255,255,.18) 0 2px,transparent 2px 7px);border:max(2px,calc(var(--cw)*.05)) solid #f1e2bf;outline:1px solid rgba(0,0,0,.4);outline-offset:-1px;cursor:default;touch-action:manipulation}
 .stock .card.down{cursor:pointer}
 .card.hint{box-shadow:0 0 0 3px var(--gold),0 0 14px 2px var(--gold);z-index:5}
-.card.target,.slot.target{box-shadow:0 0 0 3px #7fe0ff,0 0 14px 2px #7fe0ff}
+.card.target,.slot.target{box-shadow:0 0 0 3px #a9c98a,0 0 14px 2px #a9c98a}
 .card.land{animation:land .6s ease-out}
 .card.lifted{opacity:.3}
 .card.no{animation:no .25s}
@@ -107,30 +106,30 @@ button:disabled{opacity:.38;cursor:default}
 .tools>button:not(.tab):active{transform:scale(.94)}
 .tools>button:not(.tab):active{background:rgba(255,255,255,.08)}
 .tools svg{width:clamp(22px,1.4vw + 17px,30px);height:clamp(22px,1.4vw + 17px,30px);stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#newBtn svg{stroke:#7fd0ff}#hintBtn svg{stroke:var(--gold)}#autoBtn svg{stroke:#9be59b}
+#newBtn svg{stroke:#cbb08a}#hintBtn svg{stroke:var(--gold)}#autoBtn svg{stroke:#a9c98a}
 .tab{display:none;position:absolute;left:50%;top:-30px;transform:translateX(-50%);width:72px;height:30px;border:0;border-radius:10px 10px 0 0;background:var(--bar);color:var(--ink);font-size:18px;line-height:1}
 .tab svg{width:20px;height:20px;transition:transform .2s}
 
 /* ---- menyn ---- */
 .sheet{position:fixed;inset:0;z-index:85;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
-.panel{background:#0e1d3d;color:var(--ink);width:min(540px,100%);max-height:92dvh;overflow:auto;border-radius:16px 16px 0 0;padding:18px max(18px,env(safe-area-inset-right,0px)) max(18px,env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:12px}
+.panel{background:#241910;color:var(--ink);width:min(540px,100%);max-height:92dvh;overflow:auto;border-radius:16px 16px 0 0;padding:18px max(18px,env(safe-area-inset-right,0px)) max(18px,env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:12px}
 .panel h1,.panel h2{margin:0;font:700 28px/1 var(--idx)}
 .panel select,.panel .btn{width:100%;min-height:46px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.07);padding:0 12px;font-size:16px}
-.panel select option{background:#0e1d3d}
-.panel .btn.primary{background:var(--gold);color:#1a1300;border-color:var(--gold)}
+.panel select option{background:#241910}
+.panel .btn.primary{background:#6b2115;color:#f6e8c6;border-color:#6b2115}
 .panel .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .panel p{margin:0;color:var(--muted);font-size:15px}
 .panel p b{color:var(--ink)}
 .tst{display:flex;align-items:center;gap:8px;color:var(--muted);min-height:44px}
 .tst input{width:20px;height:20px}
 
-.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#08142e;color:var(--ink);padding:10px 16px;border-radius:10px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center;z-index:70}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#6b2115;color:var(--ink);padding:10px 16px;border-radius:10px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center;z-index:70}
 .toast.on{opacity:1}
 .win{position:fixed;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.35);padding:16px;z-index:80;animation:winbg .3s ease-out}
 .win div{background:var(--card);color:var(--black);border-radius:16px;padding:28px;max-width:360px;text-align:center;box-shadow:0 0 0 4px var(--gold),0 18px 40px rgba(0,0,0,.45);animation:winpop .45s cubic-bezier(.2,1.4,.4,1)}
 .win h2{font:700 44px/1 var(--idx);margin:0 0 8px;color:var(--red)}
 .win p{margin:0 0 18px}
-.win button{min-height:46px;border-radius:10px;border:0;background:var(--gold);color:#1a1300;padding:0 22px;font-size:16px}
+.win button{min-height:46px;border-radius:10px;border:0;background:#6b2115;color:#f6e8c6;padding:0 22px;font-size:16px}
 @keyframes winbg{from{background:rgba(0,0,0,0)}}
 @keyframes winpop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
 .confetti{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:75;transition:opacity .4s}
@@ -157,6 +156,14 @@ body.land.tools-open .tab svg{transform:rotate(180deg)}
 body.land .toast{bottom:calc(14px + env(safe-area-inset-bottom,0px))}
 body.land .sheet{align-items:center}
 body.land .panel{border-radius:16px;max-height:94dvh}
+
+*{font-weight:400!important}
+/* korten behåller raka siffror: 10 ska aldrig kunna läsas som lo */
+.card{--idx:"Times New Roman",Tinos,"Liberation Serif","Noto Serif",serif}.card .c,.card .m.face{font-weight:700!important}
+.card.down{background-image:repeating-linear-gradient(45deg,rgba(243,200,115,.3) 0 2px,transparent 2px 7px),repeating-linear-gradient(-45deg,rgba(243,200,115,.3) 0 2px,transparent 2px 7px)}
+.tools{backdrop-filter:none;-webkit-backdrop-filter:none}
+.pill,#menuBtn,.tools>button,.panel .btn,.panel select,.win button,.toast,.win div{border-radius:5px!important}.panel{border-radius:5px 5px 0 0}
+.pill{font-size:clamp(16px,1.2vw + 10px,20px)}.tools>button:not(.tab){font-size:clamp(14px,.8vw + 11px,18px)}.panel p,.panel select,.panel .btn{font-size:18px}
 </style>
 
 <header class="top">
@@ -937,7 +944,7 @@ function celebrate() {
     const f = document.createElement('canvas');
     f.width = cw * dpr; f.height = ch * dpr;
     const g = f.getContext('2d'); g.scale(dpr, dpr);
-    const r = rankOf(c), s = suitOf(c), col = s === 1 || s === 2 ? '#d1121b' : '#111114';
+    const r = rankOf(c), s = suitOf(c), col = s === 1 || s === 2 ? '#a3200f' : '#1b120a';
     g.fillStyle = '#fff'; g.strokeStyle = 'rgba(0,0,0,.5)'; g.lineWidth = 1;
     g.beginPath(); g.roundRect(0.5, 0.5, cw - 1, ch - 1, cw * 0.1); g.fill(); g.stroke();
     g.fillStyle = col; g.textBaseline = 'top';

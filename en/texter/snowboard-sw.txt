@@ -1,11 +1,7 @@
-- 'snowboard-1'
+- 'snowboard-2'
 + 'snow-en-1'
 - 'snowboard-'
 + 'snow-en-'
-- 600.woff2
-+ ../../snowboard/600.woff2
-- 800.woff2
-+ ../../snowboard/800.woff2
 - icon-192.png
 + ../../snowboard/icon-192.png
 - icon-512.png

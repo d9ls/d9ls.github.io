@@ -22,26 +22,27 @@
 <script defer src="/matare.js"></script>
 <!-- /seo -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#eaf0f3">
+<meta name="theme-color" content="#15100c">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-@font-face{font-family:Skylt;font-weight:600;src:url(600.woff2) format("woff2");font-display:swap}
-@font-face{font-family:Skylt;font-weight:800;src:url(800.woff2) format("woff2");font-display:swap}
-:root{--snow:#eaf0f3;--drift:#d3dee4;--ink:#14191d;--soft:#4a5862;--c0:#17753d;--c1:#1b57a6;--c2:#bf2a26;--c3:#17191c}
+@font-face{font-family:"IM Fell English";font-display:swap;src:url(/typsnitt/fell.woff2) format("woff2")}
+@font-face{font-family:"IM Fell English";font-style:italic;font-display:swap;src:url(/typsnitt/fell-kursiv.woff2) format("woff2")}
+
+:root{--snow:#15100c;--drift:#33241a;--ink:#21160d;--pale:#ecd9b4;--soft:#cbb08a;--papper:#d8c194;--c0:#2f5a34;--c1:#274a6b;--c2:#7f2618;--c3:#14100d}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
-body{background:var(--snow);color:var(--ink);font:600 20px/1.2 Skylt,"Arial Narrow",sans-serif;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+body{background:#15100c radial-gradient(circle at 50% 30%,#443020,#1d140d 62%,#0e0a07) fixed;color:var(--pale);font:21px/1.15 "IM Fell English",Georgia,serif;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 button,input{font:inherit;color:inherit;border-radius:0}
 button{border:0;background:none;padding:0;cursor:pointer;user-select:none;-webkit-user-select:none}
 button:disabled{opacity:.35;cursor:default}
-:focus-visible{outline:4px solid #f2a900;outline-offset:2px}
+:focus-visible{outline:4px solid #f3c873;outline-offset:2px}
 #app{height:100dvh;max-width:1000px;margin:auto}
 .view{height:100%;display:flex;flex-direction:column;gap:10px;padding:calc(12px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
 h1,h2{font-weight:800;line-height:.92;letter-spacing:-.01em}
 .sym{width:1em;height:1em;flex:none;display:block}
-.big{min-height:clamp(52px,10dvh,84px);padding:0 18px;font-weight:800;font-size:clamp(24px,4.6dvh,36px);background:var(--ink);color:#fff;width:100%}
+.big{min-height:clamp(52px,10dvh,84px);padding:0 18px;font-size:clamp(24px,4.6dvh,36px);background:#6b2115;color:#f6e8c6;width:100%}
 .big:active{transform:translateY(2px)}
 .link{min-height:44px;padding:0 4px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
 .row{display:flex;align-items:center;gap:10px}
@@ -52,14 +53,14 @@ h1,h2{font-weight:800;line-height:.92;letter-spacing:-.01em}
 .home .top svg{position:absolute;inset:0;width:100%;height:100%}
 .home h1{position:absolute;left:16px;bottom:8px;font-size:clamp(38px,min(12vw,9dvh),76px)}
 .riders{display:grid;grid-auto-rows:minmax(38px,56px);gap:6px;flex:0 1 auto;min-height:0}
-.rider{display:flex;background:#fff;min-width:0}
+.rider{display:flex;background:var(--papper);color:var(--ink);min-width:0}
 .rider input{flex:1;min-width:0;border:0;background:none;padding:0 12px;font-size:22px}
-.rider .lvl{display:flex;align-items:center;gap:8px;width:92px;padding:0 10px;color:#fff;font-weight:800}
+.rider .lvl{display:flex;align-items:center;gap:8px;width:92px;padding:0 10px;color:#f6e8c6;font-weight:800}
 .rider .out{width:44px;font-size:26px;color:var(--soft)}
 .hint{color:var(--soft);font-size:17px}
 
 /* Skylten */
-.sign{color:#fff;transition:background-color .2s}
+.sign{color:#f6e8c6;transition:background-color .2s}
 .l0{background:var(--c0)}.l1{background:var(--c1)}.l2{background:var(--c2)}.l3{background:var(--c3)}
 body.b0{background:var(--c0)}body.b1{background:var(--c1)}body.b2{background:var(--c2)}body.b3{background:var(--c3)}
 .who{font-size:clamp(24px,4.4dvh,34px);font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -72,13 +73,13 @@ body.b0{background:var(--c0)}body.b1{background:var(--c1)}body.b2{background:var
 .fit h2{width:100%;overflow-wrap:normal}
 .desc{font-size:clamp(19px,3.2dvh,28px);max-width:26em}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.sign .big{background:#fff;color:var(--ink)}
-.sign .big.no{background:none;color:#fff;box-shadow:inset 0 0 0 3px #fff}
+.sign .big{background:var(--papper);color:var(--ink);color:var(--ink)}
+.sign .big.no{background:none;color:#f6e8c6;box-shadow:inset 0 0 0 3px #fff}
 
 /* Resultat och listor */
 .verdict{font-size:clamp(40px,min(16vw,13dvh),130px)}
 .board{display:grid;gap:4px;grid-auto-rows:minmax(30px,56px);min-height:0}
-.board>div{display:flex;align-items:center;gap:12px;background:#fff;padding:0 12px;min-width:0}
+.board>div{display:flex;align-items:center;gap:12px;background:var(--papper);color:var(--ink);padding:0 12px;min-width:0}
 .board b{font-weight:800;font-size:24px;margin-left:auto}
 .board .who{font-size:22px}
 .board .out{opacity:.5}
@@ -87,15 +88,15 @@ body.b0{background:var(--c0)}body.b1{background:var(--c1)}body.b2{background:var
 .board.many{gap:3px;grid-auto-rows:clamp(23px,4.6dvh,46px)}.board.many .who,.board.many b{font-size:clamp(17px,2.6dvh,22px)}
 .fill{flex:1;min-height:0}
 .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.tabs button{min-height:46px;display:flex;align-items:center;justify-content:center;gap:6px;color:#fff;font-weight:800}
-.tabs button[aria-pressed=false]{background:#fff;color:var(--ink)}
+.tabs button{min-height:46px;display:flex;align-items:center;justify-content:center;gap:6px;color:#f6e8c6;font-weight:800}
+.tabs button[aria-pressed=false]{background:var(--papper);color:var(--ink);color:var(--ink)}
 .tricks{display:grid;gap:6px;align-content:start;grid-auto-rows:62px;overflow:hidden}
-.tricks button{display:flex;align-items:center;gap:12px;background:#fff;padding:0 12px;text-align:left;min-width:0;width:100%}
+.tricks button{display:flex;align-items:center;gap:12px;background:var(--papper);color:var(--ink);padding:0 12px;text-align:left;min-width:0;width:100%}
 .tricks span{min-width:0;flex:1}.tricks em,.tricks strong{display:block;font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tricks strong{font-weight:800;font-size:22px}.tricks em{color:var(--soft);font-size:16px}
 label{display:grid;gap:4px;font-size:17px;color:var(--soft)}
-label input{height:50px;border:0;background:#fff;padding:0 12px;font-size:22px;color:var(--ink);width:100%}
-#toast{position:fixed;left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));margin:auto;max-width:460px;background:#f2a900;color:var(--ink);padding:14px 16px;font-size:20px;visibility:hidden;opacity:0;transition:.2s}
+label input{height:50px;border:0;background:var(--papper);color:var(--ink);padding:0 12px;font-size:22px;color:var(--ink);width:100%}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));margin:auto;max-width:460px;background:#f3c873;color:var(--ink);padding:14px 16px;font-size:20px;visibility:hidden;opacity:0;transition:.2s}
 #toast.on{visibility:visible;opacity:1}
 
 /* Liggande telefon */
@@ -116,6 +117,12 @@ label input{height:50px;border:0;background:#fff;padding:0 12px;font-size:22px;c
 }
 @media (max-height:600px) and (orientation:portrait){.mid .hint{display:none}.crowd .top{flex-basis:20px;min-height:20px}.crowd .mid{flex:none}.crowd .riders{grid-auto-rows:30px;gap:3px}.crowd h1{font-size:34px}.crowd{gap:6px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+*{font-weight:400!important;letter-spacing:0!important}
+.home .top svg{-webkit-mask:linear-gradient(#000 52%,transparent 96%);mask:linear-gradient(#000 52%,transparent 96%)}
+.big{border-radius:5px}.sign .big.no{box-shadow:inset 0 0 0 2px #f6e8c6}
+.tricks em,.rider .out{color:#54401f}.link{text-decoration-thickness:1px}
+body.b0,body.b1,body.b2,body.b3{background-image:radial-gradient(circle at 50% 30%,rgba(255,225,170,.14),rgba(0,0,0,.28))}
 </style>
 </head>
 <body>
@@ -194,7 +201,7 @@ function record(g) { const w = ranked(g)[0]; g.before = S.best; g.isBest = w.pts
 // ---- Vyerna
 const lives = (r) => `<span class="lives" role="img" aria-label="${r.lives} av ${LIVES} liv kvar">${Array.from({ length: LIVES }, (_, i) => `<i${i < r.lives ? '' : ' class="gone"'}></i>`).join('')}</span>`;
 const board = (list) => `<div class="board${list.length > 4 ? ' many' : ''}">${list.map((r) => `<div${r.lives ? '' : ' class="out"'}><span class="who">${esc(r.name)}</span>${lives(r)}<b>${num(r.pts)}</b></div>`).join('')}</div>`;
-const MAP = `<svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><path fill="#b9cbd5" d="M0 0h400v200H0z"/><path fill="#d3dee4" d="M0 120L70 62l42 34 62-74 58 62 40-30 128 96v50H0z"/><path fill="#f6f9fa" d="M40 200L174 22l52 56 28 14 90 108z"/><path fill="#d3dee4" d="M174 22l52 56-22 4-14 24-12-26-14 8z"/><g fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path stroke="#17191c" d="M175 30c4 24-10 34-4 58s-14 40-8 112"/><path stroke="#bf2a26" d="M175 30c18 26 6 40 24 58s4 46 22 112"/><path stroke="#1b57a6" d="M175 30c26 30 28 48 48 64s14 44 50 106"/><path stroke="#17753d" d="M171 88c-20 10-14 30-36 38s-8 30-46 74"/></g><g fill="#51717f"><path d="M262 128l7 16h-14zM276 140l7 16h-14zM292 156l7 16h-14zM282 116l6 14h-12zM112 118l6 14h-12zM98 134l7 16H91zM318 172l7 16h-14z"/></g></svg>`;
+const MAP = `<svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><path fill="#8b6f42" d="M0 0h400v200H0z"/><path fill="#b3986a" d="M0 120L70 62l42 34 62-74 58 62 40-30 128 96v50H0z"/><path fill="#ecd9b4" d="M40 200L174 22l52 56 28 14 90 108z"/><path fill="#b3986a" d="M174 22l52 56-22 4-14 24-12-26-14 8z"/><g fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path stroke="#21160d" d="M175 30c4 24-10 34-4 58s-14 40-8 112"/><path stroke="#8f2f1e" d="M175 30c18 26 6 40 24 58s4 46 22 112"/><path stroke="#2f5a80" d="M175 30c26 30 28 48 48 64s14 44 50 106"/><path stroke="#3a6b3c" d="M171 88c-20 10-14 30-36 38s-8 30-46 74"/></g><g fill="#4f3b20"><path d="M262 128l7 16h-14zM276 140l7 16h-14zM292 156l7 16h-14zM282 116l6 14h-12zM112 118l6 14h-12zM98 134l7 16H91zM318 172l7 16h-14z"/></g></svg>`;
 const V = {
   home() {
     const g = S.game && !S.game.over;
@@ -203,7 +210,7 @@ const V = {
       <p class="hint">Klara tricket eller tappa ett liv. Välj varje åkares svåraste nivå.</p>
       <div class="riders">${S.riders.map((r, i) => `<div class="rider"><input data-name="${i}" maxlength="16" value="${esc(r.name)}" placeholder="Åkare ${i + 1}" aria-label="Namn på åkare ${i + 1}" autocomplete="off" enterkeyhint="done"><button class="lvl l${r.level}" data-do="level" data-i="${i}" aria-label="Svåraste nivå: ${LEVELS[r.level]}. Tryck för att byta.">${sym(r.level)}${LEVELS[r.level]}</button>${S.riders.length > 1 ? `<button class="out" data-do="drop" data-i="${i}" aria-label="Ta bort åkare ${i + 1}">×</button>` : ''}</div>`).join('')}</div></div>
       <div class="row apart"><button class="link" data-do="add"${S.riders.length >= MAX ? ' disabled' : ''}>Lägg till åkare</button><button class="link" data-do="list">Tricken</button></div>
-      <div class="${g ? 'pair' : ''}">${g ? '<button class="big" data-do="resume">Fortsätt</button>' : ''}<button class="big" data-do="start"${g ? ' style="background:#fff;color:var(--ink)"' : ''}>${g ? 'Nytt spel' : 'Starta'}</button></div>
+      <div class="${g ? 'pair' : ''}">${g ? '<button class="big" data-do="resume">Fortsätt</button>' : ''}<button class="big" data-do="start"${g ? ' style="background:none;color:var(--pale);box-shadow:inset 0 0 0 1px #8b6a3c"' : ''}>${g ? 'Nytt spel' : 'Starta'}</button></div>
       <div class="row apart hint" style="display:flex">${S.best ? `<span>Rekord: ${esc(S.best.name)}, ${num(S.best.pts)}</span>` : '<span></span>'}<a href="/" style="color:inherit">aftn.se</a></div></section>`;
   },
   game() {
@@ -227,7 +234,7 @@ const V = {
   },
   list() {
     return `<section class="view"><div class="row apart"><h1 style="font-size:40px">Tricken</h1><button class="link" data-do="home">Klar</button></div>
-      <div class="tabs">${LEVELS.map((n, i) => `<button class="${i === filter ? 'l' + i : ''}" data-do="tab" data-i="${i}" aria-pressed="${i === filter}">${sym(i, i === filter ? '#fff' : `var(--c${i})`)}${n}</button>`).join('')}</div>
+      <div class="tabs">${LEVELS.map((n, i) => `<button class="${i === filter ? 'l' + i : ''}" data-do="tab" data-i="${i}" aria-pressed="${i === filter}">${sym(i, i === filter ? '#f6e8c6' : `var(--c${i})`)}${n}</button>`).join('')}</div>
       <div class="fill tricks" id="rows"></div>
       <div class="row apart" id="pager"></div>
       <button class="big" data-do="new">Nytt trick</button><button class="link" data-do="reset">Återställ originaltricken</button></section>`;
@@ -235,7 +242,7 @@ const V = {
   form() {
     return `<section class="view form"><div class="row apart"><h1 style="font-size:36px">${form.id ? 'Ändra trick' : 'Nytt trick'}</h1><button class="link" data-do="list">Avbryt</button></div>
       <label>Namn<input data-f="name" maxlength="28" value="${esc(form.name)}" autocomplete="off"></label><label>Beskrivning<input data-f="desc" maxlength="70" value="${esc(form.desc)}" autocomplete="off"></label>
-      <div class="tabs">${LEVELS.map((n, i) => `<button class="${i === form.level ? 'l' + i : ''}" data-do="flevel" data-i="${i}" aria-pressed="${i === form.level}">${sym(i, i === form.level ? '#fff' : `var(--c${i})`)}${n}</button>`).join('')}</div>
+      <div class="tabs">${LEVELS.map((n, i) => `<button class="${i === form.level ? 'l' + i : ''}" data-do="flevel" data-i="${i}" aria-pressed="${i === form.level}">${sym(i, i === form.level ? '#f6e8c6' : `var(--c${i})`)}${n}</button>`).join('')}</div>
       <label>Poäng<input data-f="pts" inputmode="numeric" maxlength="4" value="${esc(form.pts)}"></label>
       <button class="big" data-do="keep">Spara</button>${form.id ? '<button class="link" data-do="kill">Ta bort tricket</button>' : ''}</section>`;
   }
