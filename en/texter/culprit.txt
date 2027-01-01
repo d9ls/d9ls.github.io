@@ -1,0 +1,64 @@
+- lang="sv"
++ lang="en"
+- Den skyldige
++ The Culprit
+- Daniel erkänner att han ligger bakom Akademin för tillämpad nyfikenhet.
++ Daniel confesses to being behind the Academy for Thoughtful Nonsense.
+- href="https://aftn.se/"
++ href="https://aftn.se/en/"
+- Tillbaka till skrivbordet
++ Back to the desk
+- Jag erkänner
++ I confess
+- Det är jag, Daniel, som ligger bakom allt det här. Jag är lärare i teknik och nätverk, har hand om ett makerspace och är akademins enda ledamot. Det gör omröstningarna korta.
++ It was me, Daniel. I'm behind all of this. I teach technology and networking, look after a makerspace and am the academy's only member. It keeps the votes short.
+- På kvällar och lov bygger jag sådant jag själv saknar: spel, verktyg, lektioner och musik. AI är med som bollplank och medarbetare. Ibland får jag stöd av kollegor, vänner och en och annan familjemedlem, oftast frivilligt. Själv står jag för idéerna, envisheten och de flesta felen.
++ In the evenings and on school holidays I build the things I wish existed: games, tools, lessons and music. AI is my sounding board and co-worker. Now and then colleagues, friends and the odd family member lend a hand, mostly voluntarily. I supply the ideas, the stubbornness and most of the mistakes.
+- Därför finns här bland annat ett snowboardspel, en patiens, handböcker till maskinerna i verkstaden och ett tillägg som hjälper mig att lära mig japanska. Någon röd tråd har akademin inte hittat, men letandet pågår.
++ Which is why you'll find a snowboard game, a game of patience and a computer network explained as two houses with a tube between them. The academy has yet to find a common thread, but the search continues.
+- Allt här är gratis att använda. Något är färdigt, något är nästan färdigt, och resten är under utredning.
++ Everything here is free to use. Some of it is finished, some of it is nearly finished, and the rest is still in Swedish.
+- Hittar du ett fel vill jag gärna veta det. Har du en idé vill jag veta det ännu hellre.
++ If you find a mistake, I'd like to know. If you have an idea, I'd like to know even more.
+- Nyfikna hälsningar
++ Curiously yours
+- Avsändare: någon nyfiken
++ From: someone curious
+- Till Akademin för tillämpad nyfikenhet
++ The Academy for Thoughtful Nonsense
+- Vad gäller det?
++ What is it about?
+- Skriv ett brev
++ Write a letter
+- Kopiera adressen
++ Copy the address
+- Ett fel
++ A mistake
+- Jag hittade ett fel på aftn.se
++ I found a mistake on aftn.se
+- Skriv vilken sida det gäller och om du använder telefon eller dator.
++ Tell me which page it is, and whether you're on a phone or a computer.
+- En idé
++ An idea
+- En idé till akademin
++ An idea for the academy
+- Halvfärdiga idéer går bra. Det är husets specialitet.
++ Half-finished ideas are welcome. They're the house speciality.
+- Undervisning
++ Teaching
+- Jag vill använda något i min undervisning
++ I'd like to use something in my teaching
+- Något annat
++ Something else
+- Hej från en nyfiken
++ Hello from someone curious
+- Svar kommer, men akademin har bara en brevbärare.
++ You'll get a reply, but the academy has only one postman.
+- 'Ärende: '
++ 'Re: '
+- 'Skriv till '
++ 'Write to '
+- Adressen är kopierad
++ Address copied
+- { 'Undervisning': 'Lektion', 'Något annat': 'Övrigt' }
++ { 'A mistake': 'Mistake', 'An idea': 'Idea', 'Teaching': 'Lesson', 'Something else': 'Other' }

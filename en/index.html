@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Academy for Thoughtful Nonsense</title>
+<meta name="description" content="Games, lessons, music and tools from a one-person academy. Passion projects, built with AI for the fun of it.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&display=swap">
+<style>
+:root{color-scheme:dark;--dark:#15100c;--tan:#cbb08a;--pale:#ecd9b4;--paper:#bfa67c;--ink:#21160d;--brass:#c8944a}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:var(--dark)}
+body{position:fixed;inset:0;color:var(--tan);font:17px/1.3 "IM Fell English",Georgia,serif;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#grain,#lamp,#gears,#room{position:absolute;inset:0;width:100%;height:100%}
+#lamp{pointer-events:none;background:radial-gradient(circle at var(--lx,50%) var(--ly,40%),rgba(255,190,105,.2),rgba(214,130,58,.08) 26%,rgba(10,7,5,0) 46%,rgba(8,5,4,.55) 100%)}
+#gears{pointer-events:none}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
+:focus-visible{outline:2px solid var(--pale);outline-offset:4px;border-radius:4px}
+header{position:absolute;left:clamp(18px,4vw,56px);top:clamp(12px,3vh,34px);right:18px;pointer-events:none;transition:opacity .4s}
+h1{margin:0;font-weight:400;font-size:clamp(29px,min(4.8vw,8.5vh),64px);line-height:1;color:var(--pale)}
+header p{margin:.35em 0 0;max-width:34em;font-size:clamp(16px,2.6vh,20px)}
+.thing{position:absolute;left:0;top:0;text-decoration:none;touch-action:none;cursor:grab;will-change:transform;transition:opacity .5s}
+.thing img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;pointer-events:none}
+.thing .lit{opacity:0}
+.tag{position:absolute;left:50%;top:100%;margin-top:4px;transform:translateX(-50%) rotate(var(--tilt));padding:3px 16px 5px 28px;white-space:nowrap;font-size:var(--tagf,20px);line-height:1.2;color:var(--ink);background:var(--paper);clip-path:polygon(12px 0,100% 0,99% 48%,100% 100%,12px 100%,0 50%);transition:background .3s}
+.tag::before{content:"";position:absolute;left:12px;top:50%;width:7px;height:7px;margin-top:-3px;border-radius:50%;background:var(--dark)}
+.thing:hover .tag,.thing:focus-visible .tag,.held .tag{background:var(--pale)}
+.held{cursor:grabbing;z-index:5}
+.gone{opacity:0;pointer-events:none}
+.slip{position:absolute;left:0;top:0;touch-action:none;cursor:grab;will-change:transform;padding:.55em .9em .6em 1em;background:#c4ab80 linear-gradient(100deg,rgba(255,236,190,.35),rgba(90,58,24,.28));color:var(--ink);box-shadow:0 10px 26px rgba(0,0,0,.5);clip-path:polygon(0 1.5%,22% 0,58% 1%,100% 0,99.4% 46%,100% 99%,71% 100%,34% 98.8%,.6% 100%,0 62%);display:flex;flex-direction:column;justify-content:center;opacity:0;transition:opacity .45s}
+.slip.in{opacity:1}
+.slip.tight{padding-top:.2em;padding-bottom:.2em}.slip.tight h2{font-size:1.3em}.slip.tight p{margin-top:.05em;line-height:1.08}.slip.tight small{margin-top:.05em}
+.slip h2{margin:0;font-weight:400;font-size:1.5em;line-height:1.05}
+.slip p{margin:.2em 0 0;line-height:1.15}
+.slip small{margin-top:.2em;font-size:.9em;font-style:italic}
+.slip h2 a{text-decoration:none}.slip h2 a:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.slip small a{display:inline-block;padding:.2em 0}
+#back,#give{position:absolute;min-height:44px;padding:0 4px;font-size:18px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+#back{left:clamp(14px,4vw,52px);top:10px}
+#give{right:clamp(14px,3vw,40px);bottom:6px;color:var(--brass);display:flex;gap:22px;align-items:center;text-decoration:none}
+#give a{padding:10px 0;text-decoration-thickness:1px;text-underline-offset:4px}
+#since{position:absolute;left:50%;bottom:16px;margin:0;transform:translateX(-50%);font-size:16px;font-style:italic;white-space:nowrap;transition:opacity .4s}
+#lang{position:absolute;right:clamp(14px,3vw,40px);bottom:4px;min-height:40px;display:flex;align-items:center;font-size:16px;text-underline-offset:4px;text-decoration-thickness:1px}
+.sub #lang{visibility:hidden}
+.sub #since{opacity:0}
+@media(max-width:760px){#since{display:none}}
+.stamp{display:inline-block;margin-right:.7em;padding:.05em .5em .15em;border:1.5px solid #6b2115;border-radius:3px;color:#6b2115;font-style:normal;transform:rotate(-2deg)}
+.slip h2 i{margin-left:.5em;font-size:.6em;opacity:.85;white-space:nowrap}
+#name{position:absolute;margin:0;font-weight:400;color:var(--pale);line-height:1;pointer-events:none;transition:opacity .4s}
+#note{position:absolute;right:clamp(12px,3vw,40px);bottom:clamp(12px,4vh,44px);width:min(420px,calc(100vw - 24px));padding:clamp(12px,3vh,24px) 24px clamp(8px,2vh,14px);background:#c9b088 linear-gradient(100deg,rgba(255,236,190,.4),rgba(90,58,24,.22));color:var(--ink);box-shadow:0 18px 60px rgba(0,0,0,.7);clip-path:polygon(0 .6%,30% 0,64% .8%,100% 0,99.5% 52%,100% 99.4%,66% 100%,28% 99.2%,.5% 100%,0 47%);z-index:9}
+#pay svg{display:block;width:min(230px,38vh);margin:12px auto 10px}#pay a{display:none;margin:14px 0 12px;padding:12px;background:var(--ink);color:#f0ddb4;text-align:center;font-size:20px;text-decoration:none}#pay p{font-size:16px;font-style:italic}
+@media (hover:none),(max-width:600px){#pay svg{display:none}#pay a{display:block}}
+#note p{margin:0;font-size:19px;line-height:1.25}
+#shut{min-height:44px;margin-top:4px;text-decoration:underline;text-underline-offset:4px}
+[hidden]{display:none!important}
+.gift .tag{font-size:max(12px,calc(var(--tagf,20px)*.64));line-height:1.08;padding:4px 9px 4px 20px}.gift .tag::before{left:9px;width:5px;height:5px;margin-top:-2px}
+.gift .tag i{display:block;font-size:.86em}
+.steam{position:absolute;left:24%;bottom:74%;width:42%;overflow:visible;fill:none;stroke:#e9d8b8;stroke-width:2.6;stroke-linecap:round;opacity:.3;pointer-events:none}
+.steam path{stroke-dasharray:26 60;animation:steam 5s linear infinite}
+.steam path:nth-child(2){animation-delay:-1.7s}.steam path:nth-child(3){animation-delay:-3.3s}
+@keyframes steam{from{stroke-dashoffset:26}to{stroke-dashoffset:-60}}
+@media(prefers-reduced-motion:reduce){.steam path{animation:none;stroke-dasharray:none}}
+.home #give,.home #back,.home #name{opacity:0;pointer-events:none;visibility:hidden}
+.sub header{opacity:0;visibility:hidden}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body class="home">
+<canvas id="grain" aria-hidden="true"></canvas>
+<svg id="gears" aria-hidden="true"></svg>
+<div id="lamp" aria-hidden="true"></div>
+<header><h1>Academy for Thoughtful Nonsense</h1><p>Ask first, tinker next. Passion projects, built with AI for fun.</p></header>
+<main id="room"></main>
+<h2 id="name"></h2>
+<button id="back">Back to the desk</button>
+<nav id="give" aria-label="Support"></nav>
+<p id="since">AFTN, founded 2026. The grand opening has been postponed.</p>
+<a id="lang" href="/" lang="sv" hreflang="sv">På svenska</a>
+<div id="note" role="dialog" aria-labelledby="said" hidden><p id="said"></p><button id="shut">Close</button></div>
+<script>
+{
+// Alla projekt ligger under den här domänen
+const SITE = 'https://aftn.se/en/';
+// Lägg till ett projekt genom att skriva en rad till i rätt område: [namn, en mening, läge, adress, kod]
+// läge: Byggt, Pågår eller Idé. Det visas som en av akademins stämplar. Bara Byggt får en länk.
+const STAMPS = { 'Byggt': 'Approved, with hesitation', 'Översätts': 'Being translated' };
+// adress: 'komposit' blir https://aftn.se/komposit/. En hel adress med https:// används som den är. kod (valfritt): länk till Git.
+// Två sätt att stötta, med var sitt föremål på skrivbordet. Tom länk = föremålet svarar att det öppnar snart.
+const GIFTS = [];
+// Pennan leder till sidan om den som ligger bakom allt
+const PENNA = { id: 'skyldig', pic: 'penna', name: 'The Culprit', ar: 708 / 610, k: .86, link: SITE + 'culprit/' };
+// Storlek på föremålen på startsidan: 1 är full storlek
+const SIZE = .8;
+const AREAS = [
+  { id: 'teaching', pic: 'bocker', name: 'Teaching', ar: 760 / 498, k: 1.08, items: [
+    ['Ways into networking', 'The OSI model as two houses. Send a ping and watch what happens.', 'Byggt', 'network'],
+    ['Seating', 'Classroom seating plans: drag, lock and shuffle who sits where.', 'Översätts', 'seating'],
+    ['The Connector Quiz', 'Computer hardware quiz with 129 questions and flashcards.', 'Översätts', 'connectors']] },
+  { id: 'music', pic: 'grammofon', name: 'Music', ar: 1, k: 1.12, items: [
+    ['Ear & Groove', 'Train your ear and timing on electric bass. It listens as you play.', 'Översätts', 'bass'],
+    ['Komposit', 'Compose with chords, drums, bass and a piano roll.', 'Översätts', 'music']] },
+  { id: 'games', pic: 'spel', name: 'Games', ar: 760 / 561, k: 1.04, items: [
+    ['The Snowboard Game', 'Draws tricks for you and your crew on the slopes.', 'Byggt', 'snowboard'],
+    ['Patience', 'Klondike and Spider solitaire that get harder as you win.', 'Byggt', 'patience']] },
+  { id: 'makerspace', pic: 'verkstad', name: 'Makerspace', ar: 760 / 576, k: 1.12, items: [
+    ['The Desk Planner', 'Draw your desk in 3D and build shelves out of pipe.', 'Översätts', 'desk']] },
+  { id: 'tools', pic: 'skap', name: 'Odds and ends', ar: 760 / 639, k: 1, items: [
+    ['The Year Wheel', 'The whole year in a wheel you can spin.', 'Översätts', 'yearwheel']] }
+];
+const $ = (s) => document.querySelector(s), room = $('#room'), calm = matchMedia('(prefers-reduced-motion: reduce)');
+let W = 0, H = 0, open = null, turn = 0, spin = 0, held = null, raf = 0, last = 0, lamp = { x: 0, y: 0, gx: 0, gy: 0 }, touched = 0;
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+
+const things = [...AREAS, PENNA, ...GIFTS].map((a, i) => {
+  const e = el('a', 'thing'); e.href = a === PENNA ? a.link : '#' + a.id; if (a.soon) { e.classList.add('gift'); if (a.link) { e.href = a.link; if (/^https:/.test(a.link)) { e.target = '_blank'; e.rel = 'noopener'; } } } if (a.id === 'kaffe') { e.insertAdjacentHTML('beforeend', '<svg class="steam" viewBox="0 0 60 60" aria-hidden="true"><path d="M18 58C8 44 28 36 18 20 14 12 20 6 22 2"/><path d="M32 58C22 42 44 34 32 18 28 10 34 6 36 0"/><path d="M45 58C37 46 53 38 45 24 41 16 46 10 48 6"/></svg>'); } e.draggable = false; e.addEventListener('dragstart', (v) => v.preventDefault()); e.style.setProperty('--tilt', [-2.5, 2, -1.5, 2.5, -2, 2, 1.5, -1.5][i] + 'deg');
+  ['lit', 'dim'].forEach((k) => { const m = el('img', k); m.src = '../' + a.pic + '-' + k + '.webp'; m.alt = ''; m.draggable = false; e.prepend(m); });
+  e.append(el('span', 'tag', a.name)); if (a.who) e.lastChild.append(el('i', '', ' ' + a.who)); room.append(e); const b = { e, a, x: 0, y: 0, gx: 0, gy: 0, w: 1, h: 1, tag: 34, r: 0, on: true }; grab(b); return b;
+});
+let slips = [];
+let roof = 80;
+const live = () => (open ? slips : things);
+
+// ---- Placering: allt räknas ut efter ytan som finns, så inget behöver scrollas
+function layout(jump) {
+  W = innerWidth; H = innerHeight; roof = $('header').getBoundingClientRect().bottom + 2; const wide = W > H * 1.1, head = Math.max(roof, wide ? H * .17 : H * .19), foot = 50, area = H - head - foot, tagf = Math.max(17, Math.min(26, Math.min(W, H) * .034)), tag = tagf * 1.2 + 12;
+  document.documentElement.style.setProperty('--tagf', tagf + 'px');
+  const spots = wide ? [[.17, .3], [.47, .24], [.8, .3], [.2, .77], [.51, .78], [.8, .76]] : [[.27, .15], [.74, .17], [.27, .5], [.74, .52], [.27, .85], [.74, .84]];
+  const s = wide ? Math.min(W * .25, area * .54 - tag) : Math.min(W * .43, area / 3.1 - tag);
+  things.forEach((b, i) => {
+    const mine = open === b.a, k = b.a.k * (wide ? 1 : .97); let size = s * k * SIZE * (b.a.who ? .8 : 1);
+    if (mine) size = wide ? Math.min(W * .34, H * .62) : Math.min(W * .4, H * .21);
+    b.w = b.a.ar >= 1 ? size : size * b.a.ar; b.h = b.w / b.a.ar; b.tag = b.a.who ? tagf * 1.3 + 10 : tag;
+    if (!open) { b.gx = spots[i][0] * W - b.w / 2; b.gy = head + spots[i][1] * area - (b.h + tag) / 2; }
+    else if (mine) { b.gx = wide ? W * .2 - b.w / 2 : W - b.w - 14; b.gy = wide ? H * .54 - b.h / 2 : 14; }
+    else { const d = i < things.findIndex((t) => t.a === open) ? -1 : 1; b.gx = d < 0 ? -b.w * .6 : W - b.w * .4; b.gy = b.y; }
+    b.e.style.width = b.w + 'px'; b.e.style.height = b.h + 'px'; b.over = Math.max(0, (b.e.querySelector('.tag').offsetWidth - b.w) / 2 + 3); b.e.classList.toggle('gone', !!open && !mine); b.e.tabIndex = open ? -1 : 0;
+    b.e.querySelector('.tag').style.visibility = open ? 'hidden' : ''; if (jump) { b.x = b.gx; b.y = b.gy; }
+  });
+  if (!open) things.forEach((b) => { [b.gx, b.gy] = inside(b, b.gx, b.gy); }), settle(things);
+  if (open) {
+    const low = H < 480 ? 10 : H * .1, n = slips.length, nm = $('#name'), size = wide ? Math.min(W * .062, H * .13) : Math.min(W * .115, 54); nm.style.fontSize = size + 'px'; nm.style.left = (wide ? W * .42 : 20) + 'px'; nm.style.top = (wide ? low : Math.max(64, H * .12)) + 'px'; nm.style.maxWidth = wide ? 'none' : W * .55 + 'px';
+    const x0 = wide ? W * .42 : 16, y0 = wide ? low + size * (H < 480 ? 1.25 : 1.45) : Math.max(H * .235, 64 + size * 2.2), aw = W - x0 - (wide ? W * .04 : 16), ah = H - y0 - foot - 6, cols = wide && n > 2 && (aw > 560 || (H < 480 && n > 3 && aw > 400)) ? 2 : 1, rows = Math.ceil(n / cols), g = Math.min(20, ah * .035), cw = (aw - g * (cols - 1)) / cols, ch = Math.min(wide ? 190 : 150, (ah - g * rows) / rows), f = Math.max(H < 480 ? 10.5 : 11.5, Math.min(19, ch / 6.4, cw / 20));
+    slips.forEach((b, i) => { const c = i % cols, r = Math.floor(i / cols); b.w = cw * (cols === 1 && wide ? .8 : .96); b.h = ch; b.tag = 0; b.gx = x0 + c * (cw + g) + (r % 2) * cw * .03; b.gy = y0 + r * (ch + g) + (c ? g * .7 : 0); [b.gx, b.gy] = inside(b, b.gx, b.gy); b.e.style.width = b.w + 'px'; b.e.style.height = b.h + 'px'; b.e.style.fontSize = f + 'px'; if (b.fresh) { b.x = b.gx + 30; b.y = b.gy + 24; b.fresh = 0; } });
+    slips.forEach((b) => b.e.classList.remove('tight')); if (slips.some((b) => b.e.scrollHeight > b.e.clientHeight + 1)) slips.forEach((b) => { b.e.classList.add('tight'); b.e.style.fontSize = Math.max(10.5, f * .92) + 'px'; });
+  }
+  drawGrain(); drawGears(); if (!touched) rest(); if (jump) { lamp.x = lamp.gx; lamp.y = lamp.gy; } wake();
+}
+function inside(b, x, y) { const top = open ? 56 : roof, o = b.over || 0; return [Math.max(6 + o, Math.min(W - b.w - 6 - o, x)), Math.max(top, Math.min(H - b.h - b.tag - 46, y))]; }
+// Föremål i vägen glider undan. Det man håller i står kvar.
+function settle(list, fixed) {
+  for (let n = 0; n < 24; n++) {
+    let hit = false;
+    for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
+      const a = list[i], b = list[j], m = open ? 4 : -a.w * .06, ox = Math.min(a.gx + a.w, b.gx + b.w) - Math.max(a.gx, b.gx) + m, oy = Math.min(a.gy + a.h + a.tag, b.gy + b.h + b.tag) - Math.max(a.gy, b.gy) + m;
+      if (ox <= .5 || oy <= .5) continue; hit = true; const side = (n % 6 < 4) === ox < oy, d = side ? (a.gx + a.w / 2 < b.gx + b.w / 2 ? 1 : -1) * ox : (a.gy + a.h / 2 < b.gy + b.h / 2 ? 1 : -1) * oy;
+      const push = (q, v) => { [q.gx, q.gy] = inside(q, q.gx + (side ? v : 0), q.gy + (side ? 0 : v)); }; if (a === fixed) push(b, d); else if (b === fixed) push(a, -d); else { push(a, -d / 2); push(b, d / 2); }
+    }
+    if (!hit) return true;
+  }
+  return false;
+}
+function grab(b) {
+  b.e.addEventListener('pointerdown', (ev) => {
+    if (ev.button || held || ev.target.closest('.slip small a')) return; const sx = ev.clientX, sy = ev.clientY, x = b.gx, y = b.gy, base = live().map((q) => [q, q.gx, q.gy]); b.moved = false; held = b; b.e.classList.add('held'); aim(sx, sy);
+    const move = (e) => { if (e.pointerId !== ev.pointerId) return; if (Math.hypot(e.clientX - sx, e.clientY - sy) > 7) b.moved = true; if (!b.moved) return; base.forEach(([q, gx, gy]) => { q.gx = gx; q.gy = gy; }); [b.gx, b.gy] = inside(b, x + e.clientX - sx, y + e.clientY - sy); b.fit = settle(live(), b); aim(e.clientX, e.clientY); };
+    const up = (e) => { if (e.pointerId !== ev.pointerId) return; ['pointermove', 'pointerup', 'pointercancel'].forEach((n) => removeEventListener(n, n === 'pointermove' ? move : up)); held = null; b.e.classList.remove('held'); if (b.moved && !b.fit) base.forEach(([q, gx, gy]) => { q.gx = gx; q.gy = gy; }); setTimeout(() => { b.moved = false; }, 30); wake(); };
+    addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  });
+  b.e.addEventListener('click', (e) => { if (b.moved || (b.a && open === b.a)) e.preventDefault(); else if (b.a && b.a.soon && !b.a.link) { e.preventDefault(); note(b.a.soon, b.e, b.a.pay && b.a); } });
+  b.e.addEventListener('focus', () => { if (b.e.matches(':focus-visible')) aim(b.x + b.w / 2, b.y + b.h / 2); });
+}
+// ---- Lampan
+function aim(x, y) { touched = performance.now(); lamp.gx = x; lamp.gy = y; wake(); }
+function rest() { const b = open ? things.find((t) => t.a === open) : things[stop % things.length]; lamp.gx = b.gx + b.w / 2; lamp.gy = b.gy + b.h * .45; wake(); }
+let stop = 1;
+addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && (e.movementX || e.movementY)) aim(e.clientX, e.clientY); });
+setInterval(() => { if (document.hidden || calm.matches || held || performance.now() - touched < 6000) return; stop++; rest(); }, 5200);
+function wake() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } }
+function tick(now) {
+  const dt = Math.min(50, now - last), jump = calm.matches; last = now; let busy = false; const ease = (t) => (jump ? 1 : 1 - Math.exp(-dt / t));
+  lamp.x += (lamp.gx - lamp.x) * ease(touched && now - touched < 6000 ? 130 : 700); lamp.y += (lamp.gy - lamp.y) * ease(touched && now - touched < 6000 ? 130 : 700); if (Math.hypot(lamp.gx - lamp.x, lamp.gy - lamp.y) > .6) busy = true;
+  let travel = 0;
+  [...things, ...slips].forEach((b) => {
+    const q = ease(b === held ? 28 : 150), dx = (b.gx - b.x) * q, dy = (b.gy - b.y) * q; b.x += dx; b.y += dy; travel += Math.abs(dx) + Math.abs(dy);
+    const lean = jump ? 0 : Math.max(-7, Math.min(7, dx * .5)); b.r += (lean - b.r) * ease(90); if (Math.abs(b.gx - b.x) + Math.abs(b.gy - b.y) > .3 || Math.abs(b.r) > .05) busy = true;
+    b.e.style.transform = `translate(${b.x.toFixed(1)}px,${b.y.toFixed(1)}px) rotate(${(b.r + (b.tilt || 0)).toFixed(2)}deg)`;
+    if (b.a) { const d = Math.hypot(b.x + b.w / 2 - lamp.x, (b.y + b.h / 2 - lamp.y) * 1.05) / Math.max(b.w, b.h), v = open === b.a ? .92 : Math.max(0, Math.min(1, 1.22 - d * 1.25)); b.e.children[1].style.opacity = v.toFixed(3); b.e.children[0].style.opacity = (.66 + v * .3).toFixed(3); }
+  });
+  spin += (Math.min(26, travel * 1.1) - spin) * ease(260); if (spin > .02) { turn += spin * dt / 260; busy = true; turnGears(); }
+  const st = document.documentElement.style; st.setProperty('--lx', lamp.x.toFixed(0) + 'px'); st.setProperty('--ly', lamp.y.toFixed(0) + 'px');
+  raf = busy ? requestAnimationFrame(tick) : 0;
+}
+// ---- Skrivbordsskivan: ådring och blekta ritningar
+function drawGrain() {
+  const c = $('#grain'), d = Math.min(2, devicePixelRatio || 1); if (c.width === Math.round(W * d) && c.height === Math.round(H * d)) return; c.width = Math.round(W * d); c.height = Math.round(H * d); const g = c.getContext('2d'); g.scale(d, d); let s = 11; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  g.fillStyle = '#1b130d'; g.fillRect(0, 0, W, H); const plank = Math.max(90, H / 5.5), knots = Array.from({ length: 7 }, () => [r() * W, r() * H, 14 + r() * 26]);
+  for (let y = 0; y < H; y += 3.4) { const p = Math.floor(y / plank); g.beginPath(); for (let x = -10; x <= W + 12; x += 12) { let v = y + Math.sin(x / 170 + p * 9) * 5 + Math.sin(x / 57 + p * 5 + y / 40) * 1.6; knots.forEach(([kx, ky, kr]) => { const q = Math.exp(-(((x - kx) / kr / 2.2) ** 2) - ((y - ky) / kr / 1.2) ** 2); v += (y < ky ? -1 : 1) * q * kr * .55; }); x < 0 ? g.moveTo(x, v) : g.lineTo(x, v); } g.strokeStyle = `rgba(196,142,88,${(.05 + r() * .085).toFixed(3)})`; g.lineWidth = .5 + r() * 1.1; g.stroke(); }
+  for (let y = plank; y < H; y += plank) { g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, y - 1, W, 2.4); g.fillStyle = 'rgba(210,160,105,.09)'; g.fillRect(0, y + 1.6, W, 1); }
+  const sheet = (x, y, w, h, a, f) => { g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = 'rgba(150,122,82,.1)'; g.fillRect(-w / 2, -h / 2, w, h); g.strokeStyle = 'rgba(214,180,128,.2)'; g.lineWidth = 1; g.strokeRect(-w / 2 + 7, -h / 2 + 7, w - 14, h - 14); f(w, h); g.restore(); };
+  const ring = (x, y, q) => { g.beginPath(); g.arc(x, y, q, 0, 7); g.stroke(); }, m = Math.min(W, H);
+  sheet(W * .56, H * .56, m * .62, m * .46, -.16, (w, h) => { const q = h * .3; [1, .86, .5, .16].forEach((k) => ring(-w * .14, 0, q * k)); for (let i = 0; i < 24; i++) { const a = i / 24 * 6.283; g.beginPath(); g.moveTo(-w * .14 + Math.cos(a) * q * .86, Math.sin(a) * q * .86); g.lineTo(-w * .14 + Math.cos(a) * q * 1.1, Math.sin(a) * q * 1.1); g.stroke(); } ring(w * .22, -h * .1, q * .5); ring(w * .22, -h * .1, q * .4); g.setLineDash([9, 4, 2, 4]); g.beginPath(); g.moveTo(-w * .45, 0); g.lineTo(w * .45, 0); g.moveTo(-w * .14, -h * .42); g.lineTo(-w * .14, h * .42); g.stroke(); g.setLineDash([]); for (let i = 0; i < 5; i++) { g.beginPath(); g.moveTo(w * .12, h * (.2 + i * .045)); g.lineTo(w * (.3 + (i % 3) * .05), h * (.2 + i * .045)); g.stroke(); } });
+  sheet(W * .14, H * .92, m * .42, m * .36, .22, (w, h) => { for (let i = 0; i < 9; i++) { g.beginPath(); g.moveTo(-w * .4, -h * .32 + i * h * .08); g.lineTo(w * (.1 + (i * 7 % 5) * .06), -h * .32 + i * h * .08); g.stroke(); } });
+}
+// ---- Kugghjulen går runt när något flyttas
+let cogs = [];
+function gearPath(r, n) { let p = ''; const h = r * .15; for (let i = 0; i < n; i++) [[0, r - h], [.2, r - h], [.32, r], [.6, r], [.72, r - h]].forEach(([k, q], j) => { const a = (i + k) / n * Math.PI * 2; p += (i || j ? 'L' : 'M') + (Math.cos(a) * q).toFixed(1) + ' ' + (Math.sin(a) * q).toFixed(1); }); p += 'Z'; const hole = (q0, q1, a, b) => { const P = (q, t) => (Math.cos(t) * q).toFixed(1) + ' ' + (Math.sin(t) * q).toFixed(1); return `M${P(q1, a)}A${q1} ${q1} 0 0 1 ${P(q1, b)}L${P(q0, b - .1)}A${q0} ${q0} 0 0 0 ${P(q0, a + .1)}Z`; }; const m = r > 60 ? 6 : 4; for (let i = 0; i < m; i++) p += hole(r * .3, r * .68, (i + .12) * 6.283 / m, (i + .88) * 6.283 / m); return p + `M${r * .11} 0A${r * .11} ${r * .11} 0 1 0 ${-r * .11} 0A${r * .11} ${r * .11} 0 1 0 ${r * .11} 0Z`; }
+function drawGears() {
+  const u = Math.max(5.2, Math.min(W, H) * .0105), svg = $('#gears'); svg.replaceChildren(); cogs = []; const NS = 'http://www.w3.org/2000/svg';
+  // [tänder, vinkel mot förra hjulet]. Varje kedja börjar i ett hörn.
+  [[W - u * 6, u * 1.5, W > H ? [[22], [12, 2.45], [16, 1.35]] : [[22]]], [u * 3, H - u * 1, [[18], [11, -.62]]]].forEach(([x, y, chain]) => {
+    let prev; chain.forEach(([n, a]) => { const r = n * u / 2; let cx = x, cy = y, ph = 0, dir = 1; if (prev) { const d = (prev.r + r) * .935; cx = prev.x + Math.cos(a) * d; cy = prev.y + Math.sin(a) * d; dir = -prev.dir; const pt = ((a - prev.ph) / (Math.PI * 2) * prev.n) % 1; ph = a + Math.PI + ((pt - .46) - .46 - .5) / n * Math.PI * 2; ph = a + Math.PI - ((.92 - pt + .5) % 1) / n * Math.PI * 2; }
+      const p = document.createElementNS(NS, 'path'); p.setAttribute('d', gearPath(r, n)); p.setAttribute('fill', '#2b1e13'); p.setAttribute('fill-rule', 'evenodd'); p.setAttribute('stroke', '#9a7442'); p.setAttribute('stroke-width', '1.3'); p.setAttribute('opacity', '.8'); svg.append(p); prev = { p, n, r, x: cx, y: cy, ph, dir }; cogs.push(prev); });
+  }); turnGears();
+}
+function turnGears() { cogs.forEach((c) => c.p.setAttribute('transform', `translate(${c.x.toFixed(1)} ${c.y.toFixed(1)}) rotate(${(c.ph * 57.2958 + c.dir * turn * 60 / c.n).toFixed(2)})`)); }
+// ---- Områdenas undersidor
+function route() {
+  const a = AREAS.find((x) => '#' + x.id === location.hash) || null; if (a === open) return; open = a; document.body.className = a ? 'sub' : 'home'; slips.forEach((b) => { const e = b.e; e.classList.remove('in'); setTimeout(() => e.remove(), calm.matches ? 0 : 350); }); slips = []; from = null; note('');
+  if (a) {
+    $('#name').textContent = a.name;
+    a.items.forEach(([n, t, st, path, code], i) => { const e = el('article', 'slip'), url = /^https:/.test(path) ? path : SITE + path + '/', link = (text, href) => { const l = el('a', '', text); l.href = href; l.target = '_blank'; l.rel = 'noopener'; return l; }, h = el('h2'); h.append(st === 'Byggt' ? link(n, url) : el('span', '', n), el('i', '', 'no. ' + (AREAS.flatMap((x) => x.items).findIndex((x) => x[0] === n) + 1))); e.append(h, el('p', '', t)); const s = el('small'); s.append(el('span', 'stamp', STAMPS[st] || st)); if (st === 'Byggt') s.append(link(url.replace(/^https:\/\/|\/$/g, ''), url)); if (code) s.append(' · ', link('Code', code)); e.append(s); room.append(e); e.addEventListener('dragstart', (v) => v.preventDefault()); const b = { e, w: 1, h: 1, x: 0, y: 0, gx: 0, gy: 0, r: 0, tag: 0, fresh: 1, tilt: [-1.1, .8, .6, -1.3, 1][i % 5] }; grab(b); slips.push(b); setTimeout(() => e.classList.add('in'), 180 + i * 90); });
+  }
+  touched = 0; layout(false); document.title = a ? a.name + ' · Academy for Thoughtful Nonsense' : 'Academy for Thoughtful Nonsense';
+}
+addEventListener('hashchange', route); addEventListener('resize', () => layout(false));
+$('#back').addEventListener('click', () => { const id = open && open.id; location.hash = ''; route(); const t = things.find((b) => b.a.id === id); if (t) t.e.focus({ preventScroll: true }); });
+// Klick på bakgrunden går tillbaka till skrivbordet. Trycket måste börja där, så att drag och stängda rutor inte räknas
+let ground = null; const bare = (t) => t.nodeType === 1 && !t.closest('a, button, .slip, .thing, #note, #give');
+addEventListener('pointerdown', (e) => { ground = open && !e.button && bare(e.target) && $('#note').hidden ? [e.clientX, e.clientY] : null; }, true);
+addEventListener('click', (e) => { const g = ground; ground = null; if (g && open && bare(e.target) && Math.hypot(e.clientX - g[0], e.clientY - g[1]) < 10) $('#back').click(); });
+addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if (!$('#note').hidden) note(''); else if (open) $('#back').click(); });
+let from = null;
+function note(text, by, pay) { const n = $('#note'); if (text) { $('#pay').hidden = !pay; if (pay) { $('#swish').href = pay.pay; $('#code').setAttribute('d', pay.code); } } if (n.hidden === !text) return; n.hidden = !text; if (text) { $('#said').textContent = text; from = by; $('#shut').focus({ preventScroll: true }); } else if (from) { from.focus({ preventScroll: true }); from = null; } }
+GIFTS.forEach((a) => { const l = el('a', '', a.name); l.href = a.link || '#' + a.id; if (/^https:/.test(a.link)) { l.target = '_blank'; l.rel = 'noopener'; } l.addEventListener('click', (e) => { if (!a.link) { e.preventDefault(); note(a.soon, l, a.pay && a); } }); $('#give').append(l); });
+$('#shut').addEventListener('click', () => note(''));
+addEventListener('pointerdown', (e) => { if (!$('#note').hidden && !e.target.closest('#note')) { from = null; note(''); } }, true);
+layout(true); route();
+document.fonts?.ready.then(() => layout(false));
+}
+</script>
+</body>
+</html>

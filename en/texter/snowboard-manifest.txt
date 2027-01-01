@@ -1,0 +1,8 @@
+- "name":"Snowboardspelet"
++ "name":"The Snowboard Game"
+- "lang":"sv"
++ "lang":"en"
+- icon-192.png
++ ../../snowboard/icon-192.png
+- icon-512.png
++ ../../snowboard/icon-512.png

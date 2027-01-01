@@ -1,0 +1,46 @@
+- /const AREAS = \[.*?\n\];/
++ const AREAS = [\n  { id: 'teaching', pic: 'bocker', name: 'Teaching', ar: 760 / 498, k: 1.08, items: [\n    ['Ways into networking', 'The OSI model as two houses. Send a ping and watch what happens.', 'Byggt', 'network'],\n    ['Seating', 'Classroom seating plans: drag, lock and shuffle who sits where.', 'Översätts', 'seating'],\n    ['The Connector Quiz', 'Computer hardware quiz with 129 questions and flashcards.', 'Översätts', 'connectors']] },\n  { id: 'music', pic: 'grammofon', name: 'Music', ar: 1, k: 1.12, items: [\n    ['Ear & Groove', 'Train your ear and timing on electric bass. It listens as you play.', 'Översätts', 'bass'],\n    ['Komposit', 'Compose with chords, drums, bass and a piano roll.', 'Översätts', 'music']] },\n  { id: 'games', pic: 'spel', name: 'Games', ar: 760 / 561, k: 1.04, items: [\n    ['The Snowboard Game', 'Draws tricks for you and your crew on the slopes.', 'Byggt', 'snowboard'],\n    ['Patience', 'Klondike and Spider solitaire that get harder as you win.', 'Byggt', 'patience']] },\n  { id: 'makerspace', pic: 'verkstad', name: 'Makerspace', ar: 760 / 576, k: 1.12, items: [\n    ['The Desk Planner', 'Draw your desk in 3D and build shelves out of pipe.', 'Översätts', 'desk']] },\n  { id: 'tools', pic: 'skap', name: 'Odds and ends', ar: 760 / 639, k: 1, items: [\n    ['The Year Wheel', 'The whole year in a wheel you can spin.', 'Översätts', 'yearwheel']] }\n];
+- /const GIFTS = \[\n.*?\n\];/
++ const GIFTS = [];
+- /<div id="pay" hidden>.*?</p></div>/
++
+- /const spots = wide \? .*?;\n/
++ const spots = wide ? [[.17, .3], [.47, .24], [.8, .3], [.2, .77], [.51, .78], [.8, .76]] : [[.27, .15], [.74, .17], [.27, .5], [.74, .52], [.27, .85], [.74, .84]];\n
+- area / 3.6 - tag
++ area / 3.1 - tag
+- lang="sv"
++ lang="en"
+- /<meta name="claude:search"[^>]*>/
++ <meta name="description" content="Games, lessons, music and tools from a one-person academy. Passion projects, built with AI for the fun of it.">
+- 'https://aftn.se/'
++ 'https://aftn.se/en/'
+- '-' + k + '.webp'
++ '-' + k + '.webp'
+- m.src = a.pic
++ m.src = '../' + a.pic
+- 'skyldig/'
++ 'culprit/'
+- { 'Byggt': 'Godkänd med tvekan', 'Pågår': 'Under utredning', 'Idé': 'På förslag' }
++ { 'Byggt': 'Approved, with hesitation', 'Översätts': 'Being translated' }
+- st === 'Byggt' ? link(n, url)
++ st === 'Byggt' ? link(n, url)
+- Akademin för tillämpad nyfikenhet
++ Academy for Thoughtful Nonsense
+- Passionsprojekt, byggda ihop med AI för nöjes skull. Rota gärna runt.
++ Ask first, tinker next. Passion projects, built with AI for fun.
+- Tillbaka till skrivbordet
++ Back to the desk
+- Stötta
++ Support
+- AFTN, grundad 2026. Invigningen är uppskjuten.
++ AFTN, founded 2026. The grand opening has been postponed.
+- Stäng
++ Close
+- Den skyldige
++ The Culprit
+- 'nr '
++ 'no. '
+- Kod
++ Code
+- <a id="lang" href="/en/" lang="en" hreflang="en">In English</a>
++ <a id="lang" href="/" lang="sv" hreflang="sv">På svenska</a>

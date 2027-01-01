@@ -1,0 +1,8 @@
+- "Patiens"
++ "Patience"
+- Klondike och Spindelharpan med givar som blir svårare i takt med att du vinner.
++ Klondike and Spider solitaire with deals that get harder as you win.
+- "lang": "sv"
++ "lang": "en"
+- "icon-
++ "../../patiens/icon-

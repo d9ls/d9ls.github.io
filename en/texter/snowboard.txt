@@ -1,0 +1,192 @@
+- lang="sv"
++ lang="en"
+- Snowboardspelet
++ The Snowboard Game
+- Lottar fram snowboardtrick till dig och laget. Fem liv var. Fungerar utan täckning.
++ Draws snowboard tricks for you and your crew. Five lives each. Works without signal.
+- Lottar fram snowboardtrick till dig och laget. Fem liv var.
++ Draws snowboard tricks for you and your crew. Five lives each.
+- https://aftn.se/snowboard/delning.png
++ https://aftn.se/snowboard/delning.png
+- https://aftn.se/snowboard/
++ https://aftn.se/en/snowboard/
+- href="icon-192.png"
++ href="../../snowboard/icon-192.png"
+- 600.woff2
++ ../../snowboard/600.woff2
+- 800.woff2
++ ../../snowboard/800.woff2
+- 'aftn-snowboard'
++ 'aftn-snowboard-en'
+- 'sv-SE'
++ 'en-GB'
+- href="/"
++ href="/en/"
+- Tvärstopp
++ Hockey stop
+- Ställ brädan tvärs och stanna helt.
++ Turn the board sideways and come to a full stop.
+- Åk switch
++ Ride switch
+- Fem svängar med andra foten först.
++ Five turns with your other foot forward.
+- Lyft nosen och åk på tailen i två sekunder.
++ Lift the nose and ride on the tail for two seconds.
+- Vrid brädan ett halvt varv på snön, utan att hoppa.
++ Spin the board half a turn on the snow, without jumping.
+- Tryck ifrån med tailen och lyft hela brädan.
++ Pop off the tail and lift the whole board.
+- Som en ollie, men tryck ifrån med nosen.
++ Like an ollie, but pop off the nose.
+- Glid rakt längs boxen med brädan i åkriktningen.
++ Slide straight along the box with the board pointing forward.
+- Glid med brädan tvärs över boxen eller railen.
++ Slide with the board across the box or rail.
+- Halvt varv i luften. Bröstet vänds nedåt backen först.
++ Half a turn in the air. Your chest faces downhill first.
+- Halvt varv i luften. Ryggen vänds nedåt backen först.
++ Half a turn in the air. Your back faces downhill first.
+- Bakre handen tar tåkanten, mellan bindningarna.
++ Back hand grabs the toe edge, between the bindings.
+- Främre handen tar hälkanten, mellan bindningarna.
++ Front hand grabs the heel edge, between the bindings.
+- Främre handen tar tag i nosen.
++ Front hand grabs the nose.
+- Ett helt varv. Bröstet vänds nedåt backen först.
++ One full turn. Your chest faces downhill first.
+- Ett helt varv. Ryggen vänds nedåt backen först.
++ One full turn. Your back faces downhill first.
+- Bakre handen tar hälkanten, bakom bakre benet.
++ Back hand grabs the heel edge, between the bindings, reaching behind the back leg.
+- Åk in switch och snurra ett helt varv frontside.
++ Ride in switch and spin one full turn frontside.
+- Främre handen tar hälkanten. Dra upp brädan bakom dig.
++ Front hand grabs the heel edge. Pull the board up behind you.
+- Ett och ett halvt varv frontside.
++ One and a half turns frontside.
+- Två hela varv backside.
++ Two full turns backside.
+- Inverterad backside 540 i halfpipe.
++ Inverted backside 540 in the halfpipe.
+- Tre varv med två lutade rotationer.
++ Three turns with two off-axis flips.
+- Samma sak, men du åker in switch.
++ The same, but you ride in switch.
+- Fyra varv med tre lutade rotationer.
++ Four turns with three off-axis flips.
+- Grön
++ Green
+- Blå
++ Blue
+- Röd
++ Red
+- Svart
++ Black
+- har inga trick att lotta. Lägg till trick eller höj nivån.
++ has no tricks to draw. Add tricks or raise the level.
+- } av ${LIVES} liv kvar
++ } of ${LIVES} lives left
+- Klara tricket eller tappa ett liv. Välj varje åkares svåraste nivå.
++ Land the trick or lose a life. Pick each rider's hardest level.
+- 'Åkare '
++ 'Rider '
+- Åkare ${i + 1}
++ Rider ${i + 1}
+- Namn på åkare
++ Name of rider
+- Svåraste nivå: ${LEVELS[r.level]}. Tryck för att byta.
++ Hardest level: ${LEVELS[r.level]}. Tap to change.
+- Ta bort åkare
++ Remove rider
+- Lägg till åkare
++ Add rider
+- Tricken
++ The tricks
+- Fortsätt
++ Continue
+- 'Nytt spel'
++ 'New game'
+- 'Starta'
++ 'Start'
+- Rekord: 
++ Record: 
+- >Ångra<
++ >Undo<
+- >Pausa<
++ >Pause<
+- 'Ett liv mindre'
++ 'One life down'
+- 'klarade'
++ 'landed'
+- 'missade'
++ 'missed'
+- ' Alla liv är slut.'
++ ' No lives left.'
+- 'Nästa: '
++ 'Next: '
+- 'Nästa trick'
++ 'Next trick'
+- } poäng
++ } points
+- ' poäng'
++ ' points'
+- Byt trick, kostar inget
++ Swap trick, no charge
+- Missade
++ Missed
+- Klarade
++ Landed it
+- Till start
++ To the start
+- Oavgjort
++ A tie
+- ' vann'
++ ' wins'
+- Nytt rekord!
++ New record!
+- Spela igen
++ Play again
+- >Klar<
++ >Done<
+- Nytt trick
++ New trick
+- Återställ originaltricken
++ Restore the original tricks
+- Ändra trick
++ Edit trick
+- Avbryt
++ Cancel
+- >Namn<
++ >Name<
+- >Beskrivning<
++ >Description<
+- >Poäng<
++ >Points<
+- Spara
++ Save
+- Ta bort tricket
++ Delete the trick
+- Inga trick på den här nivån än.
++ No tricks at this level yet.
+- >Förra<
++ >Previous<
+- >Nästa<
++ >Next<
+- } av ${pages}
++ } of ${pages}
+- Det pausade spelet försvinner. Tryck igen för att starta nytt.
++ The paused game will be lost. Tap again to start a new one.
+- Det går inte att ångra längre.
++ It's too late to undo that.
+- Skriv ett namn på tricket.
++ Give the trick a name.
+- Poängen ska vara mellan 1 och 9999.
++ Points must be between 1 and 9999.
+- Minst ett trick måste finnas kvar.
++ There has to be at least one trick left.
+- Tryck igen för att ta bort tricket.
++ Tap again to delete the trick.
+- Dina egna trick försvinner. Tryck igen för att återställa.
++ Your own tricks will be lost. Tap again to restore.
+- Originaltricken är tillbaka.
++ The original tricks are back.

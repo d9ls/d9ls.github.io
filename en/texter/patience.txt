@@ -1,0 +1,156 @@
+- lang="sv"
++ lang="en"
+- href="icon-192.png"
++ href="../../patiens/icon-192.png"
+- href="apple-touch-icon.png"
++ href="../../patiens/apple-touch-icon.png"
+- Patiens
++ Patience
+- Klondike och Spindel som blir svårare efter hand.
++ Klondike and Spider solitaire that get harder as you go.
+- Meny
++ Menu
+- Nivå
++ Level
+- Nivå <b>
++ Level <b>
+- Poäng: 0
++ Score: 0
+- Poäng: ${
++ Score: ${
+- Verktyg
++ Tools
+- Visa verktyg
++ Show tools
+- Ny giv
++ New deal
+- Ny
++ New
+- Visa ett tips (H)
++ Show a hint (H)
+- Tips
++ Hint
+- Lägg upp alla kort som går
++ Play every card that can go up
+- Lägg upp
++ Play up
+- Ångra alla drag
++ Undo every move
+- Ångra allt
++ Undo all
+- Ångra (Z)
++ Undo (Z)
+- Ångra
++ Undo
+- Fler val
++ More options
+- Mer
++ More
+- Laddar …
++ Loading …
+- Spel
++ Game
+- Ge upp
++ Give up
+- Fortsätt spela
++ Keep playing
+- Lås upp alla spel
++ Unlock every game
+- Tryck på ett kort för att flytta det till bästa lediga plats. Trycker du igen provar det nästa. Du kan också dra korten dit du vill. Tryck på leken för att vända eller ge nya kort. Varje vinst ger lite svårare givar, och en förlust ger lite lättare. Spindel låses upp när du klarar Klondike bra.
++ Tap a card to move it to the best free spot. Tap again to try the next one. You can also drag cards wherever you like. Tap the stock to turn or deal new cards. Each win makes the deals a little harder, and a loss makes them a little easier. Spider unlocks once you're doing well at Klondike.
+- Poäng: 10 för varje kort på grunden (100 per färdig svit i Spindel) och 5 för varje kort du vänder upp.
++ Score: 10 for every card on the foundations (100 per finished suit in Spider) and 5 for every card you turn face up.
+- Klondike, vänd ett
++ Klondike, draw one
+- Klondike, vänd tre
++ Klondike, draw three
+- Spindel, en färg
++ Spider, one suit
+- Spindel, två färger
++ Spider, two suits
+- Spindel, fyra färger
++ Spider, four suits
+- Lätt
++ Easy
+- Lagom
++ Medium
+- Klurig
++ Tricky
+- Svår
++ Hard
+- hjärter
++ hearts
+- klöver
++ clubs
+- Alla drag ångrade.
++ Every move undone.
+- Vunnen!
++ You won!
+- } drag på ${
++ } moves in ${
+- } poäng. Din nivå i ${
++ } points. Your level in ${
+- } är nu <b>
++ } is now <b>
+- Upplåst: 
++ Unlocked: 
+- Nästa giv
++ Next deal
+- Leken är slut.
++ The stock is empty.
+- Fyll alla tomma högar innan du ger nya kort.
++ Fill every empty pile before you deal new cards.
+- Inga kort kan läggas upp just nu.
++ No cards can go up right now.
+- Vänd ett kort från leken.
++ Turn a card from the stock.
+- Ge nya kort från leken.
++ Deal new cards from the stock.
+- Inga bra drag hittades. Prova att ångra eller ge upp.
++ No good moves found. Try undoing, or give up.
+- Det draget går inte.
++ That move isn't allowed.
+- Leken, ${state.stock.length} kort
++ Stock, ${state.stock.length} cards
+- Vänd leken
++ Turn the stock over
+- Ge nya kort, ${deals} givar kvar
++ Deal new cards, ${deals} deals left
+- Leken är slut
++ The stock is empty
+- } av 8\nsviter klara
++ } of 8\nsuits done
+- Färdiga sviter: ${state.completed} av 8
++ Finished suits: ${state.completed} of 8
+- giv #
++ deal #
+- svårighet ${
++ difficulty ${
+- Din nivå: 
++ Your level: 
+- } kort kvar i leken
++ } cards left in the stock
+- } givar kvar
++ } deals left
+- (låst)
++ (locked)
+- Räknas som förlust. Nästa giv blir lite lättare.
++ This counts as a loss. The next deal will be a little easier.
+- /<meta name="claude:search"[^>]*>/
++ <meta name="description" content="Klondike and Spider solitaire that get harder as you win. Free, no ads, works offline.">
+- spader
++ spades
+- ruter
++ diamonds
+- ess
++ ace
+- knekt
++ jack
+- dam
++ queen
+- kung
++ king
+- SUIT_NAMES[s] + ' ' + RANK_NAMES[r]
++ RANK_NAMES[r] + ' of ' + SUIT_NAMES[s]
+- ' drag'
++ ' moves'

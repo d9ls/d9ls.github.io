@@ -41,6 +41,8 @@ header p{margin:.35em 0 0;max-width:34em;font-size:clamp(16px,2.6vh,20px)}
 #give{right:clamp(14px,3vw,40px);bottom:6px;color:var(--brass);display:flex;gap:22px;align-items:center;text-decoration:none}
 #give a{padding:10px 0;text-decoration-thickness:1px;text-underline-offset:4px}
 #since{position:absolute;left:50%;bottom:16px;margin:0;transform:translateX(-50%);font-size:16px;font-style:italic;white-space:nowrap;transition:opacity .4s}
+#lang{position:absolute;right:clamp(14px,3vw,40px);bottom:4px;min-height:40px;display:flex;align-items:center;font-size:16px;text-underline-offset:4px;text-decoration-thickness:1px}
+.sub #lang{visibility:hidden}
 .sub #since{opacity:0}
 @media(max-width:760px){#since{display:none}}
 .stamp{display:inline-block;margin-right:.7em;padding:.05em .5em .15em;border:1.5px solid #6b2115;border-radius:3px;color:#6b2115;font-style:normal;transform:rotate(-2deg)}
@@ -74,6 +76,7 @@ header p{margin:.35em 0 0;max-width:34em;font-size:clamp(16px,2.6vh,20px)}
 <button id="back">Tillbaka till skrivbordet</button>
 <nav id="give" aria-label="Stötta"></nav>
 <p id="since">AFTN, grundad 2026. Invigningen är uppskjuten.</p>
+<a id="lang" href="/en/" lang="en" hreflang="en">In English</a>
 <div id="note" role="dialog" aria-labelledby="said" hidden><p id="said"></p><div id="pay" hidden><svg viewBox="-3 -3 39 39" shape-rendering="crispEdges" role="img" aria-label="Swish-kod att skanna med telefonen"><path fill="#fffaf0" d="M-3-3h39v39h-39z"/><path id="code" fill="#1c1008"/></svg><a id="swish">Öppna Swish</a><p>Går till Daniels egna projekt, inte till välgörenhet.</p></div><button id="shut">Stäng</button></div>
 <script>
 {

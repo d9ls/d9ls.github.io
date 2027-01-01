@@ -1,0 +1,1482 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1a3a72">
+<title>Patience</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="../../patiens/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="../../patiens/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+<meta name="description" content="Klondike and Spider solitaire that get harder as you go.">
+<meta name="description" content="Klondike and Spider solitaire that get harder as you win. Free, no ads, works offline.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--felt:#1d4384;--felt2:#2b5aa6;--bar:rgba(8,18,44,.62);--ink:#f2f5fb;--muted:#c7d3ea;--card:#ffffff;--red:#d1121b;--black:#111114;--gold:#f2c14e;--line:rgba(255,255,255,.3);
+  --idx:"Barlow Condensed","Arial Narrow","Roboto Condensed",system-ui,sans-serif;
+  --sym:"Segoe UI Symbol","Apple Symbols","DejaVu Sans","Noto Sans Symbols 2",system-ui,sans-serif}
+:root[data-theme=dark]{--felt:#163467;--felt2:#22498a}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--felt:#163467;--felt2:#22498a}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{min-height:100%}
+body{margin:0;background:radial-gradient(ellipse at 50% 35%,var(--felt2),var(--felt) 72%) fixed,var(--felt);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,select{font:600 15px Barlow,sans-serif;color:var(--ink);touch-action:manipulation;user-select:none;-webkit-user-select:none;cursor:pointer}
+button:focus-visible,select:focus-visible,.card:focus-visible,.slot:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.38;cursor:default}
+
+/* ---- toppraden: nivå, poäng, svårighet, tid ---- */
+.top{display:grid;grid-template-columns:auto auto minmax(0,1fr);grid-template-areas:"menu lvl score" "diff diff clock";align-items:center;gap:2px 10px;background:var(--bar);
+  padding:max(6px,env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) 6px max(10px,env(safe-area-inset-left,0px))}
+#menuBtn{grid-area:menu;width:44px;height:44px;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.06);display:grid;place-items:center}
+#menuBtn svg{width:24px;height:24px}
+.pill{grid-area:lvl;background:rgba(255,255,255,.08);border-radius:8px;padding:clamp(4px,.8vw,7px) clamp(8px,2vw,14px);font-weight:600;font-size:clamp(13.5px,1.2vw + 9px,17px);white-space:nowrap}
+.pill b{color:var(--gold)}
+#score,#diff,#clock{--fs:clamp(18px,1.6vw + 12px,26px)}
+#score{grid-area:score;justify-self:end;font:600 var(--fs)/1 var(--idx);white-space:nowrap}
+#diff{grid-area:diff;font:600 var(--fs)/1.2 var(--idx);white-space:nowrap;display:flex;align-items:center;gap:8px}
+#clock{grid-area:clock;justify-self:end;font:600 var(--fs)/1.2 var(--idx);font-variant-numeric:tabular-nums}
+.pips{display:inline-flex;gap:3px}
+.pips i{width:9px;height:9px;border-radius:2px;border:1px solid var(--muted)}
+.pips i.on{background:var(--gold);border-color:var(--gold)}
+
+/* ---- spelbordet ---- */
+#board{position:relative;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;
+  padding:8px max(4px,env(safe-area-inset-right,0px)) 90px max(4px,env(safe-area-inset-left,0px))}
+.row{display:grid;gap:var(--g);justify-content:center;margin-bottom:calc(var(--ch)*.12)}
+.rail{display:flex;flex-direction:column;gap:var(--g);flex:none}
+.col{position:relative}
+.slot{position:relative;width:var(--cw);height:var(--ch);border-radius:calc(var(--cw)*.09);background:rgba(0,0,0,.16);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);display:grid;place-items:center;color:rgba(255,255,255,.28);font:700 calc(var(--cw)*.42) var(--idx)}
+.slot.sym{font-family:var(--sym)}
+.stock{cursor:pointer}
+.badge{position:absolute;z-index:30;right:calc(var(--cw)*-.06);bottom:calc(var(--cw)*-.06);min-width:calc(var(--cw)*.42);padding:1px 4px;border-radius:999px;background:#0b1730;color:var(--ink);border:1px solid var(--line);font:700 max(11px,calc(var(--cw)*.24))/1.2 Barlow,sans-serif;text-align:center;pointer-events:none}
+.done{display:flex;align-items:center;font:600 16px/1.25 var(--idx);color:var(--muted);height:var(--ch)}
+
+/* kort: vit framsida, valör uppe till vänster, färg uppe till höger, stor färg i mitten */
+.card{position:absolute;left:0;will-change:auto;width:var(--cw);height:var(--ch);border-radius:calc(var(--cw)*.09);background:var(--card);border:1px solid rgba(0,0,0,.35);box-shadow:0 1px 3px rgba(0,0,0,.45);cursor:pointer;overflow:hidden;transition:transform .12s,opacity .12s;-webkit-touch-callout:none;touch-action:none}
+.card.r{color:var(--red)}.card.b{color:var(--black)}
+.card .c{position:absolute;top:calc(var(--cw)*.02);left:calc(var(--cw)*.07);font:600 calc(var(--cw)*.4)/1.1 var(--idx);letter-spacing:-.02em}
+.card .c.ten{letter-spacing:-.08em;left:calc(var(--cw)*.04)}
+.card .s{position:absolute;top:calc(var(--cw)*.06);right:calc(var(--cw)*.07);font:400 calc(var(--cw)*.3)/1 var(--sym)}
+.card .m{position:absolute;left:0;right:0;bottom:calc(var(--ch)*.07);text-align:center;font:400 calc(var(--cw)*.62)/1 var(--sym)}
+.card .m.face{font:700 calc(var(--cw)*.5)/1 var(--idx)}
+.card .m.face span{font:400 .62em/1 var(--sym);margin-left:2px;vertical-align:.08em}
+/* kort i mycket långa högar: hörnindexet ryms i den synliga remsan */
+.card.tight .c{top:0;font-size:var(--ix);line-height:1;letter-spacing:0}
+.card.tight .s{top:0;font-size:calc(var(--ix)*.85)}
+/* baksida: mönster med vit ram, skiljer sig tydligt från framsidan */
+.card.down{background:#10317a;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.18) 0 2px,transparent 2px 7px),repeating-linear-gradient(-45deg,rgba(255,255,255,.18) 0 2px,transparent 2px 7px);border:max(2px,calc(var(--cw)*.05)) solid #fff;outline:1px solid rgba(0,0,0,.4);outline-offset:-1px;cursor:default;touch-action:manipulation}
+.stock .card.down{cursor:pointer}
+.card.hint{box-shadow:0 0 0 3px var(--gold),0 0 14px 2px var(--gold);z-index:5}
+.card.target,.slot.target{box-shadow:0 0 0 3px #7fe0ff,0 0 14px 2px #7fe0ff}
+.card.land{animation:land .6s ease-out}
+.card.lifted{opacity:.3}
+.card.no{animation:no .25s}
+@keyframes no{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@keyframes land{0%{box-shadow:0 0 0 4px var(--gold),0 0 16px 3px var(--gold)}100%{box-shadow:0 1px 3px rgba(0,0,0,.45)}}
+.drag{position:fixed;left:0;top:0;z-index:60;pointer-events:none;width:var(--cw)}
+.drag .card{box-shadow:0 8px 18px rgba(0,0,0,.45);transition:none}
+
+/* ---- verktygsraden längst ner ---- */
+.tools{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;background:var(--bar);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-top:1px solid rgba(255,255,255,.12);
+  padding:4px max(4px,env(safe-area-inset-right,0px)) max(4px,env(safe-area-inset-bottom,0px)) max(4px,env(safe-area-inset-left,0px));transition:transform .22s ease}
+.tools>button:not(.tab){flex:1 1 0;min-height:clamp(52px,6vw + 30px,66px);background:none;border:0;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:clamp(12px,.8vw + 9.5px,15.5px);padding:2px;transition:background .15s,transform .1s}
+.tools>button:not(.tab):active{transform:scale(.94)}
+.tools>button:not(.tab):active{background:rgba(255,255,255,.08)}
+.tools svg{width:clamp(22px,1.4vw + 17px,30px);height:clamp(22px,1.4vw + 17px,30px);stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#newBtn svg{stroke:#7fd0ff}#hintBtn svg{stroke:var(--gold)}#autoBtn svg{stroke:#9be59b}
+.tab{display:none;position:absolute;left:50%;top:-30px;transform:translateX(-50%);width:72px;height:30px;border:0;border-radius:10px 10px 0 0;background:var(--bar);color:var(--ink);font-size:18px;line-height:1}
+.tab svg{width:20px;height:20px;transition:transform .2s}
+
+/* ---- menyn ---- */
+.sheet{position:fixed;inset:0;z-index:85;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+.panel{background:#0e1d3d;color:var(--ink);width:min(540px,100%);max-height:92dvh;overflow:auto;border-radius:16px 16px 0 0;padding:18px max(18px,env(safe-area-inset-right,0px)) max(18px,env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:12px}
+.panel h2{margin:0;font:700 28px/1 var(--idx)}
+.panel select,.panel .btn{width:100%;min-height:46px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.07);padding:0 12px;font-size:16px}
+.panel select option{background:#0e1d3d}
+.panel .btn.primary{background:var(--gold);color:#1a1300;border-color:var(--gold)}
+.panel .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.panel p{margin:0;color:var(--muted);font-size:15px}
+.panel p b{color:var(--ink)}
+.tst{display:flex;align-items:center;gap:8px;color:var(--muted);min-height:44px}
+.tst input{width:20px;height:20px}
+
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#08142e;color:var(--ink);padding:10px 16px;border-radius:10px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center;z-index:70}
+.toast.on{opacity:1}
+.win{position:fixed;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.35);padding:16px;z-index:80;animation:winbg .3s ease-out}
+.win div{background:var(--card);color:var(--black);border-radius:16px;padding:28px;max-width:360px;text-align:center;box-shadow:0 0 0 4px var(--gold),0 18px 40px rgba(0,0,0,.45);animation:winpop .45s cubic-bezier(.2,1.4,.4,1)}
+.win h2{font:700 44px/1 var(--idx);margin:0 0 8px;color:var(--red)}
+.win p{margin:0 0 18px}
+.win button{min-height:46px;border-radius:10px;border:0;background:var(--gold);color:#1a1300;padding:0 22px;font-size:16px}
+@keyframes winbg{from{background:rgba(0,0,0,0)}}
+@keyframes winpop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+.confetti{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:75;transition:opacity .4s}
+.confetti.out{opacity:0}
+
+
+
+/* ---- liggande mobil: grunder till vänster, tablå i mitten, leken till höger.
+   Toppen blir en enda rad och verktygsraden göms bakom en flik längst ner ---- */
+body.land .top{grid-template-columns:auto auto minmax(0,1fr) auto auto;grid-template-areas:"menu lvl diff score clock";gap:0 16px;padding-top:max(4px,env(safe-area-inset-top,0px));padding-bottom:4px}
+body.land #menuBtn{width:36px;height:36px}
+body.land #diff{justify-self:end}
+body.land #score,body.land #diff,body.land #clock{--fs:clamp(16px,2.6vh + 8px,24px)}
+body.land .pill{font-size:clamp(13px,1.6vh + 8px,16px)}
+body.land #board{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;min-height:calc(100dvh - var(--toph,46px));padding:6px max(6px,env(safe-area-inset-right,0px)) 6px max(6px,env(safe-area-inset-left,0px))}
+body.land .fgrid{display:grid;gap:var(--g)}
+body.land .rail.right{align-self:stretch;justify-content:flex-end;padding-bottom:max(10px,env(safe-area-inset-bottom,0px))}
+body.land .tabrow{margin:0}
+body.land .done{height:auto;max-width:calc(var(--cw)*1.7);white-space:pre-line;font-size:14px}
+body.land .tools{transform:translateY(100%)}
+body.land.tools-open .tools{transform:none}
+body.land .tab{display:block}
+body.land.tools-open .tab svg{transform:rotate(180deg)}
+body.land .toast{bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+body.land .sheet{align-items:center}
+body.land .panel{border-radius:16px;max-height:94dvh}
+</style>
+
+<header class="top">
+  <button id="menuBtn" aria-label="Menu" title="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <div class="pill" id="lvl">Level</div>
+  <div id="score">Score: 0</div>
+  <div id="diff"></div>
+  <div id="clock">0:00</div>
+</header>
+
+<div id="board"></div>
+
+<nav class="tools" id="tools" aria-label="Tools">
+  <button class="tab" id="toolTab" aria-label="Show tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button>
+  <button id="newBtn" title="New deal"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New</button>
+  <button id="hintBtn" title="Show a hint (H)"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>Hint</button>
+  <button id="autoBtn" title="Play every card that can go up"><svg viewBox="0 0 24 24"><path d="M12 19V6M6 11l6-6 6 6M5 21h14"/></svg>Play up</button>
+  <button id="undoAllBtn" title="Undo every move"><svg viewBox="0 0 24 24"><path d="M9 7L5 11l4 4M13 7l-4 4 4 4"/><path d="M5 11h9a5 5 0 0 1 0 10h-2"/></svg>Undo all</button>
+  <button id="undoBtn" title="Undo (Z)"><svg viewBox="0 0 24 24"><path d="M9 7L5 11l4 4"/><path d="M5 11h9a5 5 0 0 1 0 10h-2"/></svg>Undo</button>
+  <button id="moreBtn" title="More options"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button>
+</nav>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <h2 id="sheetTitle">Patience</h2>
+    <p id="info">Loading …</p>
+    <select id="variant" aria-label="Game"></select>
+    <p id="stat"></p>
+    <div class="grid2">
+      <button class="btn" id="quitBtn">Give up</button>
+      <button class="btn primary" id="closeBtn">Keep playing</button>
+    </div>
+    <label class="tst"><input type="checkbox" id="allBtn"> Unlock every game</label>
+    <p>Tap a card to move it to the best free spot. Tap again to try the next one. You can also drag cards wherever you like. Tap the stock to turn or deal new cards. Each win makes the deals a little harder, and a loss makes them a little easier. Spider unlocks once you’re doing well at Klondike.</p>
+    <p>Score: 10 for every card on the foundations (100 per finished suit in Spider) and 5 for every card you turn face up.</p>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+
+// Gemensamma hjälpfunktioner: seedad slump, kort, sökning.
+// Kort = heltal suit*13 + rank. rank 0 = Ess ... 12 = Kung.
+// Färger: 0 ♠, 1 ♥, 2 ♦, 3 ♣
+
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function shuffle(arr, rand) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+const rank = (c) => c % 13;
+const suit = (c) => Math.floor(c / 13) % 4;
+const isRedSuit = (s) => s === 1 || s === 2;
+const isRed = (c) => isRedSuit(suit(c));
+
+const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+const SUITS = ['♠', '♥', '♦', '♣'];
+const cardName = (c) => RANKS[rank(c)] + SUITS[suit(c)];
+
+// ---- Sökning ---------------------------------------------------------------
+// game: { key, won, solverMoves, apply, normalize?, score? }
+// mode: 'dfs' (djupet först), 'best' (bäst först via game.score), 'greedy' (ingen backtracking = "nybörjare")
+function solve(game, s0, { maxNodes = 50000, mode = 'dfs', maxStates = 400000 } = {}) {
+  const norm = (s) => (game.normalize ? game.normalize(s) : { s, moves: [] });
+  const start = norm(s0);
+  const root = { s: start.s, parent: null, moves: start.moves, score: 0 };
+  const seen = new Set([game.key(root.s)]);
+  const heap = mode === 'best' ? new MaxHeap() : null;
+  let stack = [];
+  if (heap) heap.push(root, 0); else stack.push(root);
+  let nodes = 0;
+
+  while (heap ? heap.size : stack.length) {
+    const node = heap ? heap.pop() : stack.pop();
+    if (game.won(node.s)) return { solved: true, nodes, path: pathOf(node) };
+    if (++nodes > maxNodes || seen.size > maxStates) break; // tak för tid och minne
+    const children = [];
+    for (const m of game.solverMoves(node.s)) {
+      const n = norm(game.apply(node.s, m));
+      const k = game.key(n.s);
+      if (seen.has(k)) continue;
+      seen.add(k);
+      children.push({ s: n.s, parent: node, moves: [m, ...n.moves] });
+      if (mode === 'greedy') break;
+    }
+    if (heap) for (const c of children) heap.push(c, game.score(c.s));
+    else if (mode === 'greedy') stack = children;
+    else for (let i = children.length - 1; i >= 0; i--) stack.push(children[i]);
+  }
+  return { solved: false, nodes: Math.min(nodes, maxNodes), path: null };
+}
+
+function pathOf(node) {
+  const parts = [];
+  for (let n = node; n; n = n.parent) parts.push(n.moves);
+  return parts.reverse().flat();
+}
+
+class MaxHeap {
+  constructor() { this.a = []; this.n = 0; }
+  get size() { return this.a.length; }
+  push(v, p) {
+    const a = this.a; a.push({ v, p, i: this.n++ });
+    let i = a.length - 1;
+    while (i > 0) {
+      const j = (i - 1) >> 1;
+      if (!this.gt(a[i], a[j])) break;
+      [a[i], a[j]] = [a[j], a[i]]; i = j;
+    }
+  }
+  pop() {
+    const a = this.a; const top = a[0]; const last = a.pop();
+    if (a.length) {
+      a[0] = last; let i = 0;
+      for (;;) {
+        const l = 2 * i + 1, r = l + 1; let m = i;
+        if (l < a.length && this.gt(a[l], a[m])) m = l;
+        if (r < a.length && this.gt(a[r], a[m])) m = r;
+        if (m === i) break;
+        [a[i], a[m]] = [a[m], a[i]]; i = m;
+      }
+    }
+    return top.v;
+  }
+  // högre poäng först, vid lika: senast tillagd (ger djupare sökning)
+  gt(x, y) { return x.p > y.p || (x.p === y.p && x.i > y.i); }
+}
+
+// ---- Portfölj av sökningar -------------------------------------------------
+// Flera kortare sökningar med olika slumpbrus slår en lång sökning: bäst-först och
+// djupet-först fastnar lätt i en återvändsgränd tidigt i trädet. Försök 0 körs utan brus
+// (samma som solve, om inte noisyFrom = 0), sedan med brus i poängen (best) eller i dragordningen (dfs).
+// Returnerar första lösningen och det totala antalet undersökta ställningar.
+function solvePortfolio(game, s0, { tries = 1, maxNodes = 50000, mode = 'dfs', noise = 100, seed = 1, maxStates, noisyFrom = 1 } = {}) {
+  let nodes = 0;
+  for (let t = 0; t < tries; t++) {
+    const rnd = mulberry32(seed * 7919 + t * 104729);
+    let g = game;
+    if (t >= noisyFrom && mode === 'best') g = { ...game, score: (s) => game.score(s) + (rnd() - 0.5) * noise };
+    if (t >= noisyFrom && mode !== 'best') g = { ...game, solverMoves: (s) => jiggle(game.solverMoves(s), rnd) };
+    const r = solve(g, s0, { maxNodes, mode, ...(maxStates ? { maxStates } : {}) });
+    nodes += r.nodes;
+    if (r.solved) return { solved: true, nodes, path: r.path, attempt: t };
+  }
+  return { solved: false, nodes, path: null, attempt: -1 };
+}
+
+// byt plats på några intilliggande drag (behåller ungefär ordningen "bra drag först")
+function jiggle(moves, rnd) {
+  for (let i = 0; i < moves.length - 1; i++) if (rnd() < 0.3) { [moves[i], moves[i + 1]] = [moves[i + 1], moves[i]]; i++; }
+  return moves;
+}
+
+// ---- Nybörjarspelare -------------------------------------------------------
+// Spelar utan att ångra: i varje ställning väljs det drag som ser bäst ut ett steg framåt
+// (policy.value), plus slumpbrus med styrkan temp (= hur slarvig spelaren är).
+// Ställningar som redan besökts väljs inte igen (då går man i cirklar).
+// Slutar när inga nya drag finns, efter maxSteps drag eller när inget framsteg gjorts på patience drag.
+// policy: { moves(s), value(s, move, child), progress(s) -> 0..1 }
+function playout(game, s0, policy, { temp = 1, rand = Math.random, maxSteps = 600, patience = 150 } = {}) {
+  let s = s0;
+  const seen = new Set([game.key(s)]);
+  let best = policy.progress(s), since = 0, steps = 0, choices = 0;
+  while (steps < maxSteps && since < patience) {
+    if (game.won(s)) return { won: true, progress: 1, steps, choices };
+    let pick = null, pickV = -Infinity, n = 0;
+    for (const m of policy.moves(s)) {
+      const c = game.apply(s, m);
+      const k = game.key(c);
+      if (seen.has(k)) continue;
+      n++;
+      // Gumbel-brus: ger mjuk slumpvis rangordning av dragen
+      const v = policy.value(s, m, c) - temp * Math.log(-Math.log(rand() * 0.999999 + 1e-7));
+      if (v > pickV) { pickV = v; pick = { c, k }; }
+    }
+    if (!pick) break; // kört fast
+    if (n > 1) choices++;
+    s = pick.c; seen.add(pick.k); steps++;
+    const p = policy.progress(s);
+    if (p > best + 1e-9) { best = p; since = 0; } else since++;
+  }
+  return { won: game.won(s), progress: game.won(s) ? 1 : best, steps, choices };
+}
+
+const K = (() => { // Klondike (Vänd-tre / Vänd-ett). Obegränsat antal varv genom leken.
+
+function deal(seed, draw = 1) {
+  const deck = shuffle([...Array(52).keys()], mulberry32(seed));
+  const tableau = [], down = [];
+  let p = 0;
+  for (let i = 0; i < 7; i++) {
+    tableau.push(deck.slice(p, p + i + 1));
+    p += i + 1;
+    down.push(i); // antal nedvända kort i högen
+  }
+  // stock/waste: sista elementet = översta kortet
+  return { variant: 'klondike', draw, seed, tableau, down, foundation: [0, 0, 0, 0], stock: deck.slice(p), waste: [], passes: 0 };
+}
+
+function clone(s) {
+  return { ...s, tableau: s.tableau.map((c) => c.slice()), down: s.down.slice(), foundation: s.foundation.slice(), stock: s.stock.slice(), waste: s.waste.slice() };
+}
+
+const won = (s) => s.foundation.every((f) => f === 13);
+const canFoundation = (s, c) => s.foundation[suit(c)] === rank(c);
+function canStack(col, c) {
+  if (!col.length) return rank(c) === 12; // bara kung på tom plats
+  const t = col[col.length - 1];
+  return rank(t) === rank(c) + 1 && isRed(t) !== isRed(c);
+}
+
+// Alla regelrätta drag (för spelets UI)
+function legalMoves(s) {
+  const m = [];
+  const w = s.waste.at(-1);
+  if (s.stock.length || s.waste.length) m.push({ type: 'draw' });
+  if (w !== undefined) {
+    if (canFoundation(s, w)) m.push({ type: 'w2f' });
+    for (let t = 0; t < 7; t++) if (canStack(s.tableau[t], w)) m.push({ type: 'w2t', to: t });
+  }
+  for (let f = 0; f < 7; f++) {
+    const col = s.tableau[f];
+    if (!col.length) continue;
+    if (canFoundation(s, col.at(-1))) m.push({ type: 't2f', from: f });
+    for (let k = s.down[f]; k < col.length; k++)
+      for (let t = 0; t < 7; t++)
+        if (t !== f && canStack(s.tableau[t], col[k])) m.push({ type: 't2t', from: f, index: k, to: t });
+  }
+  for (let su = 0; su < 4; su++) {
+    const r = s.foundation[su];
+    if (!r) continue;
+    const c = su * 13 + r - 1;
+    for (let t = 0; t < 7; t++) if (canStack(s.tableau[t], c)) m.push({ type: 'f2t', suit: su, to: t });
+  }
+  return m;
+}
+
+const isLegal = (s, mv) => legalMoves(s).some((m) => sameMove(m, mv));
+const sameMove = (a, b) => a.type === b.type && a.from === b.from && a.to === b.to && a.index === b.index && a.suit === b.suit;
+
+function apply(s0, m) {
+  const s = clone(s0);
+  switch (m.type) {
+    case 'draw':
+      if (s.stock.length) {
+        const n = Math.min(s.draw, s.stock.length);
+        for (let i = 0; i < n; i++) s.waste.push(s.stock.pop());
+      } else { s.stock = s.waste.reverse(); s.waste = []; s.passes++; }
+      break;
+    case 'w2f': { const c = s.waste.pop(); s.foundation[suit(c)]++; break; }
+    case 'w2t': s.tableau[m.to].push(s.waste.pop()); break;
+    case 't2f': { const c = s.tableau[m.from].pop(); s.foundation[suit(c)]++; flip(s, m.from); break; }
+    case 't2t': { const moved = s.tableau[m.from].splice(m.index); s.tableau[m.to].push(...moved); flip(s, m.from); break; }
+    case 'f2t': { s.foundation[m.suit]--; s.tableau[m.to].push(m.suit * 13 + s.foundation[m.suit]); break; }
+    default: throw new Error('Okänt drag ' + m.type);
+  }
+  return s;
+}
+
+function flip(s, i) {
+  const n = s.tableau[i].length;
+  if (s.down[i] >= n) s.down[i] = Math.max(0, n - 1);
+}
+
+// ---- För lösaren -----------------------------------------------------------
+
+// Ett kort är "säkert" att lägga upp om inget kort kan behöva det i tablån längre.
+function safeToFound(s, c) {
+  const r = rank(c) + 1;
+  if (r <= 2) return true;
+  const red = isRed(c);
+  return [0, 1, 2, 3].every((x) => isRedSuit(x) === red || s.foundation[x] >= r - 1);
+}
+
+// Lägg automatiskt upp säkra kort (gör sökningen mycket mindre)
+function normalize(s) {
+  const moves = [];
+  for (let changed = true; changed;) {
+    changed = false;
+    const w = s.waste.at(-1);
+    if (w !== undefined && canFoundation(s, w) && safeToFound(s, w)) { s = apply(s, { type: 'w2f' }); moves.push({ type: 'w2f' }); changed = true; continue; }
+    for (let f = 0; f < 7; f++) {
+      const c = s.tableau[f].at(-1);
+      if (c !== undefined && canFoundation(s, c) && safeToFound(s, c)) { s = apply(s, { type: 't2f', from: f }); moves.push({ type: 't2f', from: f }); changed = true; break; }
+    }
+  }
+  return { s, moves };
+}
+
+function key(s) {
+  const cols = s.tableau.map((c, i) => s.down[i] + ':' + c.join('.')).sort().join('/');
+  return s.foundation.join('.') + '|' + s.stock.join('.') + '|' + s.waste.join('.') + '|' + cols;
+}
+
+// Beskurna, ordnade drag: bra drag först
+function solverMoves(s) {
+  const out = [], flips = [], others = [];
+  const w = s.waste.at(-1);
+  for (let f = 0; f < 7; f++) { const c = s.tableau[f].at(-1); if (c !== undefined && canFoundation(s, c)) out.push({ type: 't2f', from: f }); }
+  if (w !== undefined && canFoundation(s, w)) out.push({ type: 'w2f' });
+  const firstEmpty = s.tableau.findIndex((c) => !c.length);
+  for (let f = 0; f < 7; f++) {
+    const col = s.tableau[f];
+    if (!col.length) continue;
+    const k = s.down[f];
+    for (let t = 0; t < 7; t++) {
+      if (t === f) continue;
+      const dest = s.tableau[t];
+      if (!dest.length && t !== firstEmpty) continue; // alla tomma platser är likvärdiga
+      if (canStack(dest, col[k]) && !(k === 0 && !dest.length)) (k > 0 ? flips : others).push({ type: 't2t', from: f, index: k, to: t });
+      for (let j = k + 1; j < col.length; j++) // flytta del av hög för att frigöra kort till grunden
+        if (canStack(dest, col[j]) && canFoundation(s, col[j - 1])) others.push({ type: 't2t', from: f, index: j, to: t });
+    }
+  }
+  flips.sort((a, b) => s.down[b.from] - s.down[a.from]);
+  out.push(...flips);
+  if (w !== undefined)
+    for (let t = 0; t < 7; t++) {
+      const dest = s.tableau[t];
+      if (!dest.length && t !== firstEmpty) continue;
+      if (canStack(dest, w)) out.push({ type: 'w2t', to: t });
+    }
+  out.push(...others);
+  if (s.stock.length || s.waste.length) out.push({ type: 'draw' });
+  return out;
+}
+
+ return { deal, apply, legalMoves, won, canFoundation, canStack }; })();
+const S = (() => { // Spindelharpan (Spider) med 1, 2 eller 4 färger. 104 kort, 10 högar, 5 givar à 10 kort.
+
+function deal(seed, suits = 1) {
+  const deck = [];
+  for (let set = 0; set < 8; set++) {
+    const su = suits === 1 ? 0 : suits === 2 ? set % 2 : set % 4;
+    for (let r = 0; r < 13; r++) deck.push(su * 13 + r);
+  }
+  shuffle(deck, mulberry32(seed));
+  const tableau = [], down = [];
+  let p = 0;
+  for (let i = 0; i < 10; i++) {
+    const n = i < 4 ? 6 : 5;
+    tableau.push(deck.slice(p, p + n));
+    p += n;
+    down.push(n - 1);
+  }
+  return { variant: 'spider', suits, seed, tableau, down, stock: deck.slice(p), completed: 0 };
+}
+
+function clone(s) {
+  return { ...s, tableau: s.tableau.map((c) => c.slice()), down: s.down.slice(), stock: s.stock.slice() };
+}
+
+const won = (s) => s.completed === 8;
+const canDeal = (s) => s.stock.length > 0 && s.tableau.every((c) => c.length > 0);
+
+// Index där den flyttbara sviten (samma färg, fallande) börjar
+function runStart(s, i) {
+  const col = s.tableau[i];
+  if (!col.length) return -1;
+  let k = col.length - 1;
+  while (k > s.down[i] && suit(col[k - 1]) === suit(col[k]) && rank(col[k - 1]) === rank(col[k]) + 1) k--;
+  return k;
+}
+
+function legalMoves(s) {
+  const m = [];
+  for (let f = 0; f < 10; f++) {
+    const col = s.tableau[f];
+    if (!col.length) continue;
+    for (let k = runStart(s, f); k < col.length; k++)
+      for (let t = 0; t < 10; t++) {
+        if (t === f) continue;
+        const dest = s.tableau[t];
+        if (!dest.length || rank(dest.at(-1)) === rank(col[k]) + 1) m.push({ type: 'move', from: f, index: k, to: t });
+      }
+  }
+  if (canDeal(s)) m.push({ type: 'deal' });
+  return m;
+}
+
+const sameMove = (a, b) => a.type === b.type && a.from === b.from && a.to === b.to && a.index === b.index;
+const isLegal = (s, mv) => legalMoves(s).some((m) => sameMove(m, mv));
+
+function apply(s0, m) {
+  const s = clone(s0);
+  if (m.type === 'move') {
+    const moved = s.tableau[m.from].splice(m.index);
+    s.tableau[m.to].push(...moved);
+    flip(s, m.from);
+    collect(s, m.to);
+  } else if (m.type === 'deal') {
+    for (let i = 0; i < 10; i++) s.tableau[i].push(s.stock.pop());
+    for (let i = 0; i < 10; i++) collect(s, i);
+  } else throw new Error('Okänt drag ' + m.type);
+  return s;
+}
+
+function flip(s, i) {
+  const n = s.tableau[i].length;
+  if (s.down[i] >= n) s.down[i] = Math.max(0, n - 1);
+}
+
+// Plocka bort en hel svit K..A i samma färg
+function collect(s, i) {
+  const col = s.tableau[i];
+  const n = col.length;
+  if (n < 13 || n - 13 < s.down[i]) return;
+  const su = suit(col[n - 13]);
+  for (let j = 0; j < 13; j++) if (suit(col[n - 13 + j]) !== su || rank(col[n - 13 + j]) !== 12 - j) return;
+  col.splice(n - 13);
+  s.completed++;
+  flip(s, i);
+}
+
+// ---- För lösaren -----------------------------------------------------------
+
+function key(s) {
+  return s.completed + '|' + s.stock.length + '|' + s.tableau.map((c, i) => s.down[i] + ':' + c.join('.')).sort().join('/');
+}
+
+function solverMoves(s) {
+  const nat = [], other = [], toEmpty = [], split = [], out = [];
+  const empty = s.tableau.findIndex((c) => !c.length);
+  for (let f = 0; f < 10; f++) {
+    const col = s.tableau[f];
+    if (!col.length) continue;
+    const rs = runStart(s, f);
+    const last = rank(col.at(-1));
+    for (let t = 0; t < 10; t++) {
+      if (t === f) continue;
+      const dest = s.tableau[t];
+      if (!dest.length) continue;
+      const top = dest.at(-1);
+      const k = col.length - 1 - (rank(top) - 1 - last);
+      if (k < rs || k >= col.length) continue;
+      const same = suit(top) === suit(col[k]);
+      if (k - 1 >= s.down[f] && rank(col[k - 1]) === rank(col[k]) + 1) {
+        if (suit(col[k - 1]) === suit(col[k])) continue; // bryt inte en äkta svit
+        if (!same) continue; // från fel färg till fel färg = meningslöst
+      }
+      (same ? nat : other).push({ type: 'move', from: f, index: k, to: t });
+    }
+    if (empty >= 0) {
+      if (rs > 0) toEmpty.push({ type: 'move', from: f, index: rs, to: empty });
+      // dela en svit för att fylla tom hög (behövs för att få ge nya kort)
+      for (let k = col.length - 1; k > rs; k--) split.push({ type: 'move', from: f, index: k, to: empty });
+    }
+  }
+  out.push(...nat, ...other, ...toEmpty, ...split);
+  if (canDeal(s)) out.push({ type: 'deal' });
+  return out;
+}
+
+// Hur bra en ställning ser ut (för bäst-först-sökning).
+// Belönar äkta sviter (samma färg) kvadratiskt, vända kort, tomma högar,
+// och att spara kort i talongen (annars ger lösaren ut allt för tidigt).
+function score(s) {
+  let down = 0, runs = 0, off = 0, empty = 0;
+  for (let i = 0; i < 10; i++) {
+    const c = s.tableau[i];
+    down += s.down[i];
+    if (!c.length) { empty++; continue; }
+    let run = 1;
+    for (let j = c.length - 1; j > s.down[i]; j--) {
+      const linked = rank(c[j - 1]) === rank(c[j]) + 1;
+      if (linked && suit(c[j - 1]) === suit(c[j])) run++;
+      else { runs += run * (run - 1); run = 1; if (linked) off++; }
+    }
+    runs += run * (run - 1);
+  }
+  return s.completed * 500 + runs * 3 + off * 3 - down * 20 + empty * 40 + s.stock.length * 6;
+}
+
+ return { deal, apply, legalMoves, won, canDeal, runStart }; })();
+// Väljer nästa giv så att det blir svårare och svårare i takt med att spelaren blir bättre.
+//
+// Varje variant har en egen "nivå" 0..1 som motsvarar en plats i den sorterade listan
+// (0 = lättaste given, 1 = svåraste, se pct i levels.json).
+// - Vinst flyttar upp. Vinstsviter och vinst på en giv svårare än nivån ger större kliv,
+//   vinst på en giv långt under nivån ger mindre.
+// - Förlust/ge upp flyttar ner. Förlustsviter och förlust på en giv lättare än nivån ger
+//   större steg ner, så en spelare som kör fast snabbt får lättare givar.
+// Next deal = en ospelad giv nära nivån, med en liten slumpspridning så det känns varierat.
+// Är alla givar nära nivån spelade återanvänds den giv som spelades för längst sedan,
+// aldrig någon av de senaste.
+//
+// Kampanj: en variant låses upp när man nått en viss nivå i en tidigare variant.
+// En upplåst variant förblir upplåst även om nivån sjunker igen.
+
+const CAMPAIGN = [
+  { id: 'klondike-1', after: null, unlockAt: 0 },
+  { id: 'spider-1', after: 'klondike-1', unlockAt: 0.35 },
+  { id: 'klondike-3', after: 'klondike-1', unlockAt: 0.5 },
+  { id: 'spider-2', after: 'spider-1', unlockAt: 0.5 },
+  { id: 'spider-4', after: 'spider-2', unlockAt: 0.6 },
+];
+
+const TUNING = {
+  spread: 0.08,     // slumpspridning kring nivån när nästa giv väljs
+  window: 0.12,     // hur långt från målet en ospelad giv får ligga innan en gammal giv hellre återanvänds
+  recent: 30,       // de senaste så många givarna i en variant återanvänds aldrig
+  win: 0.04,        // grundsteg upp vid vinst
+  streakBonus: 0.01, // extra per vinst i rad (högst 3)
+  loss: 0.03,       // grundsteg ner vid förlust
+  lossBonus: 0.015, // extra per förlust i rad (högst 3)
+  surprise: 0.25,   // andel av avståndet mellan givens svårighet och nivån som läggs till
+  maxStep: 0.12,
+};
+
+const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
+
+class Progression {
+  constructor(levels, saved = {}) {
+    this.levels = levels;
+    this.level = { ...(saved.level ?? {}) };   // { variant: 0..1 }
+    this.played = { ...(saved.played ?? {}) }; // { variant: [seed, ...] } äldst först
+    this.streak = { ...(saved.streak ?? {}) }; // { variant: +n vinster i rad / -n förluster i rad }
+    this.open = [...(saved.open ?? [])];       // upplåsta varianter
+    this.unlocked();
+  }
+
+  unlocked() {
+    for (const c of CAMPAIGN) {
+      if (this.open.includes(c.id) || !this.levels.variants[c.id]?.deals?.length) continue;
+      if (!c.after || (this.level[c.after] ?? 0) >= c.unlockAt) this.open.push(c.id);
+    }
+    return CAMPAIGN.map((c) => c.id).filter((id) => this.open.includes(id));
+  }
+
+  next(variant, rand = Math.random) {
+    const deals = this.levels.variants[variant].deals;
+    const played = this.played[variant] ?? [];
+    const playedSet = new Set(played);
+    const target = clamp((this.level[variant] ?? 0) + (rand() - 0.5) * TUNING.spread, 0, 1);
+    const nearest = (list) => {
+      let pick = null, best = Infinity;
+      for (const d of list) { const dist = Math.abs(d.pct - target); if (dist < best) { best = dist; pick = d; } }
+      return { pick, dist: best };
+    };
+    const fresh = nearest(deals.filter((d) => !playedSet.has(d.seed)));
+    if (fresh.pick && fresh.dist <= TUNING.window) return fresh.pick;
+    // inga ospelade givar nära målet: återanvänd en gammal giv (inte de senaste)
+    const recent = new Set(played.slice(-Math.min(TUNING.recent, Math.floor(deals.length / 2))));
+    const old = nearest(deals.filter((d) => playedSet.has(d.seed) && !recent.has(d.seed)));
+    if (old.pick && (!fresh.pick || old.dist < fresh.dist)) return old.pick;
+    if (fresh.pick) return fresh.pick;
+    // mycket liten lista: allt utom den senaste
+    return nearest(deals.filter((d) => d.seed !== played.at(-1))).pick ?? deals[0];
+  }
+
+  record(variant, seed, won) {
+    const list = (this.played[variant] ??= []);
+    const i = list.indexOf(seed);
+    if (i >= 0) list.splice(i, 1); // flytta till slutet = senast spelad
+    list.push(seed);
+
+    const lv = this.level[variant] ?? 0;
+    const deal = this.levels.variants[variant]?.deals.find((d) => d.seed === seed);
+    const pct = deal?.pct ?? lv;
+    const prev = this.streak[variant] ?? 0;
+    const s = won ? Math.max(0, prev) + 1 : Math.min(0, prev) - 1;
+    this.streak[variant] = s;
+    let step;
+    if (won) {
+      step = TUNING.win + Math.min(s - 1, 3) * TUNING.streakBonus + TUNING.surprise * Math.max(0, pct - lv);
+      if (pct < lv - 0.15) step *= 0.5; // lätt vinst under nivån räknas mindre
+    } else {
+      step = -(TUNING.loss + Math.min(-s - 1, 3) * TUNING.lossBonus + TUNING.surprise * Math.max(0, lv - pct));
+    }
+    this.level[variant] = +clamp(lv + clamp(step, -TUNING.maxStep, TUNING.maxStep), 0, 1).toFixed(4);
+    this.unlocked();
+  }
+
+  tierName(variant) {
+    const lv = this.level[variant] ?? 0;
+    return this.levels.tiers[Math.min(4, Math.floor(lv * 5))];
+  }
+
+  toJSON() { return { level: this.level, played: this.played, streak: this.streak, open: this.unlocked() }; }
+}
+
+const LEVELS = {"klondike-1":[[580,0,0],[248,0,0.001],[650,0,0.002],[499,0,0.004],[731,0,0.005],[352,0,0.006],[184,0,0.007],[437,0,0.008],[865,0,0.01],[434,0,0.011],[701,0,0.012],[684,0,0.013],[264,0,0.014],[307,0,0.016],[552,0,0.017],[533,0,0.018],[274,0,0.019],[976,0,0.02],[878,0,0.022],[507,0,0.023],[142,0,0.024],[463,0,0.025],[13,0,0.027],[63,0,0.028],[705,0,0.029],[116,0,0.03],[748,0,0.031],[300,0,0.033],[162,0,0.034],[926,0,0.035],[325,0,0.036],[404,0,0.037],[6,0,0.039],[855,0,0.04],[145,0,0.041],[328,0,0.042],[40,0,0.043],[249,0,0.045],[304,0,0.046],[179,0,0.047],[84,0,0.048],[316,0,0.049],[165,0,0.051],[835,0,0.052],[547,0,0.053],[426,0,0.054],[613,0,0.055],[905,0,0.057],[49,0,0.058],[261,0,0.059],[107,0,0.06],[475,0,0.061],[910,0,0.063],[417,0,0.064],[968,0,0.065],[368,0,0.066],[551,0,0.067],[718,0,0.069],[348,0,0.07],[836,0,0.071],[306,0,0.072],[189,0,0.073],[665,0,0.075],[479,0,0.076],[486,0,0.077],[447,0,0.078],[415,0,0.08],[12,0,0.081],[939,0,0.082],[751,0,0.083],[686,0,0.084],[915,0,0.086],[396,0,0.087],[41,0,0.088],[519,0,0.089],[115,0,0.09],[678,0,0.092],[989,0,0.093],[754,0,0.094],[954,0,0.095],[632,0,0.096],[638,0,0.098],[293,0,0.099],[870,0,0.1],[389,0,0.101],[942,0,0.102],[310,0,0.104],[888,0,0.105],[914,0,0.106],[787,0,0.107],[764,0,0.108],[771,0,0.11],[233,0,0.111],[595,0,0.112],[85,0,0.113],[725,0,0.114],[703,0,0.116],[691,0,0.117],[908,0,0.118],[365,0,0.119],[523,0,0.12],[202,0,0.122],[68,0,0.123],[448,0,0.124],[788,0,0.125],[972,0,0.127],[229,0,0.128],[121,0,0.129],[271,0,0.13],[709,0,0.131],[346,0,0.133],[247,0,0.134],[740,0,0.135],[786,0,0.136],[312,0,0.137],[941,0,0.139],[848,0,0.14],[644,0,0.141],[272,0,0.142],[822,0,0.143],[682,0,0.145],[608,0,0.146],[478,0,0.147],[715,0,0.148],[670,0,0.149],[628,0,0.151],[950,0,0.152],[433,0,0.153],[737,0,0.154],[20,0,0.155],[424,0,0.157],[112,0,0.158],[440,0,0.159],[506,0,0.16],[217,0,0.161],[620,0,0.163],[672,0,0.164],[37,0,0.165],[429,0,0.166],[214,0,0.167],[288,0,0.169],[235,0,0.17],[452,0,0.171],[839,0,0.172],[164,0,0.173],[149,0,0.175],[852,0,0.176],[284,0,0.177],[879,0,0.178],[221,0,0.18],[46,0,0.181],[489,0,0.182],[861,0,0.183],[161,0,0.184],[869,0,0.186],[518,0,0.187],[361,0,0.188],[880,0,0.189],[568,0,0.19],[354,0,0.192],[211,0,0.193],[340,0,0.194],[946,0,0.195],[675,0,0.196],[180,0,0.198],[896,0,0.199],[362,0,0.2],[388,1,0.201],[820,1,0.202],[147,1,0.204],[487,1,0.205],[508,1,0.206],[281,1,0.207],[92,1,0.208],[856,1,0.21],[653,1,0.211],[854,1,0.212],[526,1,0.213],[456,1,0.214],[258,1,0.216],[768,1,0.217],[528,1,0.218],[132,1,0.219],[603,1,0.22],[924,1,0.222],[955,1,0.223],[83,1,0.224],[957,1,0.225],[618,1,0.227],[804,1,0.228],[353,1,0.229],[692,1,0.23],[432,1,0.231],[724,1,0.233],[207,1,0.234],[289,1,0.235],[122,1,0.236],[275,1,0.237],[555,1,0.239],[660,1,0.24],[303,1,0.241],[549,1,0.242],[266,1,0.243],[168,1,0.245],[228,1,0.246],[356,1,0.247],[560,1,0.248],[830,1,0.249],[667,1,0.251],[418,1,0.252],[538,1,0.253],[197,1,0.254],[16,1,0.255],[376,1,0.257],[33,1,0.258],[842,1,0.259],[609,1,0.26],[912,1,0.261],[634,1,0.263],[778,1,0.264],[722,1,0.265],[468,1,0.266],[453,1,0.267],[928,1,0.269],[746,1,0.27],[951,1,0.271],[34,1,0.272],[816,1,0.273],[753,1,0.275],[283,1,0.276],[251,1,0.277],[840,1,0.278],[885,1,0.28],[623,1,0.281],[194,1,0.282],[314,1,0.283],[802,1,0.284],[581,1,0.286],[123,1,0.287],[824,1,0.288],[71,1,0.289],[256,1,0.29],[167,1,0.292],[666,1,0.293],[841,1,0.294],[292,1,0.295],[694,1,0.296],[956,1,0.298],[693,1,0.299],[278,1,0.3],[373,1,0.301],[392,1,0.302],[52,1,0.304],[637,1,0.305],[436,1,0.306],[136,1,0.307],[409,1,0.308],[897,1,0.31],[443,1,0.311],[994,1,0.312],[15,1,0.313],[525,1,0.314],[930,1,0.316],[190,1,0.317],[810,1,0.318],[947,1,0.319],[760,1,0.32],[450,1,0.322],[358,1,0.323],[457,1,0.324],[95,1,0.325],[117,1,0.327],[125,1,0.328],[817,1,0.329],[622,1,0.33],[500,1,0.331],[958,1,0.333],[790,1,0.334],[647,1,0.335],[739,1,0.336],[196,1,0.337],[195,1,0.339],[444,1,0.34],[606,1,0.341],[313,1,0.342],[287,1,0.343],[699,1,0.345],[413,1,0.346],[459,1,0.347],[371,1,0.348],[349,1,0.349],[812,1,0.351],[735,1,0.352],[118,1,0.353],[291,1,0.354],[556,1,0.355],[756,1,0.357],[917,1,0.358],[977,1,0.359],[875,1,0.36],[222,1,0.361],[159,1,0.363],[607,1,0.364],[510,1,0.365],[511,1,0.366],[733,1,0.367],[773,1,0.369],[853,1,0.37],[501,1,0.371],[805,1,0.372],[43,1,0.373],[480,1,0.375],[747,1,0.376],[469,1,0.377],[761,1,0.378],[645,1,0.38],[696,1,0.381],[687,1,0.382],[298,1,0.383],[996,1,0.384],[596,1,0.386],[299,1,0.387],[576,1,0.388],[111,1,0.389],[11,1,0.39],[372,1,0.392],[795,1,0.393],[574,1,0.394],[364,1,0.395],[949,1,0.396],[925,1,0.398],[151,1,0.399],[782,1,0.4],[685,2,0.401],[593,2,0.402],[36,2,0.404],[461,2,0.405],[141,2,0.406],[765,2,0.407],[8,2,0.408],[676,2,0.41],[923,2,0.411],[662,2,0.412],[484,2,0.413],[64,2,0.414],[483,2,0.416],[407,2,0.417],[793,2,0.418],[387,2,0.419],[741,2,0.42],[48,2,0.422],[575,2,0.423],[881,2,0.424],[237,2,0.425],[801,2,0.427],[133,2,0.428],[998,2,0.429],[639,2,0.43],[823,2,0.431],[937,2,0.433],[948,2,0.434],[4,2,0.435],[979,2,0.436],[565,2,0.437],[940,2,0.439],[961,2,0.44],[498,2,0.441],[900,2,0.442],[96,2,0.443],[216,2,0.445],[70,2,0.446],[384,2,0.447],[986,2,0.448],[135,2,0.449],[213,2,0.451],[369,2,0.452],[578,2,0.453],[562,2,0.454],[719,2,0.455],[130,2,0.457],[818,2,0.458],[671,2,0.459],[220,2,0.46],[188,2,0.461],[592,2,0.463],[379,2,0.464],[241,2,0.465],[485,2,0.466],[481,2,0.467],[983,2,0.469],[730,2,0.47],[963,2,0.471],[982,2,0.472],[763,2,0.473],[163,2,0.475],[174,2,0.476],[743,2,0.477],[707,2,0.478],[721,2,0.48],[809,2,0.481],[476,2,0.482],[430,2,0.483],[205,2,0.484],[577,2,0.486],[811,2,0.487],[403,2,0.488],[767,2,0.489],[259,2,0.49],[1,2,0.492],[858,2,0.493],[494,2,0.494],[54,2,0.495],[466,2,0.496],[78,2,0.498],[192,2,0.499],[774,2,0.5],[231,2,0.501],[548,2,0.502],[93,2,0.504],[60,2,0.505],[726,2,0.506],[56,2,0.507],[663,2,0.508],[399,2,0.51],[651,2,0.511],[532,2,0.512],[683,2,0.513],[758,2,0.514],[279,2,0.516],[934,2,0.517],[423,2,0.518],[160,2,0.519],[600,2,0.52],[779,2,0.522],[76,2,0.523],[794,2,0.524],[898,2,0.525],[238,2,0.527],[512,2,0.528],[172,2,0.529],[176,2,0.53],[981,2,0.531],[909,2,0.533],[330,2,0.534],[345,2,0.535],[716,2,0.536],[831,2,0.537],[808,2,0.539],[539,2,0.54],[295,2,0.541],[847,2,0.542],[524,2,0.543],[75,2,0.545],[876,2,0.546],[367,2,0.547],[783,2,0.548],[451,2,0.549],[901,2,0.551],[102,2,0.552],[410,2,0.553],[59,2,0.554],[230,2,0.555],[210,2,0.557],[412,2,0.558],[938,2,0.559],[728,2,0.56],[871,2,0.561],[944,2,0.563],[626,2,0.564],[978,2,0.565],[522,2,0.566],[472,2,0.567],[137,2,0.569],[62,2,0.57],[158,2,0.571],[689,2,0.572],[991,2,0.573],[661,2,0.575],[932,2,0.576],[47,2,0.577],[232,2,0.578],[435,2,0.58],[673,2,0.581],[223,2,0.582],[401,2,0.583],[659,2,0.584],[350,2,0.586],[544,2,0.587],[614,2,0.588],[657,2,0.589],[646,2,0.59],[631,2,0.592],[844,2,0.593],[886,2,0.594],[302,2,0.595],[104,2,0.596],[563,2,0.598],[943,2,0.599],[5,2,0.6],[935,3,0.601],[323,3,0.602],[187,3,0.604],[572,3,0.605],[268,3,0.606],[320,3,0.607],[791,3,0.608],[421,3,0.61],[395,3,0.611],[710,3,0.612],[10,3,0.613],[965,3,0.614],[579,3,0.616],[297,3,0.617],[322,3,0.618],[973,3,0.619],[244,3,0.62],[343,3,0.622],[492,3,0.623],[474,3,0.624],[610,3,0.625],[382,3,0.627],[22,3,0.628],[503,3,0.629],[496,3,0.63],[446,3,0.631],[772,3,0.633],[913,3,0.634],[864,3,0.635],[895,3,0.636],[119,3,0.637],[324,3,0.639],[629,3,0.64],[529,3,0.641],[567,3,0.642],[777,3,0.643],[514,3,0.645],[377,3,0.646],[927,3,0.647],[509,3,0.648],[110,3,0.649],[394,3,0.651],[679,3,0.652],[814,3,0.653],[960,3,0.654],[899,3,0.655],[218,3,0.657],[738,3,0.658],[182,3,0.659],[113,3,0.66],[431,3,0.661],[866,3,0.663],[797,3,0.664],[720,3,0.665],[734,3,0.666],[156,3,0.667],[28,3,0.669],[999,3,0.67],[315,3,0.671],[332,3,0.672],[260,3,0.673],[439,3,0.675],[966,3,0.676],[342,3,0.677],[9,3,0.678],[815,3,0.68],[985,3,0.681],[341,3,0.682],[534,3,0.683],[583,3,0.684],[863,3,0.686],[225,3,0.687],[454,3,0.688],[2,3,0.689],[635,3,0.69],[66,3,0.692],[971,3,0.693],[178,3,0.694],[799,3,0.695],[770,3,0.696],[336,3,0.698],[491,3,0.699],[828,3,0.7],[520,3,0.701],[993,3,0.702],[832,3,0.704],[79,3,0.705],[51,3,0.706],[170,3,0.707],[400,3,0.708],[868,3,0.71],[198,3,0.711],[505,3,0.712],[126,3,0.713],[203,3,0.714],[521,3,0.716],[493,3,0.717],[821,3,0.718],[641,3,0.719],[843,3,0.72],[640,3,0.722],[208,3,0.723],[890,3,0.724],[561,3,0.725],[621,3,0.727],[477,3,0.728],[570,3,0.729],[537,3,0.73],[193,3,0.731],[282,3,0.733],[680,3,0.734],[290,3,0.735],[540,3,0.736],[460,3,0.737],[465,3,0.739],[712,3,0.74],[745,3,0.741],[780,3,0.742],[58,3,0.743],[3,3,0.745],[980,3,0.746],[108,3,0.747],[759,3,0.748],[615,3,0.749],[798,3,0.751],[515,3,0.752],[212,3,0.753],[139,3,0.754],[597,3,0.755],[654,3,0.757],[294,3,0.758],[219,3,0.759],[363,3,0.76],[964,3,0.761],[837,3,0.763],[727,3,0.764],[74,3,0.765],[867,3,0.766],[992,3,0.767],[398,3,0.769],[700,3,0.77],[152,3,0.771],[619,3,0.772],[873,3,0.773],[920,3,0.775],[806,3,0.776],[393,3,0.777],[30,3,0.778],[625,3,0.78],[906,3,0.781],[405,3,0.782],[57,3,0.783],[380,3,0.784],[970,3,0.786],[419,3,0.787],[997,3,0.788],[224,3,0.789],[589,3,0.79],[270,3,0.792],[936,3,0.793],[736,3,0.794],[543,3,0.795],[907,3,0.796],[408,3,0.798],[545,3,0.799],[18,3,0.8],[334,4,0.801],[381,4,0.802],[148,4,0.804],[31,4,0.805],[7,4,0.806],[45,4,0.807],[80,4,0.808],[90,4,0.81],[929,4,0.811],[892,4,0.812],[513,4,0.813],[598,4,0.814],[887,4,0.816],[166,4,0.817],[331,4,0.818],[617,4,0.819],[616,4,0.82],[199,4,0.822],[1000,4,0.823],[397,4,0.824],[200,4,0.825],[94,4,0.827],[425,4,0.828],[17,4,0.829],[775,4,0.83],[566,4,0.831],[599,4,0.833],[144,4,0.834],[32,4,0.835],[416,4,0.836],[455,4,0.837],[386,4,0.839],[106,4,0.84],[154,4,0.841],[245,4,0.842],[311,4,0.843],[390,4,0.845],[471,4,0.846],[541,4,0.847],[370,4,0.848],[933,4,0.849],[87,4,0.851],[226,4,0.852],[531,4,0.853],[884,4,0.854],[789,4,0.855],[359,4,0.857],[668,4,0.858],[204,4,0.859],[155,4,0.86],[695,4,0.861],[542,4,0.863],[605,4,0.864],[490,4,0.865],[877,4,0.866],[697,4,0.867],[652,4,0.869],[546,4,0.87],[586,4,0.871],[962,4,0.872],[402,4,0.873],[109,4,0.875],[893,4,0.876],[984,4,0.877],[952,4,0.878],[834,4,0.88],[97,4,0.881],[91,4,0.882],[280,4,0.883],[990,4,0.884],[482,4,0.886],[242,4,0.887],[153,4,0.888],[796,4,0.889],[504,4,0.89],[262,4,0.892],[713,4,0.893],[757,4,0.894],[14,4,0.895],[257,4,0.896],[931,4,0.898],[717,4,0.899],[527,4,0.9],[681,4,0.901],[269,4,0.902],[98,4,0.904],[61,4,0.905],[186,4,0.906],[227,4,0.907],[995,4,0.908],[422,4,0.91],[470,4,0.911],[872,4,0.912],[171,4,0.913],[329,4,0.914],[587,4,0.916],[883,4,0.917],[658,4,0.918],[674,4,0.919],[39,4,0.92],[729,4,0.922],[411,4,0.923],[273,4,0.924],[611,4,0.925],[308,4,0.927],[277,4,0.928],[860,4,0.929],[201,4,0.93],[627,4,0.931],[732,4,0.933],[355,4,0.934],[554,4,0.935],[698,4,0.936],[21,4,0.937],[664,4,0.939],[826,4,0.94],[347,4,0.941],[495,4,0.942],[859,4,0.943],[143,4,0.945],[624,4,0.946],[53,4,0.947],[263,4,0.948],[604,4,0.949],[81,4,0.951],[82,4,0.952],[648,4,0.953],[191,4,0.954],[922,4,0.955],[959,4,0.957],[239,4,0.958],[309,4,0.959],[708,4,0.96],[250,4,0.961],[120,4,0.963],[100,4,0.964],[19,4,0.965],[140,4,0.966],[449,4,0.967],[762,4,0.969],[813,4,0.97],[781,4,0.971],[702,4,0.972],[988,4,0.973],[319,4,0.975],[374,4,0.976],[67,4,0.977],[462,4,0.978],[584,4,0.98],[569,4,0.981],[535,4,0.982],[243,4,0.983],[173,4,0.984],[127,4,0.986],[517,4,0.987],[582,4,0.988],[594,4,0.989],[714,4,0.99],[975,4,0.992],[357,4,0.993],[105,4,0.994],[253,4,0.995],[317,4,0.996],[559,4,0.998],[441,4,0.999],[744,4,1]],"klondike-3":[[580,0,0],[976,0,0.001],[686,0,0.003],[926,0,0.004],[731,0,0.005],[634,0,0.007],[705,0,0.008],[885,0,0.01],[248,0,0.011],[855,0,0.012],[701,0,0.014],[865,0,0.015],[349,0,0.016],[147,0,0.018],[165,0,0.019],[264,0,0.02],[272,0,0.022],[229,0,0.023],[547,0,0.025],[247,0,0.026],[839,0,0.027],[448,0,0.029],[450,0,0.03],[840,0,0.031],[312,0,0.033],[304,0,0.034],[951,0,0.035],[429,0,0.037],[725,0,0.038],[915,0,0.04],[116,0,0.041],[790,0,0.042],[835,0,0.044],[908,0,0.045],[358,0,0.046],[56,0,0.048],[726,0,0.049],[256,0,0.05],[507,0,0.052],[125,0,0.053],[499,0,0.055],[638,0,0.056],[718,0,0.057],[444,0,0.059],[737,0,0.06],[270,0,0.061],[498,0,0.063],[49,0,0.064],[434,0,0.065],[890,0,0.067],[118,0,0.068],[912,0,0.07],[463,0,0.071],[433,0,0.072],[8,0,0.074],[956,0,0.075],[160,0,0.076],[492,0,0.078],[424,0,0.079],[221,0,0.08],[214,0,0.082],[487,0,0.083],[667,0,0.085],[707,0,0.086],[392,0,0.087],[151,0,0.089],[574,0,0.09],[608,0,0.091],[914,0,0.093],[361,0,0.094],[998,0,0.095],[595,0,0.097],[578,0,0.098],[40,0,0.1],[979,0,0.101],[68,0,0.102],[162,0,0.104],[435,0,0.105],[786,0,0.106],[352,0,0.108],[523,0,0.109],[401,0,0.111],[300,0,0.112],[954,0,0.113],[647,0,0.115],[941,0,0.116],[281,0,0.117],[830,0,0.119],[453,0,0.12],[788,0,0.121],[145,0,0.123],[12,0,0.124],[447,0,0.126],[869,0,0.127],[532,0,0.128],[771,0,0.13],[761,0,0.131],[905,0,0.132],[897,0,0.134],[804,0,0.135],[328,0,0.136],[432,0,0.138],[404,0,0.139],[646,0,0.141],[613,0,0.142],[533,0,0.143],[506,0,0.145],[684,0,0.146],[787,0,0.147],[565,0,0.149],[189,0,0.15],[287,0,0.151],[261,0,0.153],[501,0,0.154],[41,0,0.156],[822,0,0.157],[758,0,0.158],[808,0,0.16],[823,0,0.161],[801,0,0.162],[607,0,0.164],[856,0,0.165],[611,0,0.166],[184,0,0.168],[63,0,0.169],[572,0,0.171],[928,0,0.172],[747,0,0.173],[207,0,0.175],[342,0,0.176],[238,0,0.177],[475,0,0.179],[958,0,0.18],[306,0,0.181],[606,0,0.183],[112,0,0.184],[942,0,0.186],[537,0,0.187],[203,0,0.188],[528,0,0.19],[637,0,0.191],[576,0,0.192],[45,0,0.194],[880,0,0.195],[994,0,0.196],[479,0,0.198],[719,0,0.199],[1,1,0.201],[879,1,0.202],[500,1,0.203],[249,1,0.205],[691,1,0.206],[95,1,0.207],[379,1,0.209],[431,1,0.21],[356,1,0.211],[469,1,0.213],[440,1,0.214],[740,1,0.216],[307,1,0.217],[289,1,0.218],[777,1,0.22],[950,1,0.221],[211,1,0.222],[939,1,0.224],[20,1,0.225],[13,1,0.226],[524,1,0.228],[746,1,0.229],[235,1,0.231],[764,1,0.232],[703,1,0.233],[644,1,0.235],[870,1,0.236],[556,1,0.237],[217,1,0.239],[982,1,0.24],[200,1,0.241],[197,1,0.243],[773,1,0.244],[666,1,0.246],[741,1,0.247],[210,1,0.248],[793,1,0.25],[384,1,0.251],[852,1,0.252],[224,1,0.254],[347,1,0.255],[359,1,0.256],[332,1,0.258],[48,1,0.259],[156,1,0.261],[266,1,0.262],[816,1,0.263],[303,1,0.265],[59,1,0.266],[949,1,0.267],[119,1,0.269],[484,1,0.27],[423,1,0.271],[521,1,0.273],[760,1,0.274],[102,1,0.276],[417,1,0.277],[763,1,0.278],[15,1,0.28],[508,1,0.281],[930,1,0.282],[714,1,0.284],[948,1,0.285],[494,1,0.286],[36,1,0.288],[288,1,0.289],[600,1,0.291],[126,1,0.292],[84,1,0.293],[268,1,0.295],[778,1,0.296],[399,1,0.297],[618,1,0.299],[820,1,0.3],[884,1,0.302],[363,1,0.303],[468,1,0.304],[216,1,0.306],[992,1,0.307],[251,1,0.308],[676,1,0.31],[83,1,0.311],[895,1,0.312],[348,1,0.314],[672,1,0.315],[75,1,0.317],[159,1,0.318],[485,1,0.319],[6,1,0.321],[413,1,0.322],[130,1,0.323],[179,1,0.325],[381,1,0.326],[436,1,0.327],[275,1,0.329],[935,1,0.33],[293,1,0.332],[387,1,0.333],[673,1,0.334],[117,1,0.336],[934,1,0.337],[981,1,0.338],[371,1,0.34],[810,1,0.341],[454,1,0.342],[389,1,0.344],[625,1,0.345],[663,1,0.347],[133,1,0.348],[968,1,0.349],[163,1,0.351],[551,1,0.352],[290,1,0.353],[142,1,0.355],[853,1,0.356],[986,1,0.357],[549,1,0.359],[282,1,0.36],[230,1,0.362],[480,1,0.363],[980,1,0.364],[218,1,0.366],[592,1,0.367],[98,1,0.368],[298,1,0.37],[927,1,0.371],[544,1,0.372],[751,1,0.374],[753,1,0.375],[947,1,0.377],[520,1,0.378],[712,1,0.379],[7,1,0.381],[111,1,0.382],[93,1,0.383],[437,1,0.385],[888,1,0.386],[910,1,0.387],[993,1,0.389],[85,1,0.39],[923,1,0.392],[770,1,0.393],[66,1,0.394],[180,1,0.396],[323,1,0.397],[996,1,0.398],[722,1,0.4],[854,2,0.401],[609,2,0.402],[291,2,0.404],[901,2,0.405],[579,2,0.407],[812,2,0.408],[92,2,0.409],[426,2,0.411],[108,2,0.412],[220,2,0.413],[273,2,0.415],[938,2,0.416],[283,2,0.417],[692,2,0.419],[96,2,0.42],[258,2,0.422],[836,2,0.423],[675,2,0.424],[295,2,0.426],[689,2,0.427],[963,2,0.428],[373,2,0.43],[135,2,0.431],[727,2,0.432],[461,2,0.434],[864,2,0.435],[620,2,0.437],[876,2,0.438],[33,2,0.439],[372,2,0.441],[540,2,0.442],[271,2,0.443],[411,2,0.445],[917,2,0.446],[115,2,0.447],[313,2,0.449],[525,2,0.45],[944,2,0.452],[263,2,0.453],[388,2,0.454],[780,2,0.456],[316,2,0.457],[122,2,0.458],[988,2,0.46],[60,2,0.461],[486,2,0.462],[398,2,0.464],[137,2,0.465],[538,2,0.467],[31,2,0.468],[560,2,0.469],[847,2,0.471],[367,2,0.472],[683,2,0.473],[898,2,0.475],[362,2,0.476],[46,2,0.477],[409,2,0.479],[875,2,0.48],[519,2,0.482],[798,2,0.483],[977,2,0.484],[754,2,0.486],[693,2,0.487],[62,2,0.488],[368,2,0.49],[192,2,0.491],[809,2,0.492],[866,2,0.494],[824,2,0.495],[937,2,0.497],[700,2,0.498],[188,2,0.499],[325,2,0.501],[164,2,0.502],[716,2,0.503],[652,2,0.505],[873,2,0.506],[626,2,0.508],[759,2,0.509],[149,2,0.51],[717,2,0.512],[765,2,0.513],[529,2,0.514],[172,2,0.516],[794,2,0.517],[64,2,0.518],[365,2,0.52],[730,2,0.521],[621,2,0.523],[526,2,0.524],[340,2,0.525],[596,2,0.527],[79,2,0.528],[629,2,0.529],[931,2,0.531],[774,2,0.532],[320,2,0.533],[16,2,0.535],[343,2,0.536],[858,2,0.538],[805,2,0.539],[382,2,0.54],[603,2,0.542],[567,2,0.543],[682,2,0.544],[223,2,0.546],[795,2,0.547],[104,2,0.548],[274,2,0.55],[748,2,0.551],[802,2,0.553],[284,2,0.554],[407,2,0.555],[34,2,0.557],[999,2,0.558],[465,2,0.559],[653,2,0.561],[817,2,0.562],[232,2,0.563],[861,2,0.565],[745,2,0.566],[141,2,0.568],[310,2,0.569],[720,2,0.57],[73,2,0.572],[522,2,0.573],[892,2,0.574],[983,2,0.576],[632,2,0.577],[659,2,0.578],[418,2,0.58],[493,2,0.581],[190,2,0.583],[457,2,0.584],[971,2,0.585],[511,2,0.587],[231,2,0.588],[815,2,0.589],[635,2,0.591],[11,2,0.592],[554,2,0.593],[297,2,0.595],[961,2,0.596],[113,2,0.598],[123,2,0.599],[631,2,0.6],[732,3,0.602],[685,3,0.603],[483,3,0.604],[205,3,0.606],[419,3,0.607],[280,3,0.608],[796,3,0.61],[4,3,0.611],[736,3,0.613],[260,3,0.614],[443,3,0.615],[622,3,0.617],[871,3,0.618],[660,3,0.619],[623,3,0.621],[756,3,0.622],[615,3,0.623],[654,3,0.625],[315,3,0.626],[555,3,0.628],[539,3,0.629],[563,3,0.63],[505,3,0.632],[514,3,0.633],[984,3,0.634],[439,3,0.636],[109,3,0.637],[174,3,0.638],[186,3,0.64],[670,3,0.641],[610,3,0.643],[696,3,0.644],[491,3,0.645],[768,3,0.647],[94,3,0.648],[336,3,0.649],[168,3,0.651],[233,3,0.652],[510,3,0.653],[664,3,0.655],[863,3,0.656],[955,3,0.658],[403,3,0.659],[213,3,0.66],[640,3,0.662],[161,3,0.663],[369,3,0.664],[887,3,0.666],[997,3,0.667],[548,3,0.668],[960,3,0.67],[842,3,0.671],[476,3,0.673],[78,3,0.674],[91,3,0.675],[678,3,0.677],[329,3,0.678],[733,3,0.679],[309,3,0.681],[739,3,0.682],[21,3,0.683],[665,3,0.685],[831,3,0.686],[920,3,0.688],[515,3,0.689],[69,3,0.69],[100,3,0.692],[393,3,0.693],[598,3,0.694],[345,3,0.696],[624,3,0.697],[153,3,0.698],[883,3,0.7],[581,3,0.701],[405,3,0.703],[330,3,0.704],[222,3,0.705],[459,3,0.707],[259,3,0.708],[933,3,0.709],[972,3,0.711],[58,3,0.712],[257,3,0.714],[292,3,0.715],[989,3,0.716],[957,3,0.718],[762,3,0.719],[818,3,0.72],[237,3,0.722],[837,3,0.723],[42,3,0.724],[868,3,0.726],[593,3,0.727],[219,3,0.729],[940,3,0.73],[322,3,0.731],[28,3,0.733],[18,3,0.734],[416,3,0.735],[925,3,0.737],[619,3,0.738],[193,3,0.739],[415,3,0.741],[991,3,0.742],[294,3,0.744],[534,3,0.745],[386,3,0.746],[466,3,0.748],[570,3,0.749],[671,3,0.75],[541,3,0.752],[410,3,0.753],[886,3,0.754],[706,3,0.756],[881,3,0.757],[721,3,0.759],[985,3,0.76],[641,3,0.761],[140,3,0.763],[566,3,0.764],[170,3,0.765],[966,3,0.767],[14,3,0.768],[973,3,0.769],[81,3,0.771],[878,3,0.772],[364,3,0.774],[651,3,0.775],[43,3,0.776],[90,3,0.778],[470,3,0.779],[278,3,0.78],[699,3,0.782],[913,3,0.783],[509,3,0.784],[10,3,0.786],[355,3,0.787],[943,3,0.789],[110,3,0.79],[628,3,0.791],[144,3,0.793],[814,3,0.794],[571,3,0.795],[87,3,0.797],[395,3,0.798],[535,3,0.799],[308,3,0.801],[970,4,0.802],[132,4,0.804],[277,4,0.805],[158,4,0.806],[924,4,0.808],[74,4,0.809],[54,4,0.81],[338,4,0.812],[326,4,0.813],[107,4,0.814],[412,4,0.816],[828,4,0.817],[427,4,0.819],[452,4,0.82],[978,4,0.821],[697,4,0.823],[589,4,0.824],[279,4,0.825],[681,4,0.827],[559,4,0.828],[848,4,0.829],[334,4,0.831],[477,4,0.832],[202,4,0.834],[324,4,0.835],[37,4,0.836],[797,4,0.838],[959,4,0.839],[353,4,0.84],[562,4,0.842],[728,4,0.843],[245,4,0.844],[964,4,0.846],[269,4,0.847],[661,4,0.849],[698,4,0.85],[867,4,0.851],[967,4,0.853],[577,4,0.854],[166,4,0.855],[3,4,0.857],[341,4,0.858],[331,4,0.859],[136,4,0.861],[311,4,0.862],[390,4,0.864],[799,4,0.865],[244,4,0.866],[199,4,0.868],[472,4,0.869],[513,4,0.87],[198,4,0.872],[30,4,0.873],[708,4,0.874],[679,4,0.876],[767,4,0.877],[195,4,0.879],[314,4,0.88],[859,4,0.881],[44,4,0.883],[614,4,0.884],[575,4,0.885],[893,4,0.887],[201,4,0.888],[53,4,0.889],[594,4,0.891],[734,4,0.892],[512,4,0.894],[250,4,0.895],[370,4,0.896],[738,4,0.898],[155,4,0.899],[396,4,0.9],[285,4,0.902],[517,4,0.903],[775,4,0.905],[421,4,0.906],[872,4,0.907],[974,4,0.909],[909,4,0.91],[896,4,0.911],[946,4,0.913],[105,4,0.914],[187,4,0.915],[302,4,0.917],[821,4,0.918],[99,4,0.92],[715,4,0.921],[743,4,0.922],[143,4,0.924],[833,4,0.925],[674,4,0.926],[183,4,0.928],[51,4,0.929],[103,4,0.93],[173,4,0.932],[695,4,0.933],[128,4,0.935],[482,4,0.936],[811,4,0.937],[877,4,0.939],[860,4,0.94],[385,4,0.941],[561,4,0.943],[77,4,0.944],[414,4,0.945],[791,4,0.947],[518,4,0.948],[965,4,0.95],[843,4,0.951],[71,4,0.952],[657,4,0.954],[215,4,0.955],[568,4,0.956],[471,4,0.958],[394,4,0.959],[182,4,0.96],[531,4,0.962],[262,4,0.963],[449,4,0.965],[239,4,0.966],[225,4,0.967],[402,4,0.969],[299,4,0.97],[61,4,0.971],[446,4,0.973],[587,4,0.974],[243,4,0.975],[834,4,0.977],[545,4,0.978],[503,4,0.98],[451,4,0.981],[723,4,0.982],[380,4,0.984],[212,4,0.985],[350,4,0.986],[616,4,0.988],[127,4,0.989],[120,4,0.99],[241,4,0.992],[604,4,0.993],[227,4,0.995],[252,4,0.996],[995,4,0.997],[757,4,0.999],[553,4,1]],"spider-1":[[557,0,0],[580,0,0.002],[206,0,0.003],[290,0,0.005],[215,0,0.007],[384,0,0.008],[117,0,0.01],[176,0,0.012],[441,0,0.013],[544,0,0.015],[293,0,0.017],[488,0,0.018],[456,0,0.02],[150,0,0.022],[571,0,0.024],[250,0,0.025],[394,0,0.027],[314,0,0.029],[397,0,0.03],[229,0,0.032],[437,0,0.034],[440,0,0.035],[214,0,0.037],[193,0,0.039],[18,0,0.04],[246,0,0.042],[512,0,0.044],[205,0,0.045],[82,0,0.047],[367,0,0.049],[346,0,0.05],[40,0,0.052],[148,0,0.054],[339,0,0.055],[234,0,0.057],[419,0,0.059],[70,0,0.061],[95,0,0.062],[406,0,0.064],[318,0,0.066],[464,0,0.067],[386,0,0.069],[83,0,0.071],[172,0,0.072],[88,0,0.074],[131,0,0.076],[541,0,0.077],[294,0,0.079],[210,0,0.081],[237,0,0.082],[377,0,0.084],[309,0,0.086],[365,0,0.087],[373,0,0.089],[498,0,0.091],[258,0,0.092],[155,0,0.094],[585,0,0.096],[375,0,0.097],[232,0,0.099],[371,0,0.101],[223,0,0.103],[28,0,0.104],[119,0,0.106],[298,0,0.108],[113,0,0.109],[559,0,0.111],[331,0,0.113],[76,0,0.114],[425,0,0.116],[270,0,0.118],[322,0,0.119],[492,0,0.121],[187,0,0.123],[272,0,0.124],[158,0,0.126],[177,0,0.128],[462,0,0.129],[343,0,0.131],[355,0,0.133],[593,0,0.134],[175,0,0.136],[407,0,0.138],[600,0,0.139],[123,0,0.141],[261,0,0.143],[310,0,0.145],[564,0,0.146],[190,0,0.148],[44,0,0.15],[46,0,0.151],[342,0,0.153],[431,0,0.155],[277,0,0.156],[266,0,0.158],[369,0,0.16],[528,0,0.161],[23,0,0.163],[200,0,0.165],[422,0,0.166],[483,0,0.168],[594,0,0.17],[565,0,0.171],[543,0,0.173],[539,0,0.175],[288,0,0.176],[69,0,0.178],[132,0,0.18],[352,0,0.182],[191,0,0.183],[6,0,0.185],[453,0,0.187],[519,0,0.188],[474,0,0.19],[127,0,0.192],[17,0,0.193],[518,0,0.195],[409,0,0.197],[224,0,0.198],[350,0,0.2],[389,1,0.202],[264,1,0.203],[404,1,0.205],[466,1,0.207],[332,1,0.208],[248,1,0.21],[218,1,0.212],[455,1,0.213],[504,1,0.215],[359,1,0.217],[468,1,0.218],[278,1,0.22],[91,1,0.222],[30,1,0.224],[351,1,0.225],[523,1,0.227],[247,1,0.229],[368,1,0.23],[553,1,0.232],[90,1,0.234],[505,1,0.235],[490,1,0.237],[562,1,0.239],[569,1,0.24],[103,1,0.242],[297,1,0.244],[433,1,0.245],[61,1,0.247],[12,1,0.249],[45,1,0.25],[230,1,0.252],[139,1,0.254],[125,1,0.255],[217,1,0.257],[295,1,0.259],[98,1,0.261],[325,1,0.262],[202,1,0.264],[211,1,0.266],[22,1,0.267],[128,1,0.269],[171,1,0.271],[213,1,0.272],[315,1,0.274],[529,1,0.276],[112,1,0.277],[273,1,0.279],[345,1,0.281],[138,1,0.282],[4,1,0.284],[413,1,0.286],[122,1,0.287],[87,1,0.289],[238,1,0.291],[249,1,0.292],[391,1,0.294],[349,1,0.296],[364,1,0.297],[42,1,0.299],[403,1,0.301],[451,1,0.303],[354,1,0.304],[227,1,0.306],[530,1,0.308],[239,1,0.309],[465,1,0.311],[324,1,0.313],[494,1,0.314],[417,1,0.316],[59,1,0.318],[427,1,0.319],[546,1,0.321],[271,1,0.323],[327,1,0.324],[291,1,0.326],[344,1,0.328],[361,1,0.329],[587,1,0.331],[376,1,0.333],[478,1,0.334],[524,1,0.336],[499,1,0.338],[323,1,0.339],[540,1,0.341],[305,1,0.343],[326,1,0.345],[146,1,0.346],[579,1,0.348],[140,1,0.35],[393,1,0.351],[68,1,0.353],[563,1,0.355],[405,1,0.356],[54,1,0.358],[20,1,0.36],[521,1,0.361],[84,1,0.363],[164,1,0.365],[471,1,0.366],[244,1,0.368],[500,1,0.37],[145,1,0.371],[62,1,0.373],[159,1,0.375],[416,1,0.376],[195,1,0.378],[243,1,0.38],[442,1,0.382],[86,1,0.383],[434,1,0.385],[379,1,0.387],[29,1,0.388],[192,1,0.39],[522,1,0.392],[50,1,0.393],[219,1,0.395],[109,1,0.397],[174,1,0.398],[199,1,0.4],[196,2,0.402],[552,2,0.403],[382,2,0.405],[430,2,0.407],[484,2,0.408],[135,2,0.41],[9,2,0.412],[370,2,0.413],[161,2,0.415],[281,2,0.417],[107,2,0.418],[467,2,0.42],[92,2,0.422],[513,2,0.424],[360,2,0.425],[126,2,0.427],[387,2,0.429],[198,2,0.43],[188,2,0.432],[547,2,0.434],[108,2,0.435],[348,2,0.437],[473,2,0.439],[438,2,0.44],[586,2,0.442],[36,2,0.444],[136,2,0.445],[341,2,0.447],[240,2,0.449],[260,2,0.45],[257,2,0.452],[141,2,0.454],[448,2,0.455],[311,2,0.457],[388,2,0.459],[421,2,0.461],[197,2,0.462],[408,2,0.464],[53,2,0.466],[477,2,0.467],[439,2,0.469],[526,2,0.471],[556,2,0.472],[412,2,0.474],[37,2,0.476],[80,2,0.477],[535,2,0.479],[111,2,0.481],[99,2,0.482],[538,2,0.484],[55,2,0.486],[10,2,0.487],[245,2,0.489],[340,2,0.491],[189,2,0.492],[26,2,0.494],[220,2,0.496],[66,2,0.497],[510,2,0.499],[527,2,0.501],[287,2,0.503],[286,2,0.504],[3,2,0.506],[24,2,0.508],[516,2,0.509],[337,2,0.511],[426,2,0.513],[336,2,0.514],[115,2,0.516],[560,2,0.518],[275,2,0.519],[60,2,0.521],[178,2,0.523],[1,2,0.524],[124,2,0.526],[160,2,0.528],[599,2,0.529],[353,2,0.531],[334,2,0.533],[317,2,0.534],[144,2,0.536],[496,2,0.538],[469,2,0.539],[428,2,0.541],[58,2,0.543],[251,2,0.545],[43,2,0.546],[280,2,0.548],[534,2,0.55],[35,2,0.551],[533,2,0.553],[357,2,0.555],[578,2,0.556],[333,2,0.558],[395,2,0.56],[532,2,0.561],[495,2,0.563],[501,2,0.565],[424,2,0.566],[253,2,0.568],[444,2,0.57],[5,2,0.571],[173,2,0.573],[551,2,0.575],[47,2,0.576],[241,2,0.578],[110,2,0.58],[583,2,0.582],[289,2,0.583],[390,2,0.585],[169,2,0.587],[274,2,0.588],[568,2,0.59],[572,2,0.592],[39,2,0.593],[156,2,0.595],[452,2,0.597],[152,2,0.598],[142,2,0.6],[72,3,0.602],[89,3,0.603],[399,3,0.605],[153,3,0.607],[121,3,0.608],[460,3,0.61],[447,3,0.612],[242,3,0.613],[514,3,0.615],[561,3,0.617],[396,3,0.618],[381,3,0.62],[531,3,0.622],[116,3,0.624],[598,3,0.625],[34,3,0.627],[595,3,0.629],[308,3,0.63],[303,3,0.632],[449,3,0.634],[74,3,0.635],[454,3,0.637],[372,3,0.639],[503,3,0.64],[15,3,0.642],[256,3,0.644],[567,3,0.645],[479,3,0.647],[415,3,0.649],[458,3,0.65],[254,3,0.652],[201,3,0.654],[550,3,0.655],[93,3,0.657],[590,3,0.659],[137,3,0.661],[489,3,0.662],[149,3,0.664],[265,3,0.666],[102,3,0.667],[476,3,0.669],[575,3,0.671],[581,3,0.672],[429,3,0.674],[338,3,0.676],[57,3,0.677],[446,3,0.679],[154,3,0.681],[363,3,0.682],[209,3,0.684],[101,3,0.686],[134,3,0.687],[445,3,0.689],[358,3,0.691],[282,3,0.692],[185,3,0.694],[7,3,0.696],[194,3,0.697],[186,3,0.699],[596,3,0.701],[380,3,0.703],[591,3,0.704],[335,3,0.706],[296,3,0.708],[414,3,0.709],[207,3,0.711],[435,3,0.713],[549,3,0.714],[383,3,0.716],[443,3,0.718],[313,3,0.719],[231,3,0.721],[299,3,0.723],[48,3,0.724],[208,3,0.726],[301,3,0.728],[225,3,0.729],[73,3,0.731],[100,3,0.733],[319,3,0.734],[470,3,0.736],[63,3,0.738],[509,3,0.739],[32,3,0.741],[401,3,0.743],[16,3,0.745],[566,3,0.746],[329,3,0.748],[410,3,0.75],[252,3,0.751],[263,3,0.753],[2,3,0.755],[378,3,0.756],[588,3,0.758],[525,3,0.76],[276,3,0.761],[163,3,0.763],[79,3,0.765],[19,3,0.766],[120,3,0.768],[347,3,0.77],[511,3,0.771],[104,3,0.773],[589,3,0.775],[461,3,0.776],[487,3,0.778],[570,3,0.78],[491,3,0.782],[302,3,0.783],[41,3,0.785],[81,3,0.787],[212,3,0.788],[52,3,0.79],[398,3,0.792],[147,3,0.793],[582,3,0.795],[203,3,0.797],[548,3,0.798],[168,3,0.8],[118,4,0.802],[269,4,0.803],[374,4,0.805],[584,4,0.807],[162,4,0.808],[283,4,0.81],[306,4,0.812],[268,4,0.813],[85,4,0.815],[545,4,0.817],[554,4,0.818],[420,4,0.82],[411,4,0.822],[577,4,0.824],[508,4,0.825],[472,4,0.827],[330,4,0.829],[284,4,0.83],[184,4,0.832],[51,4,0.834],[285,4,0.835],[181,4,0.837],[222,4,0.839],[450,4,0.84],[106,4,0.842],[165,4,0.844],[77,4,0.845],[216,4,0.847],[204,4,0.849],[221,4,0.85],[493,4,0.852],[463,4,0.854],[576,4,0.855],[320,4,0.857],[300,4,0.859],[279,4,0.861],[482,4,0.862],[94,4,0.864],[497,4,0.866],[235,4,0.867],[542,4,0.869],[366,4,0.871],[502,4,0.872],[520,4,0.874],[418,4,0.876],[304,4,0.877],[362,4,0.879],[555,4,0.881],[65,4,0.882],[157,4,0.884],[78,4,0.886],[130,4,0.887],[402,4,0.889],[515,4,0.891],[33,4,0.892],[316,4,0.894],[307,4,0.896],[507,4,0.897],[400,4,0.899],[356,4,0.901],[392,4,0.903],[167,4,0.904],[255,4,0.906],[11,4,0.908],[459,4,0.909],[179,4,0.911],[31,4,0.913],[182,4,0.914],[475,4,0.916],[262,4,0.918],[328,4,0.919],[114,4,0.921],[597,4,0.923],[321,4,0.924],[56,4,0.926],[25,4,0.928],[485,4,0.929],[236,4,0.931],[64,4,0.933],[71,4,0.934],[67,4,0.936],[180,4,0.938],[292,4,0.939],[13,4,0.941],[536,4,0.943],[14,4,0.945],[96,4,0.946],[267,4,0.948],[105,4,0.95],[574,4,0.951],[481,4,0.953],[573,4,0.955],[592,4,0.956],[183,4,0.958],[423,4,0.96],[133,4,0.961],[457,4,0.963],[233,4,0.965],[97,4,0.966],[143,4,0.968],[436,4,0.97],[385,4,0.971],[151,4,0.973],[75,4,0.975],[228,4,0.976],[49,4,0.978],[170,4,0.98],[27,4,0.982],[166,4,0.983],[226,4,0.985],[432,4,0.987],[558,4,0.988],[259,4,0.99],[129,4,0.992],[38,4,0.993],[312,4,0.995],[21,4,0.997],[537,4,0.998],[486,4,1]],"spider-2":[[193,0,0],[223,0,0.002],[493,0,0.004],[360,0,0.007],[266,0,0.009],[80,0,0.011],[89,0,0.013],[229,0,0.015],[187,0,0.018],[278,0,0.02],[205,0,0.022],[172,0,0.024],[310,0,0.027],[294,0,0.029],[343,0,0.031],[422,0,0.033],[314,0,0.035],[146,0,0.038],[76,0,0.04],[261,0,0.042],[444,0,0.044],[136,0,0.046],[382,0,0.049],[226,0,0.051],[496,0,0.053],[6,0,0.055],[364,0,0.058],[330,0,0.06],[113,0,0.062],[334,0,0.064],[471,0,0.066],[121,0,0.069],[218,0,0.071],[451,0,0.073],[270,0,0.075],[438,0,0.077],[190,0,0.08],[373,0,0.082],[403,0,0.084],[87,0,0.086],[396,0,0.088],[242,0,0.091],[350,0,0.093],[322,0,0.095],[132,0,0.097],[272,0,0.1],[369,0,0.102],[246,0,0.104],[161,0,0.106],[419,0,0.108],[116,0,0.111],[285,0,0.113],[150,0,0.115],[288,0,0.117],[169,0,0.119],[384,0,0.122],[468,0,0.124],[445,0,0.126],[117,0,0.128],[431,0,0.131],[391,0,0.133],[379,0,0.135],[456,0,0.137],[332,0,0.139],[267,0,0.142],[480,0,0.144],[361,0,0.146],[412,0,0.148],[13,0,0.15],[355,0,0.153],[111,0,0.155],[230,0,0.157],[83,0,0.159],[219,0,0.162],[271,0,0.164],[413,0,0.166],[287,0,0.168],[424,0,0.17],[488,0,0.173],[479,0,0.175],[258,0,0.177],[409,0,0.179],[217,0,0.181],[291,0,0.184],[433,0,0.186],[19,0,0.188],[62,0,0.19],[181,0,0.192],[326,0,0.195],[232,0,0.197],[264,0,0.199],[477,1,0.201],[293,1,0.204],[191,1,0.206],[356,1,0.208],[86,1,0.21],[298,1,0.212],[478,1,0.215],[91,1,0.217],[59,1,0.219],[176,1,0.221],[123,1,0.223],[300,1,0.226],[23,1,0.228],[414,1,0.23],[376,1,0.232],[152,1,0.235],[482,1,0.237],[238,1,0.239],[179,1,0.241],[75,1,0.243],[437,1,0.246],[15,1,0.248],[196,1,0.25],[115,1,0.252],[342,1,0.254],[461,1,0.257],[213,1,0.259],[425,1,0.261],[139,1,0.263],[153,1,0.265],[29,1,0.268],[211,1,0.27],[255,1,0.272],[354,1,0.274],[257,1,0.277],[325,1,0.279],[286,1,0.281],[195,1,0.283],[407,1,0.285],[421,1,0.288],[108,1,0.29],[224,1,0.292],[240,1,0.294],[362,1,0.296],[40,1,0.299],[192,1,0.301],[263,1,0.303],[199,1,0.305],[265,1,0.308],[386,1,0.31],[484,1,0.312],[231,1,0.314],[319,1,0.316],[216,1,0.319],[336,1,0.321],[397,1,0.323],[20,1,0.325],[110,1,0.327],[392,1,0.33],[99,1,0.332],[10,1,0.334],[435,1,0.336],[327,1,0.338],[442,1,0.341],[154,1,0.343],[441,1,0.345],[144,1,0.347],[331,1,0.35],[481,1,0.352],[377,1,0.354],[156,1,0.356],[71,1,0.358],[359,1,0.361],[446,1,0.363],[440,1,0.365],[227,1,0.367],[125,1,0.369],[189,1,0.372],[303,1,0.374],[222,1,0.376],[90,1,0.378],[490,1,0.381],[42,1,0.383],[483,1,0.385],[57,1,0.387],[430,1,0.389],[400,1,0.392],[277,1,0.394],[215,1,0.396],[345,1,0.398],[60,1,0.4],[469,2,0.403],[383,2,0.405],[167,2,0.407],[54,2,0.409],[348,2,0.412],[375,2,0.414],[39,2,0.416],[313,2,0.418],[274,2,0.42],[394,2,0.423],[492,2,0.425],[395,2,0.427],[454,2,0.429],[476,2,0.431],[346,2,0.434],[295,2,0.436],[352,2,0.438],[18,2,0.44],[166,2,0.442],[95,2,0.445],[367,2,0.447],[251,2,0.449],[148,2,0.451],[207,2,0.454],[337,2,0.456],[415,2,0.458],[495,2,0.46],[131,2,0.462],[308,2,0.465],[280,2,0.467],[465,2,0.469],[339,2,0.471],[221,2,0.473],[122,2,0.476],[500,2,0.478],[324,2,0.48],[317,2,0.482],[315,2,0.485],[134,2,0.487],[290,2,0.489],[197,2,0.491],[126,2,0.493],[249,2,0.496],[347,2,0.498],[4,2,0.5],[381,2,0.502],[22,2,0.504],[143,2,0.507],[109,2,0.509],[43,2,0.511],[53,2,0.513],[247,2,0.515],[98,2,0.518],[311,2,0.52],[284,2,0.522],[341,2,0.524],[180,2,0.527],[279,2,0.529],[467,2,0.531],[155,2,0.533],[275,2,0.535],[175,2,0.538],[370,2,0.54],[420,2,0.542],[33,2,0.544],[318,2,0.546],[244,2,0.549],[427,2,0.551],[30,2,0.553],[112,2,0.555],[404,2,0.558],[164,2,0.56],[388,2,0.562],[88,2,0.564],[173,2,0.566],[466,2,0.569],[462,2,0.571],[209,2,0.573],[162,2,0.575],[49,2,0.577],[498,2,0.58],[105,2,0.582],[340,2,0.584],[210,2,0.586],[202,2,0.588],[28,2,0.591],[201,2,0.593],[177,2,0.595],[5,2,0.597],[390,2,0.6],[448,3,0.602],[434,3,0.604],[147,3,0.606],[171,3,0.608],[416,3,0.611],[159,3,0.613],[374,3,0.615],[24,3,0.617],[141,3,0.619],[365,3,0.622],[460,3,0.624],[51,3,0.626],[46,3,0.628],[470,3,0.631],[82,3,0.633],[323,3,0.635],[104,3,0.637],[94,3,0.639],[429,3,0.642],[349,3,0.644],[81,3,0.646],[309,3,0.648],[234,3,0.65],[188,3,0.653],[304,3,0.655],[387,3,0.657],[241,3,0.659],[491,3,0.662],[245,3,0.664],[44,3,0.666],[74,3,0.668],[65,3,0.67],[432,3,0.673],[52,3,0.675],[106,3,0.677],[428,3,0.679],[299,3,0.681],[17,3,0.684],[464,3,0.686],[250,3,0.688],[45,3,0.69],[47,3,0.692],[457,3,0.695],[351,3,0.697],[358,3,0.699],[276,3,0.701],[2,3,0.704],[96,3,0.706],[474,3,0.708],[393,3,0.71],[268,3,0.712],[67,3,0.715],[142,3,0.717],[206,3,0.719],[184,3,0.721],[418,3,0.723],[302,3,0.726],[426,3,0.728],[138,3,0.73],[64,3,0.732],[32,3,0.735],[100,3,0.737],[333,3,0.739],[38,3,0.741],[35,3,0.743],[273,3,0.746],[41,3,0.748],[84,3,0.75],[12,3,0.752],[137,3,0.754],[93,3,0.757],[297,3,0.759],[389,3,0.761],[31,3,0.763],[254,3,0.765],[119,3,0.768],[405,3,0.77],[243,3,0.772],[380,3,0.774],[366,3,0.777],[120,3,0.779],[316,3,0.781],[260,3,0.783],[410,3,0.785],[239,3,0.788],[1,3,0.79],[61,3,0.792],[452,3,0.794],[453,3,0.796],[50,3,0.799],[203,3,0.801],[92,4,0.803],[401,4,0.805],[133,4,0.808],[408,4,0.81],[77,4,0.812],[228,4,0.814],[107,4,0.816],[368,4,0.819],[450,4,0.821],[73,4,0.823],[237,4,0.825],[127,4,0.827],[66,4,0.83],[357,4,0.832],[475,4,0.834],[9,4,0.836],[378,4,0.838],[186,4,0.841],[494,4,0.843],[233,4,0.845],[281,4,0.847],[458,4,0.85],[372,4,0.852],[399,4,0.854],[34,4,0.856],[14,4,0.858],[114,4,0.861],[185,4,0.863],[459,4,0.865],[37,4,0.867],[252,4,0.869],[145,4,0.872],[236,4,0.874],[225,4,0.876],[118,4,0.878],[48,4,0.881],[124,4,0.883],[335,4,0.885],[208,4,0.887],[455,4,0.889],[97,4,0.892],[473,4,0.894],[439,4,0.896],[447,4,0.898],[449,4,0.9],[497,4,0.903],[3,4,0.905],[398,4,0.907],[248,4,0.909],[485,4,0.912],[306,4,0.914],[305,4,0.916],[269,4,0.918],[406,4,0.92],[79,4,0.923],[289,4,0.925],[69,4,0.927],[487,4,0.929],[163,4,0.931],[344,4,0.934],[253,4,0.936],[85,4,0.938],[129,4,0.94],[436,4,0.942],[102,4,0.945],[55,4,0.947],[283,4,0.949],[11,4,0.951],[183,4,0.954],[353,4,0.956],[174,4,0.958],[72,4,0.96],[204,4,0.962],[443,4,0.965],[198,4,0.967],[16,4,0.969],[103,4,0.971],[256,4,0.973],[26,4,0.976],[135,4,0.978],[292,4,0.98],[21,4,0.982],[296,4,0.985],[165,4,0.987],[411,4,0.989],[149,4,0.991],[194,4,0.993],[25,4,0.996],[212,4,0.998],[262,4,1]],"spider-4":[[556,0,0],[475,0,0.007],[431,0,0.013],[388,0,0.02],[66,0,0.027],[179,0,0.034],[277,0,0.04],[505,0,0.047],[143,0,0.054],[124,0,0.06],[8,0,0.067],[471,0,0.074],[105,0,0.081],[113,0,0.087],[418,0,0.094],[213,0,0.101],[512,0,0.107],[17,0,0.114],[299,0,0.121],[544,0,0.128],[38,0,0.134],[409,0,0.141],[560,0,0.148],[356,0,0.154],[13,0,0.161],[26,0,0.168],[230,0,0.174],[357,0,0.181],[102,0,0.188],[502,0,0.195],[156,1,0.201],[374,1,0.208],[257,1,0.215],[48,1,0.221],[490,1,0.228],[481,1,0.235],[359,1,0.242],[158,1,0.248],[270,1,0.255],[493,1,0.262],[576,1,0.268],[172,1,0.275],[19,1,0.282],[375,1,0.289],[517,1,0.295],[162,1,0.302],[347,1,0.309],[446,1,0.315],[334,1,0.322],[529,1,0.329],[96,1,0.336],[310,1,0.342],[177,1,0.349],[115,1,0.356],[226,1,0.362],[452,1,0.369],[552,1,0.376],[405,1,0.383],[29,1,0.389],[324,1,0.396],[258,2,0.403],[167,2,0.409],[430,2,0.416],[266,2,0.423],[98,2,0.43],[509,2,0.436],[497,2,0.443],[457,2,0.45],[293,2,0.456],[448,2,0.463],[296,2,0.47],[259,2,0.477],[47,2,0.483],[246,2,0.49],[267,2,0.497],[23,2,0.503],[214,2,0.51],[575,2,0.517],[447,2,0.523],[202,2,0.53],[271,2,0.537],[297,2,0.544],[155,2,0.55],[316,2,0.557],[465,2,0.564],[159,2,0.57],[594,2,0.577],[391,2,0.584],[40,2,0.591],[381,2,0.597],[399,3,0.604],[321,3,0.611],[131,3,0.617],[380,3,0.624],[469,3,0.631],[169,3,0.638],[77,3,0.644],[78,3,0.651],[116,3,0.658],[474,3,0.664],[260,3,0.671],[193,3,0.678],[459,3,0.685],[330,3,0.691],[146,3,0.698],[71,3,0.705],[114,3,0.711],[379,3,0.718],[88,3,0.725],[390,3,0.732],[180,3,0.738],[37,3,0.745],[248,3,0.752],[595,3,0.758],[103,3,0.765],[574,3,0.772],[404,3,0.779],[41,3,0.785],[585,3,0.792],[222,3,0.799],[394,4,0.805],[307,4,0.812],[255,4,0.819],[467,4,0.826],[112,4,0.832],[433,4,0.839],[192,4,0.846],[92,4,0.852],[261,4,0.859],[500,4,0.866],[427,4,0.872],[539,4,0.879],[121,4,0.886],[355,4,0.893],[122,4,0.899],[288,4,0.906],[527,4,0.913],[241,4,0.919],[6,4,0.926],[43,4,0.933],[227,4,0.94],[65,4,0.946],[410,4,0.953],[262,4,0.96],[79,4,0.966],[514,4,0.973],[331,4,0.98],[368,4,0.987],[268,4,0.993],[58,4,1]]};
+
+{
+const $ = (id) => document.getElementById(id);
+const NAMES = { 'klondike-1': 'Klondike, draw one', 'klondike-3': 'Klondike, draw three', 'spider-1': 'Spider, one suit', 'spider-2': 'Spider, two suits', 'spider-4': 'Spider, four suits' };
+const TIERS = ['Easy', 'Medium', 'Tricky', 'Hard', 'Expert'];
+const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+// \uFE0E tvingar textvisning så att ♥/♦ inte blir färgade emojis på mobil
+const SUITS = ['♠', '♥', '♦', '♣'].map((s) => s + '\uFE0E');
+const SUIT_NAMES = ['spades', 'hearts', 'diamonds', 'clubs'];
+const RANK_NAMES = ['ace', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'jack', 'queen', 'king'];
+
+// nivådata: {variant: [[seed, tier, pct], ...]} -> format som Progression väntar sig
+const levels = { tiers: TIERS, variants: {} };
+for (const [id, arr] of Object.entries(LEVELS)) levels.variants[id] = { deals: arr.map(([seed, tier, pct]) => ({ seed, tier, pct })) };
+
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem('patiens') || '{}'); } catch (e) {}
+const prog = new Progression(levels, saved.prog || {});
+let G, variant, pick, state, hist = [], moves = 0, lastTap = null, finished = false;
+let flash = null, hint = null; // flash = senast flyttade kort (blinkar), hint = tips som visas
+let stopWin = () => {}; // stoppar en pågående vinstanimation
+let drag = null, dragEndAt = 0, lastW = 0, lastH = 0;
+let unlockAll = !!saved.all;
+// tid: elapsed = sparad tid i ms, tStart = när klockan startade (null = står still)
+let elapsed = 0, tStart = null;
+const clockMs = () => elapsed + (tStart ? Date.now() - tStart : 0);
+function startClock() { if (!tStart && !finished) tStart = Date.now(); }
+function stopClock() { if (tStart) { elapsed += Date.now() - tStart; tStart = null; } }
+function showClock() { const t = Math.floor(clockMs() / 1000); $('clock').textContent = `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; }
+// poäng räknas fram ur ställningen, så de följer med när man ångrar
+function score() {
+  const down = state.down.reduce((a, b) => a + b, 0);
+  if (G === K) return state.foundation.reduce((a, b) => a + b, 0) * 10 + (21 - down) * 5;
+  return state.completed * 100 + (44 - down) * 5;
+}
+
+function save() {
+  try { localStorage.setItem('patiens', JSON.stringify({ prog: prog.toJSON(), all: unlockAll, variant, pick, state, hist: hist.slice(-200), moves, elapsed: clockMs() })); } catch (e) {}
+}
+
+function engineFor(v) { return v.startsWith('spider') ? S : K; }
+
+function newDeal(v) {
+  variant = v; G = engineFor(v);
+  pick = prog.next(v);
+  state = v === 'klondike-1' ? K.deal(pick.seed, 1) : v === 'klondike-3' ? K.deal(pick.seed, 3) : S.deal(pick.seed, +v.split('-')[1]);
+  stopWin();
+  hist = []; moves = 0; finished = false; lastTap = null; flash = null; hint = null;
+  elapsed = 0; tStart = null; showClock();
+  render(); save();
+}
+
+// anim: true = korten glider från sin gamla plats (tryck, leken),
+// en färdig Map = gamla platser som anroparen redan har räknat fram, false = ingen animation (drag)
+function doMove(m, anim = true) {
+  const before = state;
+  const from = anim instanceof Map ? anim : anim ? rects() : null;
+  hist.push(state); state = G.apply(state, m); moves++; startClock();
+  flash = landing(m, before); hint = null;
+  render(); save();
+  if (from) fly(m, before, from);
+  if (G.won(state)) setTimeout(win, 300);
+}
+
+// ---- animation -----------------------------------------------------------
+// Varje kort på bordet har data-p med sin plats: t<hög>:<index>, w:<index i leken>, f<färg>.
+// Före ett drag sparas korten skärmpositioner. Efter omritningen flyttas de nya korten
+// tillbaka till sin gamla position och glider sedan till sin nya plats (FLIP).
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+function rects() {
+  const r = new Map();
+  for (const e of $('board').querySelectorAll('[data-p]')) r.set(e.dataset.p, e.getBoundingClientRect());
+  const st = $('board').querySelector('.stock');
+  if (st) r.set('stock', st.getBoundingClientRect());
+  return r;
+}
+
+// vilka platser flyttas varifrån vart i draget m (räknat på ställningen före draget)
+function pairs(m, b) {
+  const p = [];
+  const tabRun = (f, i, t) => { const n = b.tableau[t].length; for (let j = i; j < b.tableau[f].length; j++) p.push([`t${f}:${j}`, `t${t}:${n + j - i}`]); };
+  const wTop = () => `w:${b.waste.length - 1}`;
+  switch (m.type) {
+    case 't2t': tabRun(m.from, m.index, m.to); break;
+    case 'move': tabRun(m.from, m.index, m.to); break;
+    case 'w2t': p.push([wTop(), `t${m.to}:${b.tableau[m.to].length}`]); break;
+    case 'w2f': p.push([wTop(), `f${suitOf(b.waste.at(-1))}`]); break;
+    case 't2f': { const c = b.tableau[m.from]; p.push([`t${m.from}:${c.length - 1}`, `f${suitOf(c.at(-1))}`]); break; }
+    case 'f2t': p.push([`f${m.suit}`, `t${m.to}:${b.tableau[m.to].length}`]); break;
+    case 'draw': for (let j = b.waste.length; j < state.waste.length; j++) p.push(['stock', `w:${j}`]); break;
+    case 'deal': for (let i = 0; i < 10; i++) p.push(['stock', `t${i}:${b.tableau[i].length}`]); break;
+  }
+  return p;
+}
+
+function fly(m, b, from) {
+  const board = $('board');
+  pairs(m, b).forEach(([src, dst], j) => {
+    const s = from.get(src), el = board.querySelector(`[data-p="${dst}"]`);
+    if (!s || !el) return; // t.ex. en färdig svit i Spindel som plockats bort
+    // "minska rörelse" i systemet: ingen förflyttning, bara en kort toning
+    if (reduceMotion.matches) { el.animate([{ opacity: 0.25 }, { opacity: 1 }], { duration: 140, easing: 'ease-out' }); return; }
+    const d = el.getBoundingClientRect();
+    const dx = s.left - d.left, dy = s.top - d.top;
+    if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+    const dist = Math.hypot(dx, dy);
+    const dur = Math.min(260, 140 + dist * 0.25);
+    el.style.zIndex = 60 + j;
+    const a = el.animate(
+      [{ transform: `translate(${dx}px, ${dy}px) scale(1.06)`, boxShadow: '0 10px 22px rgba(0,0,0,.45)' },
+       { transform: 'translate(0, 0) scale(1)', boxShadow: '0 1px 2px rgba(0,0,0,.4)' }],
+      { duration: dur, delay: m.type === 'deal' ? j * 35 : 0, easing: 'cubic-bezier(.2,.75,.25,1)', fill: 'backwards' });
+    a.onfinish = a.oncancel = () => { el.style.zIndex = ''; };
+  });
+}
+
+// var hamnar det flyttade kortet? (för blink och för "tryck igen")
+function landing(m, b) {
+  if (m.type === 'w2f') return { kind: 'found', suit: suitOf(b.waste.at(-1)) };
+  if (m.type === 't2f') return { kind: 'found', suit: suitOf(b.tableau[m.from].at(-1)) };
+  if (m.type === 't2t' || m.type === 'move' || m.type === 'w2t' || m.type === 'f2t') return { kind: 'tab', col: m.to, idx: b.tableau[m.to].length };
+  return null;
+}
+
+function undo() {
+  if (!hist.length || finished) return;
+  state = hist.pop(); moves--; lastTap = null; flash = null; hint = null;
+  render(); save();
+}
+
+function undoAll() {
+  if (!hist.length || finished) return;
+  state = hist[0]; hist = []; moves = 0; lastTap = null; flash = null; hint = null;
+  render(); save(); toast('Every move undone.');
+}
+
+function win() {
+  if (finished) return;
+  finished = true; stopClock();
+  const before = prog.unlocked();
+  prog.record(variant, pick.seed, true);
+  const opened = prog.unlocked().filter((x) => !before.includes(x));
+  save(); render();
+  stopWin = celebrate();
+  // vinstrutan kommer när korten har hunnit studsa en stund (direkt vid "minska rörelse")
+  setTimeout(() => showWin(opened), reduceMotion.matches ? 0 : 1600);
+}
+
+function showWin(opened) {
+  if (!finished || document.querySelector('.win')) return; // spelaren har redan gått vidare
+  const el = document.createElement('div');
+  el.className = 'win';
+  el.innerHTML = `<div><h2>You won!</h2><p>${moves} moves in ${$('clock').textContent}, ${score()} points. Your level in ${NAMES[variant]} is now <b>${prog.tierName(variant)}</b>.${opened.length ? '<br>Unlocked: ' + opened.map((x) => NAMES[x]).join(', ') + '!' : ''}</p><button class="primary" id="nextBtn">Next deal</button></div>`;
+  document.body.append(el);
+  $('nextBtn').onclick = () => { el.remove(); fillVariants(); newDeal(variant); };
+  $('nextBtn').focus();
+}
+
+// ---- vinstanimation ------------------------------------------------------
+// Korten hoppar ut ett i taget från grundhögarna (i Spindel från bordets överkant),
+// faller med tyngdkraft och studsar mot skärmens underkant tills de lämnat skärmen.
+// De drar ett kort spår av svagare kopior efter sig. Ritas på en canvas ovanpå bordet.
+// Returnerar en funktion som stoppar animationen.
+function celebrate() {
+  if (reduceMotion.matches) return () => {};
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const cv = document.createElement('canvas');
+  cv.className = 'confetti';
+  const W = innerWidth, H = innerHeight;
+  cv.width = W * dpr; cv.height = H * dpr;
+  document.body.append(cv);
+  const ctx = cv.getContext('2d');
+  ctx.scale(dpr, dpr);
+
+  const board = $('board');
+  const cw = parseFloat(board.style.getPropertyValue('--cw')) || 48;
+  const ch = Math.round(cw * 1.4);
+
+  // ett kortansikte ritas en gång per kort och återanvänds varje bildruta
+  const faces = new Map();
+  const face = (c) => {
+    if (faces.has(c)) return faces.get(c);
+    const f = document.createElement('canvas');
+    f.width = cw * dpr; f.height = ch * dpr;
+    const g = f.getContext('2d'); g.scale(dpr, dpr);
+    const r = rankOf(c), s = suitOf(c), col = s === 1 || s === 2 ? '#d1121b' : '#111114';
+    g.fillStyle = '#fff'; g.strokeStyle = 'rgba(0,0,0,.5)'; g.lineWidth = 1;
+    g.beginPath(); g.roundRect(0.5, 0.5, cw - 1, ch - 1, cw * 0.1); g.fill(); g.stroke();
+    g.fillStyle = col; g.textBaseline = 'top';
+    g.font = `700 ${cw * 0.42}px "Barlow Condensed","Arial Narrow",system-ui,sans-serif`;
+    g.fillText(RANKS[r], cw * 0.07, cw * 0.05);
+    const sym = SUITS[s];
+    g.font = `${cw * 0.3}px "Segoe UI Symbol","Apple Symbols","DejaVu Sans",system-ui,sans-serif`;
+    g.textAlign = 'right'; g.fillText(sym, cw * 0.93, cw * 0.08); g.textAlign = 'left';
+    g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+    g.font = `${cw * 0.62}px "Segoe UI Symbol","Apple Symbols","DejaVu Sans",system-ui,sans-serif`;
+    g.fillText(sym, cw / 2, ch * 0.88);
+    faces.set(c, f);
+    return f;
+  };
+
+  // var korten startar: grundhögarna i Klondike, annars utspritt över bordets topp
+  const starts = [];
+  const fnd = [...board.querySelectorAll('[data-p^="f"]')].map((e) => e.getBoundingClientRect());
+  if (fnd.length) {
+    for (let r = 12; r >= 0; r--) for (let s = 0; s < 4; s++) { const b = fnd[s] ?? fnd[0]; starts.push({ c: s * 13 + r, x: b.left, y: b.top }); }
+  } else {
+    const b = board.getBoundingClientRect();
+    for (let r = 12; r >= 0; r--) for (let s = 0; s < 8; s++) {
+      const x = b.left + ((s + 0.5) / 8) * b.width - cw / 2;
+      starts.push({ c: (s % 4) * 13 + r, x, y: Math.max(8, b.top) });
+    }
+  }
+
+  const live = [];
+  let next = 0, last = performance.now(), born = last, raf = 0, stopped = false;
+  const gap = Math.max(28, 2600 / starts.length); // ms mellan varje kort
+  const floor = H - ch;
+  const tick = (now) => {
+    if (stopped) return;
+    const dt = Math.min(2.5, (now - last) / 16.7); last = now;
+    while (next < starts.length && now - born >= next * gap) {
+      const s = starts[next++];
+      const dir = Math.random() < 0.5 ? -1 : 1;
+      live.push({ ...s, img: face(s.c), vx: dir * (1.6 + Math.random() * 4), vy: -(2 + Math.random() * 7), rot: 0, vr: dir * (Math.random() * 0.05), trail: [] });
+    }
+    ctx.clearRect(0, 0, W, H);
+    const draw = (x, y, rot, img, alpha, shadow) => {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(x + cw / 2, y + ch / 2); ctx.rotate(rot);
+      if (shadow) { ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2; }
+      ctx.drawImage(img, -cw / 2, -ch / 2, cw, ch);
+      ctx.restore();
+    };
+    for (let i = live.length - 1; i >= 0; i--) {
+      const p = live[i];
+      p.vy += 0.45 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
+      if (p.y > floor) { p.y = floor; p.vy *= -0.72; p.vr *= 0.8; if (Math.abs(p.vy) < 1.5) p.vy = -(3 + Math.random() * 3); }
+      if (p.x < -cw * 1.5 || p.x > W + cw * 0.5) { live.splice(i, 1); continue; }
+      p.trail.push([p.x, p.y, p.rot]);
+      if (p.trail.length > 6) p.trail.shift();
+      p.trail.forEach(([x, y, r], j) => draw(x, y, r, p.img, 0.08 + j * 0.06, false));
+      draw(p.x, p.y, p.rot, p.img, 1, true);
+    }
+    if ((next < starts.length || live.length) && now - born < 14000) raf = requestAnimationFrame(tick);
+    else stop();
+  };
+  const stop = () => {
+    if (stopped) return;
+    stopped = true; cancelAnimationFrame(raf);
+    cv.classList.add('out');
+    setTimeout(() => cv.remove(), 400);
+  };
+  raf = requestAnimationFrame(tick);
+  return stop;
+}
+
+// ---- tryck-logik ---------------------------------------------------------
+function candidates(src) {
+  // alla lagliga drag som flyttar just det tryckta kortet, i prioritetsordning
+  const all = G.legalMoves(state).filter((m) => {
+    if (src.kind === 'waste') return m.type === 'w2f' || m.type === 'w2t';
+    if (src.kind === 'found') return m.type === 'f2t' && m.suit === src.suit;
+    if (G === K) return (m.type === 't2f' && m.from === src.col && src.idx === state.tableau[src.col].length - 1) || (m.type === 't2t' && m.from === src.col && m.index === src.idx);
+    return m.type === 'move' && m.from === src.col && m.index === src.idx;
+  });
+  const score = (m) => {
+    if (m.type === 'w2f' || m.type === 't2f') return 100;
+    const to = state.tableau[m.to];
+    if (!to.length) return (src.kind === 'tab' && src.idx === 0) ? -1 : 10; // flytta inte en hel hög till en tom hög
+    if (G === S) {
+      const c = state.tableau[src.col][src.idx];
+      return suitOf(to.at(-1)) === suitOf(c) ? 60 : 40;
+    }
+    return 50;
+  };
+  return all.filter((m) => score(m) >= 0).sort((a, b) => score(b) - score(a));
+}
+const suitOf = (c) => Math.floor(c / 13) % 4;
+const rankOf = (c) => c % 13;
+
+function shake(el) { el.classList.remove('no'); void el.offsetWidth; el.classList.add('no'); }
+
+function tap(src, el) {
+  if (finished) return;
+  const list = candidates(src);
+  if (!list.length) { shake(el); return; }
+  // tryck på samma kort igen direkt efter ett drag: ångra och prova nästa mål
+  if (lastTap && lastTap.key === JSON.stringify(src) && hist.length) {
+    // korten ligger på bordet där förra försöket lade dem: låt dem glida därifrån
+    const now = rects(), L = JSON.parse(lastTap.key);
+    state = hist.pop(); moves--;
+    const again = candidates(lastTap.src);
+    const i = (lastTap.i + 1) % again.length;
+    src = lastTap.src;
+    const from = new Map();
+    if (src.kind === 'waste') from.set(`w:${state.waste.length - 1}`, now.get(`t${L.col}:${L.idx}`));
+    else if (src.kind === 'found') from.set(`f${src.suit}`, now.get(`t${L.col}:${L.idx}`));
+    else for (let j = src.idx; j < state.tableau[src.col].length; j++) from.set(`t${src.col}:${j}`, now.get(`t${L.col}:${L.idx + j - src.idx}`));
+    doMove(again[i], from);
+    lastTap = flash && flash.kind === 'tab' ? { src, i, key: JSON.stringify(flash) } : null;
+    return;
+  }
+  doMove(list[0]);
+  lastTap = list.length > 1 && flash && flash.kind === 'tab' ? { src, i: 0, key: JSON.stringify(flash) } : null;
+}
+
+function tapStock() {
+  if (finished) return;
+  lastTap = null;
+  if (G === K) { if (state.stock.length || state.waste.length) doMove({ type: 'draw' }); return; }
+  if (!state.stock.length) return toast('The stock is empty.');
+  if (!S.canDeal(state)) return toast('Fill every empty pile before you deal new cards.');
+  doMove({ type: 'deal' });
+}
+
+function autoFound() {
+  if (G !== K || finished) return;
+  let n = 0;
+  for (;;) {
+    const m = K.legalMoves(state).find((x) => x.type === 'w2f' || x.type === 't2f');
+    if (!m) break;
+    hist.push(state); state = K.apply(state, m); moves++; n++;
+  }
+  lastTap = null; flash = null; hint = null;
+  if (!n) toast('No cards can go up right now.');
+  render(); save();
+  if (K.won(state)) setTimeout(win, 250);
+}
+
+// ---- tips ----------------------------------------------------------------
+function srcOf(m) {
+  if (m.type === 'w2f' || m.type === 'w2t') return { kind: 'waste' };
+  if (m.type === 'f2t') return { kind: 'found', suit: m.suit };
+  if (m.type === 't2f') return { kind: 'tab', col: m.from, idx: state.tableau[m.from].length - 1 };
+  return { kind: 'tab', col: m.from, idx: m.index };
+}
+
+function showHint() {
+  if (finished) return;
+  lastTap = null;
+  // undvik tips som bara backar till en nyss spelad ställning
+  const recent = new Set(hist.slice(-8).map((s) => JSON.stringify(s.tableau)));
+  let best = null, bs = -Infinity;
+  for (const m of G.legalMoves(state)) {
+    if (m.type === 'draw' || m.type === 'deal') continue;
+    let sc;
+    if (m.type === 'w2f' || m.type === 't2f') sc = 100;
+    else if (m.type === 'f2t') sc = 1;
+    else if (m.type === 'w2t') sc = 50;
+    else {
+      const col = state.tableau[m.from], dn = state.down[m.from], to = state.tableau[m.to];
+      if (!to.length && m.index === 0) continue; // hel hög till tom hög är meningslöst
+      if (m.index === dn && dn > 0) sc = 90 + dn; // vänder ett nedvänt kort
+      else if (m.index === dn) sc = to.length ? 45 : 15; // tömmer en hög
+      else sc = 5; // delar en hög
+      if (G === S && to.length && suitOf(to.at(-1)) === suitOf(col[m.index])) sc += 20;
+      if (G === S && !to.length) sc -= 10;
+    }
+    if (recent.has(JSON.stringify(G.apply(state, m).tableau))) sc -= 200;
+    if (sc > bs) { bs = sc; best = m; }
+  }
+  if (best && bs > -100) {
+    const target = best.type === 'w2f' || best.type === 't2f' ? { kind: 'found', suit: suitOf(G === K && best.type === 'w2f' ? state.waste.at(-1) : state.tableau[best.from]?.at(-1)) } : { kind: 'tab', col: best.to };
+    hint = { src: srcOf(best), target };
+  } else if (G === K ? state.stock.length || state.waste.length : S.canDeal(state)) {
+    hint = { src: null, target: { kind: 'stock' } };
+    toast(G === K ? 'Turn a card from the stock.' : 'Deal new cards from the stock.');
+  } else {
+    hint = null;
+    toast('No good moves found. Try undoing, or give up.');
+  }
+  render();
+}
+
+let tt;
+function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => el.classList.remove('on'), 2400); }
+
+// ---- dra och släpp (pointer events: mus, touch och penna) ----------------
+function canLift(src) {
+  if (src.kind !== 'tab') return true;
+  if (G === S) return src.idx >= S.runStart(state, src.col);
+  return true; // Klondike: uppvända kort ligger alltid i giltig följd
+}
+
+function onDown(e, src, el) {
+  if (finished || drag || (e.pointerType === 'mouse' && e.button !== 0)) return;
+  drag = { src, el, id: e.pointerId, x0: e.clientX, y0: e.clientY, on: false };
+}
+
+function startDrag(e) {
+  const { src, el } = drag;
+  if (!canLift(src)) { shake(el); drag = null; return; }
+  const all = [...el.parentElement.querySelectorAll(':scope > .card')];
+  const els = src.kind === 'tab' ? all.slice(all.indexOf(el)) : [el];
+  const r0 = el.getBoundingClientRect();
+  const layer = document.createElement('div');
+  layer.className = 'drag';
+  const b = $('board').style;
+  layer.style.setProperty('--cw', b.getPropertyValue('--cw')); layer.style.setProperty('--ch', b.getPropertyValue('--ch'));
+  for (const x of els) {
+    const c = x.cloneNode(true);
+    c.classList.remove('hint', 'target', 'land', 'no');
+    c.style.left = '0px'; c.style.top = (x.getBoundingClientRect().top - r0.top) + 'px';
+    layer.append(c); x.classList.add('lifted');
+  }
+  document.body.append(layer);
+  Object.assign(drag, { on: true, layer, els, dx: drag.x0 - r0.left, dy: drag.y0 - r0.top, w: r0.width });
+  moveLayer(e);
+}
+
+function moveLayer(e) { drag.layer.style.transform = `translate(${e.clientX - drag.dx}px, ${e.clientY - drag.dy}px)`; }
+
+function endDrag() {
+  if (!drag) return;
+  if (drag.on) { drag.layer.remove(); drag.els.forEach((x) => x.classList.remove('lifted')); dragEndAt = Date.now(); }
+  drag = null;
+}
+
+// vilken plats släpps kortet på? (tablåhög närmast kortets mitt, eller grunden)
+function dropTarget(e) {
+  const board = $('board');
+  const tabRow = board.querySelector('.tabrow');
+  const cx = e.clientX - drag.dx + drag.w / 2;
+  const cy = e.clientY - drag.dy + drag.w * 0.3;
+  if (G === K && document.body.classList.contains('land')) {
+    if (cx < tabRow.getBoundingClientRect().left) return { kind: 'found' };
+  } else if (G === K && cy < tabRow.getBoundingClientRect().top) {
+    const f = board.querySelector('.fndEnd');
+    return f && cx < f.getBoundingClientRect().right + drag.w * 0.5 ? { kind: 'found' } : null;
+  }
+  let best = -1, bd = Infinity;
+  [...tabRow.children].forEach((c, i) => { const r = c.getBoundingClientRect(); const d = Math.abs(cx - (r.left + r.width / 2)); if (d < bd) { bd = d; best = i; } });
+  return best >= 0 ? { kind: 'tab', col: best } : null;
+}
+
+function moveFor(src, t) {
+  let w;
+  if (t.kind === 'found') {
+    if (src.kind === 'waste') w = { type: 'w2f' };
+    else if (src.kind === 'tab' && src.idx === state.tableau[src.col].length - 1) w = { type: 't2f', from: src.col };
+    else return null;
+  } else if (src.kind === 'tab' && src.col === t.col) return null;
+  else if (src.kind === 'waste') w = { type: 'w2t', to: t.col };
+  else if (src.kind === 'found') w = { type: 'f2t', suit: src.suit, to: t.col };
+  else w = G === K ? { type: 't2t', from: src.col, index: src.idx, to: t.col } : { type: 'move', from: src.col, index: src.idx, to: t.col };
+  return G.legalMoves(state).find((m) => m.type === w.type && m.from === w.from && m.to === w.to && m.index === w.index && m.suit === w.suit) || null;
+}
+
+window.addEventListener('pointermove', (e) => {
+  if (!drag || e.pointerId !== drag.id) return;
+  if (!drag.on) {
+    if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 8) return;
+    startDrag(e);
+    if (!drag) return;
+  }
+  e.preventDefault();
+  moveLayer(e);
+}, { passive: false });
+
+window.addEventListener('pointerup', (e) => {
+  if (!drag || e.pointerId !== drag.id) return;
+  if (!drag.on) { drag = null; return; } // vanligt tryck: hanteras av click
+  const src = drag.src, t = dropTarget(e), el = drag.el;
+  const m = t && moveFor(src, t);
+  endDrag();
+  lastTap = null;
+  if (m) doMove(m, false); // kortet ligger redan där det släpptes
+  else if (t && !(t.kind === 'tab' && src.kind === 'tab' && t.col === src.col)) { render(); toast('That move isn’t allowed.'); }
+  else render();
+});
+window.addEventListener('pointercancel', (e) => { if (drag && e.pointerId === drag.id) { const on = drag.on; endDrag(); if (on) render(); } });
+
+// ---- rendering -----------------------------------------------------------
+function cardEl(c, up, top, src) {
+  const d = document.createElement('div');
+  d.style.top = top + 'px';
+  if (!up) { d.className = 'card down'; d.setAttribute('aria-hidden', 'true'); return d; }
+  const r = rankOf(c), s = suitOf(c);
+  d.className = 'card ' + (s === 1 || s === 2 ? 'r' : 'b');
+  const mid = r >= 10 ? `<div class="m face">${RANKS[r]}<span>${SUITS[s]}</span></div>` : `<div class="m">${SUITS[s]}</div>`;
+  d.innerHTML = `<div class="c${r === 9 ? ' ten' : ''}">${RANKS[r]}</div><div class="s">${SUITS[s]}</div>${mid}`;
+  d.setAttribute('aria-label', RANK_NAMES[r] + ' of ' + SUIT_NAMES[s]);
+  d.setAttribute('role', 'button');
+  if (src) {
+    d.tabIndex = 0;
+    d.addEventListener('pointerdown', (e) => onDown(e, src, d));
+    d.onclick = (e) => { e.stopPropagation(); if (Date.now() - dragEndAt < 400) return; tap(src, d); };
+    d.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(src, d); } };
+  } else d.style.touchAction = 'manipulation';
+  return d;
+}
+
+function same(a, b) { return a && b && a.kind === b.kind && a.col === b.col && a.idx === b.idx && a.suit === b.suit; }
+
+function render() {
+  if (drag) endDrag();
+  const board = $('board');
+  const cols = G === K ? 7 : 10;
+  // liggande mobil (lågt men brett fönster): grunder till vänster, leken till höger,
+  // kortstorleken styrs av höjden så att korten blir ungefär lika stora som i stående läge
+  const land = isLand();
+  document.body.classList.toggle('land', land);
+  document.documentElement.style.setProperty('--toph', document.querySelector('.top').offsetHeight + 'px');
+  const W = board.clientWidth || 360;
+  lastW = W; lastH = window.innerHeight;
+  const draw3 = G === K && state.draw === 3;
+  let g, cw;
+  if (land) {
+    // fyll bredden: grunderna 2×2 längst till vänster, leken längst till höger (nära högra tummen)
+    g = 6;
+    const inner = W - 12, sep = 14;
+    const byW = G === K ? (inner - g * 7 - sep * 2) / 10 : (inner - g * 9 - sep) / 11;
+    const top0 = board.getBoundingClientRect().top + 6;
+    const byH = ((window.innerHeight - top0 - 6) * 0.3) / 1.4; // ett kort ≈ 30 % av bordets höjd
+    cw = Math.floor(Math.min(byW, byH, 120));
+  } else {
+    g = Math.max(2, Math.round(W * 0.008));
+    cw = Math.min(G === K ? 112 : 88, Math.floor((W - 8 - g * (cols - 1)) / cols));
+  }
+  const ch = Math.round(cw * 1.4);
+  board.style.setProperty('--cw', cw + 'px'); board.style.setProperty('--ch', ch + 'px'); board.style.setProperty('--g', g + 'px');
+  board.innerHTML = '';
+  const tmpl = `repeat(${cols}, ${cw}px)`;
+  const isT = (f) => !!(hint && hint.target && f(hint.target));
+
+  const stockSlot = (label) => {
+    const st = slot(''); st.classList.add('stock'); st.onclick = tapStock; st.tabIndex = 0; st.setAttribute('role', 'button'); st.setAttribute('aria-label', label);
+    st.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tapStock(); } };
+    if (isT((t) => t.kind === 'stock')) st.classList.add('target');
+    return st;
+  };
+  const kStock = () => {
+    const st = stockSlot(state.stock.length ? `Stock, ${state.stock.length} cards` : 'Turn the stock over');
+    if (state.stock.length) { st.append(cardEl(0, false, 0)); badge(st, state.stock.length); } else { st.textContent = '↺'; st.classList.add('sym'); }
+    return wrap(st);
+  };
+  // vända kort: i stående läge solfjäder åt vänster, i liggande läge nedåt
+  const kWaste = () => {
+    const w = document.createElement('div'); w.className = 'col';
+    const show = state.waste.slice(-(state.draw === 3 ? 3 : 1));
+    w.style.width = cw + 'px';
+    w.style.height = (land && draw3 ? ch * 1.5 : ch) + 'px';
+    show.forEach((c, i) => {
+      const isTop = i === show.length - 1;
+      const e = cardEl(c, true, 0, isTop ? { kind: 'waste' } : null);
+      e.dataset.p = `w:${state.waste.length - show.length + i}`;
+      if (land) e.style.top = Math.round(i * ch * 0.25) + 'px';
+      else e.style.left = Math.round(-(show.length - 1 - i) * cw * 0.42) + 'px';
+      if (isTop && hint?.src?.kind === 'waste') e.classList.add('hint');
+      w.append(e);
+    });
+    return w;
+  };
+  const kFound = (s) => {
+    const f = slot(SUITS[s]); f.classList.add('sym');
+    const n = state.foundation[s];
+    if (n) {
+      const e = cardEl(s * 13 + n - 1, true, 0, { kind: 'found', suit: s });
+      e.dataset.p = `f${s}`;
+      if (same(flash, { kind: 'found', suit: s })) e.classList.add('land');
+      if (same(hint?.src, { kind: 'found', suit: s })) e.classList.add('hint');
+      f.append(e);
+    }
+    if (isT((t) => t.kind === 'found' && t.suit === s)) (f.lastElementChild || f).classList.add('target');
+    const c = wrap(f); if (s === 0) c.classList.add('fnd'); if (s === 3) c.classList.add('fndEnd');
+    return c;
+  };
+  const sStock = () => {
+    const deals = state.stock.length / 10;
+    const st = stockSlot(deals ? `Deal new cards, ${deals} deals left` : 'The stock is empty');
+    for (let i = 0; i < deals; i++) { const b = cardEl(0, false, 0); b.style.left = -i * cw * 0.12 + 'px'; if (isT((t) => t.kind === 'stock')) b.classList.add('target'); st.append(b); }
+    if (deals) badge(st, deals);
+    return wrap(st);
+  };
+  const sDone = () => {
+    const d = document.createElement('div'); d.className = 'done';
+    d.textContent = land ? `${state.completed} of 8\nsuits done` : `Finished suits: ${state.completed} of 8`;
+    return d;
+  };
+
+  const tab = document.createElement('div'); tab.className = 'row tabrow'; tab.style.gridTemplateColumns = tmpl;
+  if (land) {
+    const right = document.createElement('div'); right.className = 'rail right';
+    if (G === K) {
+      const left = document.createElement('div'); left.className = 'rail fgrid';
+      left.style.gridTemplateColumns = `repeat(2, ${cw}px)`;
+      for (let s = 0; s < 4; s++) left.append(kFound(s));
+      right.append(kWaste(), kStock());
+      board.append(left, tab, right);
+    } else {
+      right.append(sDone(), sStock()); right.style.width = cw + 'px';
+      board.append(tab, right);
+    }
+  } else {
+    const top = document.createElement('div'); top.className = 'row'; top.style.gridTemplateColumns = tmpl;
+    if (G === K) {
+      for (let s = 0; s < 4; s++) top.append(kFound(s));
+      top.append(document.createElement('div'), kWaste(), kStock());
+    } else {
+      const d = sDone(); d.style.gridColumn = '1 / span 9';
+      top.append(d, sStock());
+    }
+    board.append(top, tab);
+  }
+
+  // tablå: överlappet anpassas så att högarna får plats på skärmen,
+  // men aldrig så tätt att hörnindexet (valör + färg) döljs
+  const tabTop = tab.getBoundingClientRect().top + window.scrollY;
+  const toolsH = land ? 0 : $('tools').offsetHeight;
+  const avail = Math.max(window.innerHeight - tabTop - toolsH - 8, ch * 2.6);
+  // liggande: tätare överlapp så att långa högar får plats (valören syns fortfarande)
+  const minSu = Math.ceil(cw * (land ? 0.45 : 0.52)), minSd = Math.max(3, Math.round(ch * (land ? 0.04 : 0.05)));
+  state.tableau.forEach((col, i) => {
+    const c = document.createElement('div'); c.className = 'col';
+    const dn = state.down[i], up = col.length - dn;
+    let sd = Math.max(4, ch * 0.11), su = Math.max(minSu, cw * 0.6);
+    const need = () => dn * sd + Math.max(0, up - 1) * su + ch;
+    if (need() > avail && dn) sd = Math.max(minSd, (avail - ch - Math.max(0, up - 1) * su) / dn);
+    if (need() > avail && up > 1) su = Math.max(minSu, (avail - ch - dn * sd) / (up - 1));
+    // riktigt långa högar (vanligt i Spindel): packa så tätt som behövs och krymp hörnindexet efter det synliga
+    if (need() > avail && up > 1) su = Math.max(7, (avail - ch - dn * sd) / (up - 1));
+    const tight = su < cw * 0.45 ? su * 0.92 : 0;
+    let y = 0;
+    if (!col.length) {
+      const e = slot(G === K ? 'K' : '');
+      if (isT((t) => t.kind === 'tab' && t.col === i)) e.classList.add('target');
+      c.append(e);
+    }
+    col.forEach((card, k) => {
+      const isUp = k >= dn;
+      const pos = { kind: 'tab', col: i, idx: k };
+      const e = cardEl(card, isUp, Math.round(y), isUp ? pos : null);
+      e.dataset.p = `t${i}:${k}`;
+      if (flash && flash.kind === 'tab' && flash.col === i && k >= flash.idx) e.classList.add('land');
+      if (hint?.src?.kind === 'tab' && hint.src.col === i && k >= hint.src.idx) e.classList.add('hint');
+      if (k === col.length - 1 && isT((t) => t.kind === 'tab' && t.col === i)) e.classList.add('target');
+      if (tight && isUp && k < col.length - 1) { e.classList.add('tight'); e.style.setProperty('--ix', tight.toFixed(1) + 'px'); }
+      c.append(e);
+      if (k < col.length - 1) y += isUp ? su : sd;
+    });
+    c.style.height = Math.round(col.length ? y + ch : ch) + 'px';
+    tab.append(c);
+  });
+  flash = null; // blinka bara en gång
+
+  // info
+  const lv = prog.level[variant] ?? 0;
+  const pips = TIERS.map((_, t) => `<i class="${t <= pick.tier ? 'on' : ''}"></i>`).join('');
+  $('lvl').innerHTML = `Level <b>${prog.tierName(variant)}</b> · ${Math.round(lv * 100)} %`;
+  $('diff').innerHTML = `${TIERS[pick.tier] ?? ''} <span class="pips" aria-hidden="true">${pips}</span>`;
+  $('score').textContent = `Score: ${score()}`;
+  showClock();
+  $('info').innerHTML = `<b>${NAMES[variant]}</b> · deal #${pick.seed} · difficulty ${TIERS[pick.tier] ?? ''}<br>Your level: <b>${prog.tierName(variant)}</b> (${Math.round(lv * 100)} %)`;
+  $('stat').textContent = moves + ' moves' + (G === K ? ` · ${state.stock.length} cards left in the stock` : ` · ${state.stock.length / 10} deals left`);
+  $('undoBtn').disabled = $('undoAllBtn').disabled = !hist.length || finished;
+  $('hintBtn').disabled = finished;
+  $('autoBtn').hidden = G !== K;
+}
+
+function isLand() { return window.innerWidth > window.innerHeight && window.innerHeight <= 520; }
+function slot(txt) { const s = document.createElement('div'); s.className = 'slot'; s.textContent = txt; return s; }
+function wrap(el) { const c = document.createElement('div'); c.className = 'col'; c.append(el); return c; }
+function badge(el, n) { const b = document.createElement('span'); b.className = 'badge'; b.textContent = n; el.append(b); }
+
+function fillVariants() {
+  const open = unlockAll ? Object.keys(NAMES) : prog.unlocked();
+  $('variant').innerHTML = Object.entries(NAMES).map(([id, n]) =>
+    `<option value="${id}" ${open.includes(id) ? '' : 'disabled'} ${id === variant ? 'selected' : ''}>${n}${open.includes(id) ? '' : ' (locked)'}</option>`).join('');
+}
+
+$('variant').onchange = (e) => { closeSheet(); newDeal(e.target.value); };
+$('newBtn').onclick = () => { if (!finished && moves > 0) prog.record(variant, pick.seed, false); newDeal(variant); };
+$('quitBtn').onclick = () => { closeSheet(); if (!finished) prog.record(variant, pick.seed, false); toast('This counts as a loss. The next deal will be a little easier.'); fillVariants(); newDeal(variant); };
+$('undoBtn').onclick = undo;
+$('undoAllBtn').onclick = undoAll;
+const sheet = $('sheet');
+const openSheet = () => { sheet.hidden = false; $('closeBtn').focus(); };
+const closeSheet = () => { sheet.hidden = true; };
+$('menuBtn').onclick = $('moreBtn').onclick = openSheet;
+$('closeBtn').onclick = closeSheet;
+sheet.addEventListener('click', (e) => { if (e.target === sheet) closeSheet(); });
+$('toolTab').onclick = () => document.body.classList.toggle('tools-open');
+setInterval(showClock, 1000);
+document.addEventListener('visibilitychange', () => { if (document.hidden) { stopClock(); save(); } else if (moves > 0 && !finished) startClock(); });
+$('hintBtn').onclick = showHint;
+$('autoBtn').onclick = autoFound;
+$('allBtn').checked = unlockAll;
+$('allBtn').onchange = (e) => { unlockAll = e.target.checked; fillVariants(); save(); };
+$('board').addEventListener('contextmenu', (e) => e.preventDefault()); // inget långtrycksmeny på mobil
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !sheet.hidden) { closeSheet(); return; }
+  if (e.target.closest?.('select, input, textarea') || e.altKey || !sheet.hidden) return;
+  const k = e.key.toLowerCase();
+  if (k === 'z' && !e.shiftKey) { e.preventDefault(); undo(); }
+  else if (k === 'h' && !e.ctrlKey && !e.metaKey) showHint();
+});
+// rita om när bredden ändras (rotation m.m.), men inte för små höjdändringar
+// som när mobilens adressfält glider in och ut
+// flytande omritning: varje storleksändring (även vridning) ritar om bordet efter en kort paus,
+// och korten glider från sina gamla platser till de nya i stället för att hoppa
+let reflowT;
+function reflow() {
+  clearTimeout(reflowT);
+  reflowT = setTimeout(() => {
+    if (!state || drag) return;
+    const w = $('board').clientWidth, h = window.innerHeight;
+    if (w === lastW && Math.abs(h - lastH) < 40 && isLand() === document.body.classList.contains('land')) return;
+    const before = rects();
+    render();
+    glide(before);
+  }, 90);
+}
+function glide(before) {
+  if (reduceMotion.matches) return;
+  for (const el of $('board').querySelectorAll('[data-p]')) {
+    const a = before.get(el.dataset.p);
+    if (!a) continue;
+    const b = el.getBoundingClientRect();
+    const dx = a.left - b.left, dy = a.top - b.top, k = a.width / (b.width || 1);
+    if (Math.abs(dx) < 1 && Math.abs(dy) < 1 && Math.abs(k - 1) < 0.01) continue;
+    el.animate([{ transformOrigin: '0 0', transform: `translate(${dx}px, ${dy}px) scale(${k})` }, { transformOrigin: '0 0', transform: 'none' }],
+      { duration: 280, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  }
+}
+const ro = new ResizeObserver(reflow);
+ro.observe($('board'));
+let rt;
+window.addEventListener('resize', reflow);
+
+function start(snap) {
+  const s = snap && snap.state ? snap : saved;
+  if (s.state && s.variant && s.pick && NAMES[s.variant]) {
+    variant = s.variant; G = engineFor(variant); pick = s.pick; state = s.state; hist = s.hist || []; moves = s.moves || 0; elapsed = s.elapsed || 0;
+    finished = G.won(state); if (moves > 0 && !finished) startClock();
+    fillVariants(); render();
+  } else { variant = 'klondike-1'; fillVariants(); newDeal(variant); }
+}
+window.claude?.hot?.snapshot?.(() => ({ variant, pick, state, hist: hist.slice(-50), moves, elapsed: clockMs() }));
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+
+</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>

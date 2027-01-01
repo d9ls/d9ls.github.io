@@ -1,0 +1,396 @@
+- lang="sv"
++ lang="en"
+- href="/#undervisning"
++ href="/en/#teaching"
+- Ingångar till nätverk
++ Ways into networking
+- Följ ett brev genom OSI-modellens sju våningar, ner i kabeln och upp på andra sidan.
++ Follow a letter through the seven floors of the OSI model, down into the cable and up the other side.
+- Tillbaka till Undervisning
++ Back to Teaching
+- Delar
++ Parts
+- Förra
++ Previous
+- Nästa
++ Next
+- Du skriver brevet.
++ You write the letter.
+- Mottagaren läser brevet.
++ The recipient reads the letter.
+- Översta våningen, där nätverket möter dig. Webbläsaren, mejlen och andra program pratar med nätet genom protokoll som HTTP, DNS och SMTP.
++ The top floor, where the network meets you. Your browser, email and other programs talk to the network through protocols such as HTTP, DNS and SMTP.
+- DNS: gör om ett domännamn till en IP-adress
++ DNS turns a domain name into an IP address
+- SMTP skickar mejl, IMAP och POP3 hämtar dem
++ SMTP sends email, IMAP and POP3 fetch it
+- Också här: FTP, SSH, SNMP och DHCP
++ Also here: FTP, SSH, SNMP and DHCP
+- Brevet skrivs om med chiffer.
++ The letter is rewritten in cipher.
+- Chiffret löses upp igen.
++ The cipher is decoded again.
+- Ser till att båda sidor förstår samma format. Här kodas, komprimeras och krypteras innehållet.
++ Makes sure both sides understand the same format. This is where content is encoded, compressed and encrypted.
+- TLS, som förr hette SSL, krypterar mellan klient och server
++ TLS, formerly SSL, encrypts between client and server
+- Text kodas med ASCII eller Unicode
++ Text is encoded with ASCII or Unicode
+- Bild och film har egna format, som JPEG och MP4
++ Pictures and film have their own formats, like JPEG and MP4
+- I praktiken sköts det ofta av programmet självt
++ In practice the program often handles this itself
+- Ett samtal med mottagaren öppnas.
++ A conversation with the recipient is opened.
+- Brevet kopplas till rätt samtal.
++ The letter is matched to the right conversation.
+- Startar, håller igång och avslutar samtalet mellan två program. Bryts det kan det tas upp där det slutade.
++ Starts, maintains and ends the conversation between two programs. If it breaks, it can pick up where it left off.
+- Håller isär flera samtal som pågår samtidigt
++ Keeps several simultaneous conversations apart
+- Synkroniserar, så att båda vet var de är
++ Synchronises, so both sides know where they are
+- Även det här ligger ofta inbyggt i programmet
++ This too is often built into the program
+- Brevet delas upp och får ett portnummer.
++ The letter is split up and given a port number.
+- Delarna sätts ihop i rätt ordning.
++ The parts are put together in the right order.
+- Ansvarar för hela vägen från program till program. TCP kontrollerar att allt kommer fram. UDP är snabbare men lovar ingenting.
++ Responsible for the whole journey from program to program. TCP checks that everything arrives. UDP is faster but promises nothing.
+- TCP används när allt måste fram: webb, SSH och FTP
++ TCP is for when everything must arrive: web, SSH and FTP
+- UDP används när det ska gå fort: DNS, video och samtal
++ UDP is for when speed matters: DNS, video and calls
+- Porten visar vilken tjänst det gäller: 80, 443 eller 22
++ The port shows which service it is: 80, 443 or 22
+- TCP börjar med ett handslag: SYN, SYN-ACK, ACK
++ TCP starts with a handshake: SYN, SYN-ACK, ACK
+- Kuvertet får IP-adresser.
++ The envelope gets IP addresses.
+- IP-adressen stämmer, kuvertet öppnas.
++ The IP address matches, the envelope is opened.
+- Hittar vägen från ett nät till ett annat. Routern bor här. Den läser IP-adressen och väljer väg med hjälp av sin routingtabell.
++ Finds the way from one network to another. The router lives here. It reads the IP address and picks a route from its routing table.
+- IPv6 har 128 bitar, så att adresserna räcker
++ IPv6 has 128 bits, so the addresses won't run out
+- Routrar byter vägar med OSPF, BGP, EIGRP och RIP
++ Routers swap routes using OSPF, BGP, EIGRP and RIP
+- NAT gör om privata adresser till publika
++ NAT turns private addresses into public ones
+- Ett sista omslag, med MAC-adresser.
++ One last wrapper, with MAC addresses.
+- MAC-adressen stämmer, omslaget tas av.
++ The MAC address matches, the wrapper comes off.
+- Tar brevet till nästa enhet i samma nät. Switchen bor här. Den lär sig vilken MAC-adress som sitter på vilken port.
++ Takes the letter to the next device on the same network. The switch lives here. It learns which MAC address is on which port.
+- En MAC-adress har 48 bitar: AA:BB:CC:DD:EE:FF
++ A MAC address has 48 bits: AA:BB:CC:DD:EE:FF
+- Varje frame har en kontrollsumma som avslöjar fel
++ Every frame has a checksum that reveals errors
+- VLAN delar upp ett nät utan att flytta några kablar
++ VLANs divide a network without moving any cables
+- Brevet blir ettor och nollor i kabeln.
++ The letter becomes ones and zeros in the cable.
+- Signalerna blir ettor och nollor igen.
++ The signals become ones and zeros again.
+- Källaren, där allt blir el, ljus eller radiovågor. Här finns inga adresser, bara bitar som ska från A till B.
++ The basement, where everything becomes electricity, light or radio waves. There are no addresses here, just bits going from A to B.
+- Fiber: single-mode når mil, multi-mode är för korta sträckor
++ Fibre: single-mode reaches for miles, multi-mode is for short runs
+- Enheter: nätverkskort, repeater och hubb
++ Devices: network cards, repeaters and hubs
+- Planering
++ Planning
+- Ta reda på behov, krav och gränser innan en enda kabel dras. En bra plan sparar både tid och pengar.
++ Find out the needs, demands and limits before a single cable is pulled. A good plan saves both time and money.
+- Vad ingår?
++ What's included?
+- Behov: hur många användare och vilka tjänster?
++ Needs: how many users, and which services?
+- Topologi: hur ska nätet se ut?
++ Topology: what should the network look like?
+- IP-plan: hur fördelas adresserna?
++ IP plan: how are the addresses shared out?
+- Säkerhet: vad behöver skyddas, och hur?
++ Security: what needs protecting, and how?
+- Frågor att ställa
++ Questions to ask
+- Hur snabbt måste det vara?
++ How fast does it have to be?
+- Vad händer om en del går sönder?
++ What happens if a part breaks?
+- Vilken budget och tidplan gäller?
++ What are the budget and the schedule?
+- Vilka standarder måste följas?
++ Which standards must be followed?
+- Nu byggs det på riktigt. Kablar dras, switchar och routrar monteras och servrar ställs på plats enligt planen.
++ Now it gets built for real. Cables are pulled, switches and routers mounted, and servers put in place according to plan.
+- Dra kabel: koppar, fiber eller trådlöst
++ Connect it: copper, fibre or wireless
+- Montera switchar, routrar och accesspunkter
++ Mount switches, routers and access points
+- Patcha i patchpaneler och rack
++ Patch up the patch panels and racks
+- Ström: UPS och PoE
++ Power: UPS and PoE
+- Tänk på
++ Keep in mind
+- Märk alla kablar och portar tydligt
++ Label every cable and port clearly
+- Följ standarden för kabeldragning
++ Follow the cabling standard
+- Dokumentera var allt sitter
++ Document where everything is
+- Mät att signal och dämpning är godkända
++ Measure signal and attenuation
+- Konfiguration
++ Configuration
+- Utrustningen får sina adresser och regler. Det är här lådorna börjar fungera som ett nät.
++ The equipment gets its addresses and rules. This is where the boxes start working as a network.
+- Vad ställs in?
++ What gets set up?
+- IP-adress och nätmask på varje gränssnitt
++ IP address and subnet mask on every interface
+- Routing: OSPF, BGP eller statiska vägar
++ Routing: OSPF, BGP or static routes
+- VLAN och trunkar mellan switchar
++ VLANs and trunks between switches
+- DHCP, DNS och default gateway
++ DHCP, DNS and default gateway
+- Säkerhet
++ Security
+- Accesslistor och brandväggsregler
++ Access lists and firewall rules
+- Fjärrstyr med SSH, aldrig med Telnet
++ Remote access over SSH, never Telnet
+- Portsäkerhet och 802.1X
++ Port security and 802.1X
+- Regler för lösenord och behörigheter
++ Rules for passwords and permissions
+- Testning
++ Testing
+- Kontrollera att allt fungerar innan någon börjar använda det. Fel är mycket billigare att hitta nu.
++ Check that everything works before anyone starts using it. Mistakes are much cheaper to find now.
+- Så testar du
++ How to test
+- Ping och traceroute: når du fram, och vilken väg?
++ Ping and traceroute: do you get through, and which way?
+- Belasta nätet och se om det håller
++ Load the network and see if it holds
+- Dra ur en kabel: tar reservvägen över?
++ Unplug a cable: does the backup route take over?
+- Vad ska stämma?
++ What should be true?
+- Det som ska fungera fungerar
++ What should work works
+- Det som ska blockeras blockeras
++ What should be blocked is blocked
+- DHCP delar ut rätt adresser
++ DHCP hands out the right addresses
+- DNS ger rätt IP-adress för varje namn
++ DNS gives the right IP address for every name
+- Drift
++ Operation
+- Vardagen. Nätet ska hållas stabilt, säkert och uppdaterat, och fel ska upptäckas innan användarna ringer.
++ Everyday life. The network has to stay stable, secure and up to date, and faults should be spotted before the users call.
+- Varje vecka
++ Every week
+- Övervaka med SNMP och syslog
++ Monitor with SNMP and syslog
+- Uppdatera firmware och säkerhetsfixar
++ Update firmware and security patches
+- Säkerhetskopiera konfigurationerna
++ Back up the configurations
+- Planera för att nätet växer
++ Plan for the network to grow
+- När något går fel
++ When something goes wrong
+- Upptäck: larm och loggar
++ Detect: alarms and logs
+- Isolera: begränsa skadan snabbt
++ Isolate: limit the damage quickly
+- Hitta orsaken: vad gick fel, och varför?
++ Find the cause: what went wrong, and why?
+- Dokumentera, så att ni lär er av det
++ Document it, so you learn from it
+- Din dator
++ Your computer
+- En annan dator
++ Another computer
+- Ping frågar: är du där? Det sköts av ICMP, som hör ihop med IP. Därför går brevet aldrig högre än till våning 3, och inga portar behövs.
++ Ping asks: are you there? It's handled by ICMP, which belongs with IP. So the letter never goes higher than floor 3, and no ports are needed.
+- Din dator skickar ett litet paket till 192.168.1.20 och startar ett stoppur.
++ Your computer sends a small packet to 192.168.1.20 and starts a stopwatch.
+- Väntar på svar
++ Waiting for a reply
+- Mottaget
++ Received
+- Den andra datorn skickar tillbaka samma innehåll så fort den kan.
++ The other computer sends the same content back as soon as it can.
+- Har svarat
++ Has replied
+- Resultat
++ Result
+- Stoppuret stannar på 2 ms. Kommer inget svar visas Request timed out. Det kan bero på ett avbrott, men också på en brandvägg som stoppar ping.
++ The stopwatch stops at 2 ms. If no reply comes, you see Request timed out. That can mean a broken link, but also a firewall that blocks ping.
+- Klient
++ Client
+- Innan TCP skickar något måste båda vara överens om att prata. Det tar tre brev och kallas three-way handshake. Det sker på våning 4, innan programmen får säga något.
++ Before TCP sends anything, both sides must agree to talk. It takes three letters and is called the three-way handshake. It happens on floor 4, before the programs get a word in.
+- Klienten vill öppna en förbindelse. Den väljer ett startnummer, här seq 100.
++ The client wants to open a connection. It picks a starting number, here seq 100.
+- Servern säger ja med ack 101, alltså ”jag väntar på nummer 101”. Den skickar med sitt eget startnummer, seq 300.
++ The server says yes with ack 101, meaning “I'm expecting number 101”. It includes its own starting number, seq 300.
+- Klienten bekräftar serverns nummer med ack 301. Nu vet båda att den andra hör.
++ The client confirms the server's number with ack 301. Now both know the other can hear.
+- Öppet
++ Open
+- Förbindelsen är öppen åt båda håll. Först nu kan webbläsaren be om sidan.
++ The connection is open both ways. Only now can the browser ask for the page.
+- Datorer hittar varandra med IP-adresser, inte med namn. DNS är ett program, så brevet går hela vägen upp till våning 7. Det använder oftast UDP och slipper handslaget.
++ Computers find each other by IP address, not by name. DNS is a program, so the letter goes all the way up to floor 7. It usually uses UDP and skips the handshake.
+- Fråga
++ Question
+- Vilken IP-adress har aftn.se?
++ What is the IP address of aftn.se?
+- Slår upp
++ Looking it up
+- Svar
++ Answer
+- Servern slår upp namnet och svarar med adressen, här exemplet 192.0.2.7.
++ The server looks up the name and answers with the address, in this example 192.0.2.7.
+- Din dator sparar svaret en stund, så att den slipper fråga igen. Nu kan TCP-handslaget med aftn.se börja.
++ Your computer keeps the answer for a while, so it doesn't have to ask again. Now the TCP handshake with aftn.se can begin.
+- MAC slutar på 20
++ MAC ends in 20
+- Din dator vet IP-adressen men inte MAC-adressen, och utan den går inget att skicka i det egna nätet. ARP åker direkt i en frame, så brevet vänder redan på våning 2.
++ Your computer knows the IP address but not the MAC address, and without it nothing can be sent on the local network. ARP rides directly in a frame, so the letter turns back at floor 2.
+- Vem har 192.168.1.20? Frågan går till alla i nätet, med MAC-adressen FF:FF:FF:FF:FF:FF.
++ Who has 192.168.1.20? The question goes to everyone on the network, using the MAC address FF:FF:FF:FF:FF:FF.
+- Till alla
++ To everyone
+- Det är jag
++ That's me
+- Bara den som har adressen svarar: det är jag, min MAC-adress är AA:BB:CC:DD:EE:20.
++ Only the one with that address answers: that's me, my MAC address is AA:BB:CC:DD:EE:20.
+- Till en
++ To one
+- Adressen sparas i ARP-tabellen. Nu kan ett ping skickas. Prova själv med arp -a i kommandotolken.
++ The address is saved in the ARP table. Now a ping can be sent. Try it yourself with arp -a at the command prompt.
+- Ping utan svar
++ Ping with no reply
+- Server långt bort
++ Server far away
+- Du pingar en server i ett annat nät, men någonstans på vägen är det avbrott. Ingen talar om det för dig. Det enda du märker är tystnaden.
++ You ping a server on another network, but somewhere along the way the link is broken. Nobody tells you. All you notice is the silence.
+- Paketet åker iväg som vanligt. Din dator vet inte att det är avbrott längre fram.
++ The packet sets off as usual. Your computer doesn't know the link is broken further on.
+- Har inte hört något
++ Hasn't heard a thing
+- Väntan
++ Waiting
+- Stoppuret går. Efter några sekunder ger datorn upp och försöker igen.
++ The stopwatch is running. After a few seconds the computer gives up and tries again.
+- Ta reda på var det tar stopp. Pinga i tur och ordning 127.0.0.1, din router och sedan 8.8.8.8. Felet finns efter den sista som svarar.
++ Find out where it stops. Ping 127.0.0.1, then your router, then 8.8.8.8. The fault lies beyond the last one that replies.
+- Stängd port
++ Closed port
+- Inget program lyssnar
++ No program listening
+- Servern är igång, men inget program lyssnar på port 8080. Då får klienten ett snabbt och tydligt nej.
++ The server is running, but no program is listening on port 8080. The client gets a quick and clear no.
+- Klienten vill öppna en förbindelse till port 8080. Brevet kommer fram till våning 4.
++ The client wants to open a connection to port 8080. The letter makes it to floor 4.
+- Ingen hemma
++ Nobody home
+- Servern svarar direkt med RST, reset. Det betyder: här finns inget att prata med.
++ The server replies at once with RST, reset. It means: there's nothing here to talk to.
+- Har sagt nej
++ Has said no
+- Ett snabbt nej är goda nyheter: nätet fungerar och servern lever. Kolla om programmet är startat och om du har rätt port.
++ A quick no is good news: the network works and the server is alive. Check that the program is running and that you have the right port.
+- Brandvägg
++ Firewall
+- Programmet lyssnar, men en brandvägg släpper inte in dig. Många brandväggar slänger brevet utan att säga något, för att inte avslöja vad som finns bakom.
++ The program is listening, but a firewall won't let you in. Many firewalls throw the letter away without a word, so as not to reveal what's behind them.
+- Brevet når fram till servern, men brandväggen läser adress och port och slänger det.
++ The letter reaches the server, but the firewall reads the address and port and throws it away.
+- LISTEN, har inget hört
++ LISTEN, has heard nothing
+- Klienten tror att brevet kom bort och skickar det en gång till, efter längre och längre väntan.
++ The client thinks the letter got lost and sends it again, after longer and longer waits.
+- Jämför med stängd port: där kom ett snabbt nej, här bara tystnad. Lång väntan tyder på brandvägg, fel adress eller avbrott.
++ Compare with the closed port: there you got a quick no, here only silence. A long wait suggests a firewall, a wrong address or a broken link.
+- aria-label="Lager 
++ aria-label="Layer 
+- 'mottagaren' : 'avsändaren'
++ 'recipient' : 'sender'
+- Två hus i genomskärning med sju våningar, förbundna med en kabel i marken
++ Cutaway of two houses with seven floors, connected by a cable in the ground
+- Kabel, fiber eller radio
++ Cable, fibre or radio
+- Fem steg längs en kabel
++ Five steps along a cable
+- Steg ${
++ Step ${
+- } av 5
++ } of 5
+- Hej!
++ Hello!
+- Pausa
++ Pause
+- Spela igen
++ Play again
+- Spela
++ Play
+- När det fungerar
++ When it works
+- När det går fel
++ When it goes wrong
+- De sju lagren
++ The layers
+- Följ ett brev genom husets sju våningar, ut i kabeln och upp på andra sidan.
++ Follow a letter through the seven floors of the house, out into the cable and up the other side.
+- Skicka något
++ Send a letter
+- Så pratar datorer
++ How computers talk
+- Följ vanliga samtal mellan datorer, både när de fungerar och när de går fel.
++ Follow everyday conversations between computers, both when they work and when they go wrong.
+- Bygg ett nät
++ Build a network
+- Så byggs ett nät
++ How a network is built
+- Samma fem steg, oavsett om nätet är till en lägenhet eller en skola.
++ The same five steps, whether the network is for a flat or a school.
+- Hos mottagaren
++ At the recipient
+- Hos avsändaren
++ At the sender
+- Börja om
++ Start over
+- Ut i kabeln
++ Out into the cable
+- HTTP och HTTPS: webbsidor och API:er, port 80 och 443
++ HTTP and HTTPS: web pages and APIs, ports 80 and 443
+- Exempel: RPC och NetBIOS
++ Examples: RPC and NetBIOS
+- el('small', '', L.titel)
++ ''
+- nätverkslagret
++ network layer
+- datalänklagret
++ data link layer
+- IPv4 har 32 bitar, till exempel 192.168.1.1
++ IPv4 has 32 bits, for example 192.168.1.1
+- Protokoll: Ethernet, wifi (802.11), PPP och STP
++ Protocols: Ethernet, wifi (802.11), PPP and STP
+- Koppar: Cat5e klarar 1 Gbit/s och Cat6a 10 Gbit/s
++ Copper: Cat5e handles 1 Gbit/s and Cat6a 10 Gbit/s
+- Radio: wifi, Bluetooth, 4G och 5G
++ Radio: wifi, Bluetooth, 4G and 5G
+- SYN igen
++ SYN again
+- 'till '
++ 'to '

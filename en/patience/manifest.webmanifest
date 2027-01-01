@@ -1,0 +1,20 @@
+{
+  "name": "Patience",
+  "short_name": "Patience",
+  "description": "Klondike and Spider solitaire with deals that get harder as you win.",
+  "lang": "en",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "background_color": "#163467",
+  "theme_color": "#1a3a72",
+  "categories": ["games"],
+  "icons": [
+    { "src": "../../patiens/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "../../patiens/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "../../patiens/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
