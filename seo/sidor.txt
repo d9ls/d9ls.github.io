@@ -18,13 +18,14 @@
 /skrivbord/ | Skrivbordsplaneraren: rita ditt skrivbord i 3D | Rita skrivbordet i 3D med exakta mått, ställ ut skärmar och prylar, och bygg hyllor av rör med kaplista.
 /japanska/ | Japanska på YouTube: Chrome-tillägg, ord för ord | Gratis Chrome-tillägg som visar japanska undertexter på YouTube ord för ord, med svensk ljudskrift och översättning.
 /skyldig/ | Den skyldige: vem ligger bakom AFTN? | Daniel erkänner att han ligger bakom Akademin för tillämpad nyfikenhet. Här kan du skriva till honom.
-/sallskapsspel/ | Sällskapsspel på tv:n med mobilen som hand | Sällskapsspel på stor skärm med mobilerna som händer. Fia, Plump, Vändtia, Yatzy och Sänka skepp, utan konto eller app.
+/sallskapsspel/ | Sällskapsspel på tv:n med mobilen som hand | Sällskapsspel på stor skärm med mobilerna som händer. Fia, Plump, Vändtia, Yatzy, Sänka skepp och poker, utan konto eller app.
 /fia/ | Fia på stor skärm, med mobilen som handkontroll | Fia på stor skärm med mobilerna som handkontroller. Klassiska regler eller hemliga kort. Gratis, utan konto eller app.
 /fia/guide/ | Så spelar ni tillsammans på stor skärm och mobiler | Så kommer ni igång med sällskapsspelen på stor skärm och mobiler, och så fungerar tekniken bakom.
 /plump/ | Plump: kortspelet på stor skärm, korten i mobilen | Kortspelet Plump på stor skärm, med korten i mobilen. Gissa hur många stick du tar och pricka rätt. Gratis, utan konto.
 /vandtia/ | Vändtia: kortspelet på stor skärm och mobil | Kortspelet Vändtia på stor skärm, med handen i mobilen. Bli av med korten först. Tian vänder högen.
 /yatzy/ | Yatzy på stor skärm, med tärningarna i mobilen | Yatzy på stor skärm med tärningarna i mobilen. Spela i tur och ordning, eller alla samtidigt. Gratis, utan konto.
 /sanka-skepp/ | Sänka skepp på stor skärm, flottan i mobilen | Sänka skepp på stor skärm, med flottan gömd i mobilen. En mot en eller två lag. Gratis, utan konto.
+/poker/ | Poker på stor skärm: Texas Hold'em och femkortspoker | Poker på stor skärm, med korten i mobilen. Texas Hold'em eller femkortspoker med låtsasmarker. Gratis, utan konto.
 */fia/test/ | Anslutningstest | Testar om enheterna kan nå varandra.
 /en/ | Academy for Thoughtful Nonsense: games, lessons and tools | Games, lessons, music and tools from a one-person academy. Passion projects, built with AI for fun and free to use.
 /en/network/ | The OSI model explained: follow a letter through a network | The seven layers of the OSI model as floors in a house. Send a ping, watch the TCP handshake, DNS and ARP step by step, and see what happens when it fails.

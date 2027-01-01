@@ -21,3 +21,4 @@ En skärm är bordet, mobilerna är händerna. Allt körs i webbläsaren, direkt
 1. Skriv en regelfil med `create, addPlayer, start, act, view, pending, think, time, max`.
 2. Skriv en sida med `scen` (stora skärmen) och `hand` (mobilen) och anropa `Rum({...})`.
 3. Lägg till sidan i `SIDOR` och delarna i `DELAR` i `build.js`, och ett uppslag i `samling.html`.
+4. Lägg till sidan i `seo/sidor.txt` och i `KALLOR` i `seo/bygg.py`, och kör `python3 seo/bygg.py` efter bygget.
