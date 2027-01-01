@@ -9,6 +9,12 @@
 /snowboard/ | Snowboardspelet: lottar fram trick i backen | Lottar fram snowboardtrick till dig och laget, från första svängen till triple cork. Fem liv var. Fungerar utan täckning.
 /patiens/ | Patiens gratis: Klondike och Spindelharpan | Spela patiens i webbläsaren: Klondike och Spindelharpan som blir svårare när du vinner. Gratis, utan reklam, fungerar utan internet.
 /maskiner/ | Handböcker för makerspace: 3D-skrivare, laser, CNC, plotter | Steg för steg på svenska: Bambu Lab X1 Carbon, Creality K1, xTool F1 Ultra, TwoTrees TTC450, skärplottern Redsail RS800C och värmepressen Secabo TC5.
+/maskiner/bambu-lab-x1-carbon/ | Bambu Lab X1 Carbon: instruktion på svenska, steg för steg | Så använder du Bambu Lab X1 Carbon: säkerhet, stöd och infill, byta filament i AMS, första utskriften, felsökning och städning. Går att skriva ut.
+/maskiner/creality-k1/ | Creality K1: instruktion på svenska, steg för steg | Så använder du Creality K1: säkerhet, stöd och infill, byta filament, starta från USB, felsökning och städning. Går att skriva ut.
+/maskiner/xtool-f1-ultra/ | xTool F1 Ultra: instruktion på svenska, steg för steg | Så graverar och skär du med xTool F1 Ultra: säkerhet, materialval, rotationsaxel, band, felsökning och städning. Går att skriva ut.
+/maskiner/twotrees-ttc450/ | TwoTrees TTC450: instruktion på svenska, steg för steg | Så använder du CNC-fräsen TwoTrees TTC450: säkerhet, djup och flikar, nollpunkt, välja och byta fräs, felsökning och städning. Går att skriva ut.
+/maskiner/redsail-rs800c/ | Redsail RS800C: instruktion på svenska, steg för steg | Så använder du skärplottern Redsail RS800C: välj material, ställ in kniven, skär vinyl och textilfolie, rensa, felsök och städa. Går att skriva ut.
+/maskiner/secabo-tc5/ | Secabo TC5: instruktion på svenska, steg för steg | Så använder du värmepressen Secabo TC5: temperatur, tid och tryck för tyg och textilfolie, felsökning och säkerhet. Går att skriva ut.
 /skrivbord/ | Skrivbordsplaneraren: rita ditt skrivbord i 3D | Rita skrivbordet i 3D med exakta mått, ställ ut skärmar och prylar, och bygg hyllor av rör med kaplista.
 /japanska/ | Japanska på YouTube: Chrome-tillägg, ord för ord | Gratis Chrome-tillägg som visar japanska undertexter på YouTube ord för ord, med svensk ljudskrift och översättning.
 /skyldig/ | Den skyldige: vem ligger bakom AFTN? | Daniel erkänner att han ligger bakom Akademin för tillämpad nyfikenhet. Här kan du skriva till honom.
@@ -24,4 +30,5 @@
 /en/network/ | The OSI model explained: follow a letter through a network | The seven layers of the OSI model as floors in a house. Send a ping, watch the TCP handshake, DNS and ARP step by step, and see what happens when it fails.
 /en/snowboard/ | The Snowboard Game: random snowboard tricks for your crew | Draws snowboard tricks for you and your crew, from your first turns to a triple cork. Five lives each. Works without signal.
 /en/patience/ | Patience: free Klondike and Spider solitaire | Play patience in your browser: Klondike and Spider solitaire that get harder as you win. Free, no ads, works offline.
+/en/bass/ | Ear & Groove: ear training and timing for electric bass | Train your ear and timing on electric bass in your browser. The exercises listen to what you play through your microphone or audio interface.
 /en/culprit/ | The Culprit: who is behind AFTN? | Daniel confesses to being behind the Academy for Thoughtful Nonsense. Write to him here.

@@ -41,7 +41,7 @@ a{color:inherit}h1,h2,h3,p{margin:0;font-weight:400}
 .cover{position:relative;flex:1 1 0;max-width:230px;height:min(100%,360px);padding:clamp(10px,2vh,20px) clamp(8px,1.4vw,18px) 14px 24px;border-radius:3px 7px 7px 3px;background:var(--c);color:var(--pale);display:flex;flex-direction:column;justify-content:space-between;box-shadow:inset 14px 0 16px -8px rgba(0,0,0,.7),inset 0 0 0 1px rgba(255,220,160,.12),8px 0 18px -6px #000;transition:transform .25s}
 .cover::after{content:"";position:absolute;inset:9px 9px 9px 19px;border:1px solid rgba(226,184,112,.55);border-radius:2px;pointer-events:none}
 .cover b{display:block;font-weight:400;font-size:clamp(20px,2.1vw,29px);line-height:1.05;padding:6px 4px 0}.cover>span{min-width:0}.cover i{padding:0 4px;font-size:16px;line-height:1.15}.cover em{padding:0 4px 6px;font-style:normal;font-size:16px;color:#e9bf78}
-button.cover:hover{transform:translateY(-10px)}div.cover{filter:saturate(.45) brightness(.72)}
+a.cover{text-decoration:none}button.cover:hover,a.cover:hover{transform:translateY(-10px)}div.cover{filter:saturate(.45) brightness(.72)}
 #avd{display:flex;gap:10px;margin-top:12px}#avd button{min-height:44px;padding:0 16px;border:1px solid #8b6a3c;border-radius:6px;font-size:19px}#avd button[aria-pressed=true]{background:#dcc79c;color:var(--ink)}
 /* Boken */
 #book{position:absolute;inset:52px clamp(8px,4vw,48px) 62px;display:grid;grid-template-columns:1fr 1fr;color:var(--ink);box-shadow:0 22px 60px #000}
@@ -814,16 +814,18 @@ EASYCUT.fig = fonster('Easy Cut Studio', `<g class="part" data-p="cutter">${knap
 CANDLE.fig = fonster('Candle', `<g class="part" data-p="yta">${knapp(28, 92, 240, 176, 's')}<path class="l t" d="M60 230L150 256L244 214L150 188z"/><path class="l" d="M96 222L150 238L206 212L150 198zM118 220L150 229L182 213L150 206z"/></g><g class="part" data-p="kod">${knapp(28, 276, 240, 80)}<path class="l t" d="M40 290H150M40 304H190M40 318H132M40 332H176M40 346H120"/></g><g class="part" data-p="knappar">${knapp(278, 92, 114, 190, 's')}${knapp(286, 102, 46, 22)}${knapp(338, 102, 46, 22)}${knapp(320, 146, 30, 30)}${knapp(286, 180, 30, 30)}${knapp(320, 180, 30, 30, 'd')}${knapp(354, 180, 30, 30)}${knapp(320, 214, 30, 30)}</g><g class="part" data-p="kor">${knapp(278, 294, 114, 26, 'd')}${knapp(278, 328, 114, 26, 'd')}</g>`,
   [['yta', 262, 104], ['kod', 262, 290], ['knappar', 284, 262], ['kor', 284, 342]]);
 
+// Maskinernas egna sidor, gjorda av bygg.js
+const SIDA = { 'x1-carbon': 'bambu-lab-x1-carbon', k1: 'creality-k1', 'f1-ultra': 'xtool-f1-ultra', ttc450: 'twotrees-ttc450', rs800c: 'redsail-rs800c', tc5: 'secabo-tc5' };
 const $ = (s) => document.querySelector(s), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const slug = (s) => s.toLowerCase().replace(/å|ä/g, 'a').replace(/ö/g, 'o').replace(/ /g, '-');
 let book = null, tab = '', at = 0, shown = ''; // at = -1 är listan med alla steg
 const AVD = { cad: ['CAD, rita', 'Här ritar du saken. Filen tar du sedan med till CAM.'], cam: ['CAM, kör', 'Här gör du om ritningen till något som maskinen kan följa.'] };
 let maskin = null; // maskinen vars hylla man kom ifrån
 const hylla = (p, m) => {
-  $('#sh').textContent = m ? m.name : p ? 'Programmen' : 'Maskinparken'; $('#sp').textContent = m ? 'Handboken, och programmen du använder till maskinen.' : p ? AVD[p][1] : 'Välj maskin, så får du handboken och programmen som hör till.'; $('#avd').hidden = !p;
+  $('#sh').textContent = m ? m.name : p ? 'Programmen' : 'Maskinparken'; $('#sp').textContent = m ? 'Handboken, och programmen du använder till maskinen. ' : p ? AVD[p][1] : 'Välj maskin, så får du handboken och programmen som hör till.'; if (m) { const l = el('a', '', 'Hela handboken på en sida, att läsa eller skriva ut.'); l.href = SIDA[m.id] + '/'; $('#sp').append(l); } $('#avd').hidden = !p;
   $('#avd').replaceChildren(...Object.keys(AVD).map((k) => { const b = el('button', '', AVD[k][0]); b.setAttribute('aria-pressed', k === p); b.onclick = () => { location.hash = k; }; return b; }));
   const L = m ? [m, ...m.prog.map((id) => BOOKS.find((b) => b.id === id))] : BOOKS.filter((b) => (b.avd || '') === p);
-  $('#row').replaceChildren(...L.map((b) => { const e = el('button', 'cover'), t = el('span'); e.style.setProperty('--c', b.c); t.append(el('b', '', b === m ? 'Handboken' : b.name)); e.append(t, el('i', '', b.kind), el('em', '', b.lic || (m ? 'Börja här' : b.prog.length + 1 + ' böcker'))); e.onclick = () => { if (m || p) { maskin = m; go(b.id); } else location.hash = 'maskin/' + b.id; }; return e; })); namn(); };
+  $('#row').replaceChildren(...L.map((b) => { const e = el(m || p ? 'button' : 'a', 'cover'), t = el('span'); if (!m && !p) e.href = SIDA[b.id] + '/'; e.style.setProperty('--c', b.c); t.append(el('b', '', b === m ? 'Handboken' : b.name)); e.append(t, el('i', '', b.kind), el('em', '', b.lic || (m ? 'Börja här' : b.prog.length + 1 + ' böcker'))); e.onclick = (v) => { if (v.ctrlKey || v.metaKey || v.shiftKey) return; v.preventDefault(); if (m || p) { maskin = m; go(b.id); } else location.hash = 'maskin/' + b.id; }; return e; })); namn(); };
 // Namnet på ryggen krymper hellre än bryts mitt i ett ord
 const namn = () => document.querySelectorAll('.cover b').forEach((b) => { b.style.removeProperty('font-size'); let f = parseFloat(getComputedStyle(b).fontSize); while (b.scrollWidth > b.clientWidth && f > 11) b.style.setProperty('font-size', (f -= .5) + 'px', 'important'); });
 const go = (id, t, n) => { location.hash = id ? [id, t && slug(t), t && (n < 0 ? 'alla' : n + 1)].filter(Boolean).join('/') : ''; if (!id) route(); };

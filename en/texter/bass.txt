@@ -1,0 +1,11 @@
+# Appen har redan båda språken. Här väljs engelska från början.
+- <html lang="sv">
++ <html lang="en">
+- <h1>Gehör <span>&amp;</span> Groove</h1>
++ <h1>Ear <span>&amp;</span> Groove</h1>
+- store.get("lang", (navigator.language||"sv").toLowerCase().startsWith("sv")?"sv":"en")
++ store.get("lang-en", "en")
+- store.set("lang","sv")
++ store.set("lang-en","sv")
+- store.set("lang","en")
++ store.set("lang-en","en")

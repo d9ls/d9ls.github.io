@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROT = Path(__file__).resolve().parent.parent
 BAS = 'https://aftn.se'
-PAR = {'/': '/en/', '/natverk/': '/en/network/', '/snowboard/': '/en/snowboard/', '/patiens/': '/en/patience/', '/skyldig/': '/en/culprit/'}
+PAR = {'/': '/en/', '/natverk/': '/en/network/', '/snowboard/': '/en/snowboard/', '/patiens/': '/en/patience/', '/skyldig/': '/en/culprit/', '/bas/': '/en/bass/'}
 KALLOR = {'/fia/': 'fia', '/fia/test/': 'test', '/fia/guide/': 'guide', '/sallskapsspel/': 'samling', '/plump/': 'plump', '/vandtia/': 'vandtia', '/yatzy/': 'yatzy', '/sanka-skepp/': 'skepp'}
 ANDRA = ['/arshjulet/']  # egna repon på samma domän
 
@@ -64,6 +64,7 @@ def alla(en):
         if p in KALLOR: skriv(ROT / f'spelkod/src/{KALLOR[p]}.html', p, r, t, d)
 
 
+if subprocess.run(['node', str(ROT / 'maskiner/bygg.js')]).returncode: sys.exit('Maskinsidorna gick inte att bygga')
 alla(False)
 if subprocess.run([sys.executable, str(ROT / 'en/bygg.py')]).returncode: sys.exit('De engelska sidorna gick inte att bygga')
 alla(True)
