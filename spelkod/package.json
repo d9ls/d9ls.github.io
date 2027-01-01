@@ -1,0 +1,7 @@
+{
+  "name": "aftn-sallskapsspel",
+  "private": true,
+  "description": "Källkoden till sällskapsspelen på aftn.se",
+  "scripts": { "build": "node build.js", "test": "for f in test/*.js; do echo \"== $f\"; node $f || exit 1; done" },
+  "dependencies": { "peerjs": "^1.5.5", "qrcode-generator": "^2.0.4" }
+}

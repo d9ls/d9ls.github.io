@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Fia, klassiskt och med hemliga kort</title>
+<meta name="description" content="Fia på stor skärm med mobilerna som handkontroller. Klassiska regler eller hemliga kort.">
+<style>
+/*BASE*/
+/*FIACSS*/
+</style>
+</head>
+<body>
+<main id="val" class="mitt">
+  <p><a href="../sallskapsspel/">Alla sällskapsspel</a></p>
+  <img class="omslag" src="../spel-lit.webp" alt="" onerror="this.hidden=true">
+  <div class="stapel"><h1>Fia <span class="beta">Beta</span></h1><p>Spela som vanligt eller med hemliga kort. Brädet visas på en stor skärm och mobilen är din handkontroll.</p></div>
+  <p id="fil" class="varning" hidden>Sidan är öppnad som fil eller förhandsvisning. Du kan titta på datorspelare, men mobilerna kan ansluta först när du öppnar den från aftn.se.</p>
+  <div class="stapel"><button id="nytt" class="stor">Visa brädet här</button><button id="fortsatt" hidden>Fortsätt senaste partiet</button></div>
+  <form id="anslut" class="stapel"><div><label for="kod">Rumskod från stora skärmen</label><input id="kod" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="5"></div><button>Gå med som spelare</button></form>
+  <p class="dov"><a href="guide/">Så spelar ni tillsammans</a>, och så fungerar tekniken.<br>Krånglar anslutningen? <a href="test/">Testa dina enheter</a>.</p>
+</main>
+
+<main id="lobby" class="lobby" hidden>
+  <section class="stapel"><div class="qr" id="qr"></div><div class="kod" id="lkod"></div><p id="lstatus" role="status" class="dov"></p></section>
+  <section class="stapel" style="gap:1.5rem">
+    <h1>Skanna och gå med</h1>
+    <ul class="platser" id="platser"></ul>
+    <fieldset><legend>Regler</legend><div class="valj" id="regler"><button data-m="0">Klassisk fia</button><button data-m="1">Med hemliga kort</button></div><p id="regeltext" class="dov" style="margin-top:.6rem"></p></fieldset>
+    <fieldset><legend>Pjäser per spelare</legend><div class="valj" id="storlek"><button data-n="2">2, kort parti</button><button data-n="4">4, helt parti</button></div></fieldset>
+    <div class="rad"><button id="starta" class="stor">Starta partiet</button><span id="starthint" class="dov"></span></div>
+  </section>
+</main>
+
+<main id="bord" class="bord" hidden>
+  <div class="plan" id="plan"></div>
+  <section class="sida">
+    <div class="tur"><div class="skugga" style="flex:1;min-width:0"><div class="namnlapp blad"><span id="turfigur"></span><div><h1 id="turnamn"></h1><p id="turtext"></p></div></div></div><div class="tarning" id="btarning"></div></div>
+    <ul class="stallning" id="stallning"></ul>
+    <ul class="logg" id="logg" aria-live="polite"></ul>
+    <div class="rad" id="slut" hidden><button id="igen" class="stor">Spela igen</button></div>
+    <div class="fot"><span>Rum <b id="bkod"></b></span><button id="ljud"></button><button id="avsluta">Avsluta partiet</button></div>
+  </section>
+</main>
+
+<main id="namnval" class="mitt" hidden>
+  <div><h1>Vad heter du?</h1><p>Namnet visas på stora skärmen.</p></div>
+  <form id="namnform" class="stapel"><div><label for="namn">Namn</label><input id="namn" type="text" maxlength="14" autocomplete="given-name" required></div><button class="stor">Gå med</button></form>
+</main>
+
+<main id="hand" class="hand" hidden>
+  <div class="jag" id="jag"></div>
+  <p id="mfel" class="varning" role="status" hidden></p>
+  <div id="spel" class="stapel" style="gap:1.1rem">
+    <div class="nu-ruta"><h1 id="mrubrik"></h1><p id="mtext" aria-live="polite"></p></div>
+    <button id="bricka" disabled><div class="tarning" id="mtarning"></div><span id="brickatext">Slå tärningen</span></button>
+    <div id="val2" class="drag"></div>
+    <section id="kortdel" class="stapel"><h2>Dina hemliga kort</h2><div class="kort" id="kort"></div></section>
+    <button id="visaplan" aria-expanded="false">Visa brädet här också</button>
+    <div id="mplan" hidden></div>
+  </div>
+</main>
+<script>/*LIBS*/</script>
+<script>
+/*NET*/
+/*ENGINE*/
+const $ = id => document.getElementById(id), PREFIX = 'aftn-fia-', SPARA = 'aftn-fia-parti';
+const show = id => { for (const m of document.querySelectorAll('main')) m.hidden = m.id !== id; };
+const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} }, del: k => { try { localStorage.removeItem(k); } catch {} } };
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+$('fil').hidden = !Net.local;
+
+/*BORD*/
+const imal = p => { const n = p.pos.filter(x => x === 44).length; return n ? n + ' av ' + p.pos.length + ' i mål' : 'ingen i mål'; };
+/*SKRIVBORD*/
+
+/* ---------- Värd ---------- */
+function hostGame(saved) {
+  let S = saved?.S || Fia.create(), net, timer, online = false, brade = null, tarning = null, visad = -1, spelar = false; const ko = [];
+  const seats = new Map(); // anslutning -> plats
+  const P = seat => S.players.find(p => p.seat === seat);
+  const save = () => store.set(SPARA, JSON.stringify({ S, code: net?.code || saved?.code }));
+  for (const p of S.players) p.online = false;
+
+  function sync() {
+    save();
+    for (const [id, seat] of seats) net.send(id, { t: 'vy', v: Fia.view(S, seat) });
+    draw(); plan();
+  }
+  function plan() {
+    clearTimeout(timer);
+    if (!S.started || S.winner !== null) return;
+    const p = Fia.cur(S), seq = S.seq;
+    const auto = Fia.stuck(S) ? { do: 'pass' } : p.bot || p.auto ? 'tänk' : null;
+    if (auto) timer = setTimeout(() => { if (S.seq === seq) { Fia.act(S, p.seat, auto === 'tänk' ? Fia.think(S) : auto); sync(); } }, (S.ev?.seq === seq ? Fia.time(S.ev) : 0) + (auto === 'tänk' ? 350 : 800));
+  }
+  function draw() {
+    if (!S.started) {
+      document.body.classList.remove('spelar'); show('lobby'); ko.length = 0; brade = null; visad = -1; $('plan').replaceChildren();
+      const ul = $('platser'); ul.replaceChildren();
+      for (const p of S.players) {
+        const li = el('li', { className: 'blad', innerHTML: badge(p.seat) }, el('span', { textContent: p.name + (!p.bot && !p.online ? ' (frånkopplad)' : '') }));
+        li.append(el('button', { textContent: 'Ta bort', onclick: () => { for (const [id, s] of seats) if (s === p.seat) { seats.delete(id); net.send(id, { t: 'nej', text: 'Värden tog bort dig från partiet.' }); } S.players = S.players.filter(x => x !== p); sync(); } }));
+        li.lastChild.setAttribute('aria-label', 'Ta bort ' + p.name); ul.append(li);
+      }
+      if (S.players.length < 4) ul.append(el('li', { className: 'ledig' }, el('span', { textContent: 'Ledig plats' }), el('button', { textContent: 'Lägg till datorspelare', onclick: () => { const n = ['Ada', 'Linné', 'Polhem', 'Celsius'].find(n => !S.players.some(p => p.name === n)); Fia.addPlayer(S, { name: n, bot: true }); sync(); } })));
+      for (const b of $('storlek').children) b.setAttribute('aria-pressed', +b.dataset.n === S.size);
+      for (const b of $('regler').children) b.setAttribute('aria-pressed', !!+b.dataset.m === S.cards);
+      $('regeltext').textContent = S.cards ? 'Alla börjar med en pjäs ute och tre hemliga kort. Landa på en stjärna eller slå hem någon för att dra fler.' : 'Ut på en etta, eller två pjäser ut på en sexa. Sexa ger ett extra slag. Du får inte gå förbi egna pjäser.';
+      $('starta').disabled = S.players.length < 2;
+      $('starthint').textContent = S.players.length < 2 ? 'Det behövs minst två spelare.' : '';
+      return;
+    }
+    show('bord');
+    const v = structuredClone(Fia.view(S)); v.moves = Fia.moves(S).map(m => ({ ...m })); ko.push(v); kor();
+  }
+  // Händelserna spelas upp i tur och ordning, så att allt hinns se
+  async function kor() {
+    if (spelar) return; spelar = true;
+    while (ko.length) { const v = ko.shift(); try { await scen(v, ko.length > 2); } catch (e) { console.error(e); } }
+    spelar = false;
+  }
+  async function scen(v, fort) {
+    if (!brade || brade.typ !== v.cards + '-' + v.size) { brade = new Board($('plan'), v); tarning ||= new Die($('btarning')); await brade.rest(v, v.moves, true); tarning.set(v.die); }
+    const min = brade, ev = v.ev, ny = ev && ev.seq === v.seq && visad === v.seq - 1 && !fort; visad = v.seq;
+    if (v.seq && !ev) $('plan').querySelector('.diplom')?.remove();
+    if (ny) {
+      const who = v.players.find(p => p.seat === ev.seat);
+      const kasta = async () => { lapp(who, 'slår'); tarning.set(ev.die, true); Snd.dice(); await sleep(920); };
+      if (ev.do === 'roll') await kasta();
+      if (ev.do === 'card') {
+        const C = Fia.CARDS[ev.c], k = el('div', { className: 'visat blad', innerHTML: icon(ev.c) }, el('span', { textContent: C.name }), el('small', { textContent: who.name }));
+        $('plan').append(k); Snd.card(); await sleep(1250); k.remove(); if (ev.c === 'omkast') await kasta();
+      }
+      if (ev.do === 'move') { lapp(who, 'flyttar'); await brade.play(ev, Snd); }
+    }
+    if (brade !== min || !S.started) return; // partiet avslutades under tiden
+    panel(v); await brade.rest(v, v.moves, fort);
+  }
+  function lapp(p, text) { $('turfigur').innerHTML = badge(p.seat); $('turnamn').textContent = p.name; $('turtext').textContent = text; }
+  function panel(v) {
+    const w = v.winner !== null ? P(v.winner) : null, c = v.players.find(p => p.seat === v.turn);
+    lapp(w || c, w ? 'vann partiet' : v.phase === 'roll' ? 'ska slå' : v.moves.length ? 'väljer pjäs' : 'kan inte flytta');
+    if (!tarning.box.classList.contains('kast') || v.ev?.do !== 'roll') tarning.set(v.die);
+    $('btarning').classList.toggle('vilar', v.phase === 'roll');
+    const ul = $('stallning'); ul.replaceChildren();
+    for (const p of v.players) {
+      const li = el('li', { className: p.seat === v.turn ? 'nu' : '', innerHTML: badge(p.seat) }, el('b', { textContent: p.name }));
+      if (!p.bot && !p.online) li.append(p.auto ? el('small', { textContent: 'datorn spelar' }) : el('button', { textContent: 'Borta: låt datorn spela', onclick: () => { P(p.seat).auto = true; sync(); } }));
+      else li.append(el('small', { textContent: (p.shield ? 'sköld, ' : '') + (v.cards ? (p.cards || 'inga') + ' kort, ' : '') + imal(p) }));
+      ul.append(li);
+    }
+    $('logg').replaceChildren(...v.log.slice().reverse().map(l => el('li', { textContent: l.text })));
+    $('slut').hidden = !w; $('bkod').textContent = net.code;
+    const old = $('plan').querySelector('.diplom');
+    if (!w) old?.remove();
+    else if (!old) { $('plan').append(el('div', { className: 'diplom blad', innerHTML: badge(w.seat) }, el('p', { textContent: 'Akademin för tillämpad nyfikenhet intygar att' }), el('h2', { textContent: w.name }), el('p', { textContent: 'har fått hem alla sina pjäser' }), el('em', { textContent: 'Godkänd utan tvekan' }))); Snd.win(); }
+  }
+  const ljud = () => $('ljud').textContent = Snd.on ? 'Stäng av ljudet' : 'Slå på ljudet'; ljud();
+  $('ljud').onclick = () => { Snd.toggle(); ljud(); };
+  Net.qrWait($('qr'), Net.local ? 'Ingen QR-kod här. Sidan är öppnad som fil eller förhandsvisning. Öppna den från aftn.se i stället.' : 'Hämtar QR-kod.');
+  net = Net.host({
+    prefix: PREFIX, code: saved?.code,
+    onCode: c => { $('lkod').textContent = c; if (!Net.local) Net.qr($('qr'), Net.joinUrl(c)); save(); },
+    onStatus: s => { if (s === 'förmedlare-borta' && !Net.local && !$('qr').querySelector('svg')) Net.qrWait($('qr'), 'Ingen QR-kod än. Når inte förmedlaren. Kontrollera internet, VPN och reklamblockerare.'); online = s === 'klar'; $('lstatus').textContent = { 'förmedlare': 'Öppnar rummet.', klar: Net.local ? '' : 'Rummet är öppet.', 'förmedlare-borta': 'Når inte förmedlaren. Du kan spela mot datorn medan sidan försöker igen.', 'återtar': 'Öppnar rummet igen.' }[s]; },
+    onMessage: (id, m) => {
+      if (m.t === 'hej') {
+        const token = String(m.token || '').slice(0, 60), name = String(m.namn || '').trim().slice(0, 14) || 'Spelare';
+        if (token.length < 16) return;
+        let p = S.players.find(p => p.token === token);
+        if (!p) {
+          if (S.started) return net.send(id, { t: 'nej', text: 'Partiet har redan börjat. Vänta på nästa.' });
+          p = Fia.addPlayer(S, { name, token });
+          if (!p) return net.send(id, { t: 'nej', text: 'Alla fyra platser är upptagna.' });
+        } else for (const [o, s] of seats) if (s === p.seat && o !== id) { seats.delete(o); net.drop(o); }
+        if (!S.started) p.name = name;
+        p.online = true; p.auto = false; seats.set(id, p.seat); sync();
+      } else if (m.t === 'gör' && seats.has(id)) {
+        if (m.seq === S.seq && Fia.act(S, seats.get(id), m.a)) sync(); else net.send(id, { t: 'vy', v: Fia.view(S, seats.get(id)) });
+      }
+    },
+    onLeave: id => { const p = P(seats.get(id)); seats.delete(id); if (p && ![...seats.values()].includes(p.seat)) { p.online = false; sync(); } },
+  });
+  $('storlek').onclick = e => { const n = +e.target.dataset.n; if (n) { S.size = n; sync(); } };
+  $('regler').onclick = e => { const m = e.target.dataset.m; if (m) { S.cards = m === '1'; S.size = S.cards ? 2 : 4; sync(); } };
+  $('starta').onclick = $('igen').onclick = () => { if (Fia.start(S)) { for (const p of S.players) p.auto = !p.bot && !p.online; sync(); } };
+  let sure;
+  $('avsluta').onclick = e => {
+    const b = e.currentTarget;
+    if (!sure && S.winner === null) { b.textContent = 'Säker? Tryck igen'; sure = setTimeout(() => { sure = 0; b.textContent = 'Avsluta partiet'; }, 3000); return; }
+    clearTimeout(sure); sure = 0; b.textContent = 'Avsluta partiet';
+    const keep = S.players, { size, cards } = S; S = Fia.create(); S.size = size; S.cards = cards; S.players = keep.map(p => ({ ...p, pos: [], hand: [], auto: false, shield: false })); sync();
+  };
+  Net.awake(); sync();
+}
+let saved = null; try { saved = JSON.parse(store.get(SPARA)); } catch {}
+if (saved?.S?.started && saved.S.winner === null && saved.code) { $('fortsatt').hidden = false; $('fortsatt').onclick = () => hostGame(saved); }
+$('nytt').onclick = () => hostGame(null);
+
+/* ---------- Spelare ---------- */
+function playerGame(code, name) {
+  document.body.classList.add('spelar'); show('hand'); $('spel').hidden = true; Net.awake();
+  let token = store.get('aftn-fia-jag');
+  if (!token) { token = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join(''); store.set('aftn-fia-jag', token); }
+  let v = null, trapPick = false, no = false, open = false, vanta = 0, brade = null; const tarning = new Die($('mtarning'));
+  const fel = t => { $('mfel').hidden = !t; $('mfel').textContent = t || ''; };
+  const net = Net.client({
+    prefix: PREFIX, code,
+    onStatus: s => {
+      if (s === 'ansluten') { fel(''); return; }
+      if (no) return;
+      fel({ 'förmedlare-borta': 'Når inte förmedlaren. Kontrollera internet. Försöker igen.', 'inget-rum': `Hittar inte rum ${code}. Kontrollera att stora skärmen är öppen. Försöker igen.`, 'ingen-direktväg': 'Får ingen direktkontakt. Stäng av VPN, undvik gästnät eller prova en hotspot. Försöker igen.', tappad: 'Tappade kontakten. Ansluter igen.' }[s] || ($('mfel').hidden ? 'Ansluter.' : $('mfel').textContent));
+      render();
+    },
+    onOpen: () => { no = false; net.send({ t: 'hej', token, namn: name }); },
+    onMessage: m => {
+      if (m.t === 'nej') { no = true; v = null; fel(m.text); render(); }
+      if (m.t === 'vy') {
+        // Vänta in det som spelas upp på stora skärmen innan nästa val visas
+        const n = m.v, ev = n.ev, ny = v && ev && ev.seq === n.seq && v.seq === n.seq - 1, old = v;
+        if (!v || v.seq !== n.seq) trapPick = false;
+        no = false; fel(''); clearTimeout(vanta);
+        if (v && v.seq === n.seq && vantar) { nasta = n; vanta = setTimeout(klart, 400); return; }
+        if (!ny || calm.matches) { v = n; vantar = false; render(!ny); return; }
+        vantar = true; nasta = n; v = { ...old, seq: n.seq };
+        const who = n.players.find(p => p.seat === ev.seat), jag = ev.seat === n.me.seat;
+        for (const b of document.querySelectorAll('#val2 button,#kort button')) b.disabled = true;
+        $('bricka').disabled = true; $('bricka').className = ''; $('brickatext').hidden = true;
+        const kasta = () => { $('mrubrik').textContent = jag ? 'Du slår' : who.name + ' slår'; $('mtext').textContent = ''; $('val2').replaceChildren(); tarning.set(ev.die, true); if (jag) navigator.vibrate?.([20, 50, 20, 80, 15]); };
+        if (ev.do === 'roll') kasta(); if (ev.c === 'omkast') setTimeout(() => { if (nasta === n) kasta(); }, 1260);
+        if (ev.do === 'move') { $('val2').replaceChildren(); $('mrubrik').textContent = jag ? 'Du flyttar' : who.name + ' flyttar'; $('mtext').textContent = ''; if (open && brade) brade.play(ev, { step() {}, hit() {}, trap() {}, goal() {} }); if (ev.hits.some(h => h.seat === n.me.seat) || (ev.trap !== null && jag)) setTimeout(() => navigator.vibrate?.(200), Fia.time(ev) - 800); }
+        vanta = setTimeout(klart, Fia.time(ev));
+      }
+    },
+  });
+  let vantar = false, nasta = null;
+  function klart() { vantar = false; if (!nasta) return; v = nasta; nasta = null; render(); if (v.me.moves && v.phase === 'roll') navigator.vibrate?.(40); }
+  const go = a => { trapPick = false; if (net.send({ t: 'gör', seq: v.seq, a })) for (const b of document.querySelectorAll('#val2 button,#kort button,#bricka')) b.disabled = true; };
+  $('bricka').onclick = () => go({ do: 'roll' });
+  const where = p => p < 0 ? 'hemma' : p >= 40 ? 'på upploppet' : 'på steg ' + (p + 1);
+  function render(hopp = false) {
+    $('spel').hidden = !v; if (!v || (vantar && !hopp)) return;
+    const me = v.players.find(p => p.seat === v.me.seat), mine = !!v.me.moves, now = v.players.find(p => p.seat === v.turn), up = !!net.conn;
+    $('hand').className = 'hand f' + me.seat;
+    $('jag').innerHTML = badge(me.seat); $('jag').append(el('span', { textContent: me.name }), el('small', { textContent: v.started ? imal(me) : 'Rum ' + code }));
+    const box = $('val2'); box.replaceChildren();
+    let r, t = v.log.length ? v.log[v.log.length - 1].text : '';
+    const btn = (text, a, cls = 'blad') => { const b = el('button', { className: cls, disabled: !up, onclick: () => go(a) }); if (a.k !== undefined) b.innerHTML = badge(me.seat, a.k + 1); b.append(el('span', { textContent: text })); box.append(b); };
+    if (!v.started) { r = 'Du är med!'; t = 'Partiet startas på stora skärmen.'; }
+    else if (v.winner !== null) { r = v.winner === me.seat ? 'Du vann!' : v.players.find(p => p.seat === v.winner).name + ' vann'; t = 'Nästa parti startas på stora skärmen.'; }
+    else if (!mine) r = now.name + ' spelar';
+    else if (trapPick) {
+      r = 'Göm fällan'; t = 'Under vilken pjäs?';
+      for (const k of v.me.spots) btn(`Pjäs ${k + 1}, ${where(me.pos[k])}`, { do: 'card', c: 'falla', k });
+      box.append(el('button', { className: 'ut', textContent: 'Avbryt', onclick: () => { trapPick = false; render(); } }));
+    } else if (v.phase === 'roll') { r = 'Din tur'; t = 'Slå, eller spela ett kort först.'; if (!v.me.usable) t = ''; if (!v.me.usable.length) t = 'Slå tärningen.'; }
+    else {
+      r = 'Du slog ' + v.die + (v.bonus ? ' + ' + v.bonus : '');
+      t = v.me.moves.length ? 'Välj pjäs att flytta.' : v.me.stuck ? 'Ingen pjäs kan flytta. Turen går vidare.' : 'Ingen pjäs kan flytta. Spela ett kort eller stå över.';
+      for (const m of v.me.moves) btn(`Pjäs ${m.k + 1}: ` + (m.k2 !== null ? 'gå ut på brädet tillsammans med pjäs ' + (m.k2 + 1) : m.from < 0 ? 'gå ut på brädet' : m.to === 44 ? 'gå i mål' : m.to >= 40 ? 'gå in på upploppet' : `till steg ${m.to + 1}`) + (m.hit.length ? ', slå hem ' + m.hit.join(' och ') : '') + (m.star ? ', dra ett kort' : ''), { do: 'move', k: m.k });
+      if (!v.me.moves.length && !v.me.stuck) btn('Stå över', { do: 'pass' }, 'ut');
+    }
+    $('mrubrik').textContent = r; $('mtext').textContent = t;
+    const sla = mine && v.phase === 'roll' && !trapPick;
+    $('bricka').hidden = !v.started || v.winner !== null; $('bricka').disabled = !sla || !up; $('bricka').className = sla ? 'slå' : ''; $('brickatext').hidden = !sla;
+    if (v.ev?.seq !== v.seq || (v.ev.do !== 'roll' && v.ev.c !== 'omkast')) tarning.set(v.die);
+    $('mtarning').classList.toggle('vilar', v.phase === 'roll' && !sla);
+    $('kortdel').hidden = !v.cards || !v.started || v.winner !== null;
+    $('kort').replaceChildren(...v.me.hand.map(c => { const C = Fia.CARDS[c]; return el('button', { className: 'blad', innerHTML: icon(c), disabled: !up || trapPick || !v.me.usable?.includes(c), onclick: () => { if (c === 'falla') { trapPick = true; render(); scrollTo({ top: 0, behavior: 'smooth' }); } else go({ do: 'card', c }); } }, el('b', { textContent: C.name }), el('small', { textContent: C.text }), el('i', { textContent: C.when })); }));
+    if (!v.me.hand.length) $('kort').append(el('p', { className: 'dov', textContent: 'Inga kort. Landa på en stjärna eller slå hem någon för att få fler.', style: 'grid-column:1/-1' }));
+    $('visaplan').hidden = !v.started; $('mplan').hidden = !open || !v.started;
+    if (open && v.started) { if (!brade || brade.typ !== v.cards + '-' + v.size) brade = new Board($('mplan'), v); brade.rest(v, v.me.moves || []); }
+  }
+  $('visaplan').onclick = e => { open = !open; e.currentTarget.textContent = open ? 'Dölj brädet' : 'Visa brädet här också'; e.currentTarget.setAttribute('aria-expanded', open); render(); };
+}
+$('anslut').onsubmit = e => { e.preventDefault(); const c = Net.cleanCode($('kod').value); if (c.length === 5) location.href = Net.joinUrl(c); else $('kod').focus(); };
+if (Net.room.length === 5) {
+  show('namnval'); $('namn').value = store.get('aftn-fia-namn') || '';
+  $('namnform').onsubmit = e => { e.preventDefault(); const n = $('namn').value.trim(); if (!n) return; store.set('aftn-fia-namn', n); playerGame(Net.room, n); };
+}
+</script>
+</body>
+</html>

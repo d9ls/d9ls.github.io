@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Plump</title>
+<meta name="description" content="Kortspelet Plump på stor skärm, med korten i mobilen. Gissa hur många stick du tar och pricka rätt.">
+<style>
+/*BASE*/
+/*FIACSS*/
+/*PLUMPCSS*/
+</style>
+</head>
+<body>
+<main id="val" class="mitt">
+  <p><a href="../sallskapsspel/">Alla sällskapsspel</a></p>
+  <div class="stapel"><h1>Plump <span class="beta">Beta</span></h1><p>Gissa hur många stick du tar. Prickar du rätt får du poäng, annars en plump i protokollet. Bordet visas på en stor skärm och korten ser du bara i din egen mobil.</p></div>
+  <p id="fil" class="varning" hidden>Sidan är öppnad som fil eller förhandsvisning. Du kan titta på datorspelare, men mobilerna kan ansluta först när du öppnar den från aftn.se.</p>
+  <div class="stapel"><button id="nytt" class="stor">Visa bordet här</button><button id="fortsatt" hidden>Fortsätt senaste partiet</button></div>
+  <form id="anslut" class="stapel"><div><label for="kod">Rumskod från stora skärmen</label><input id="kod" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="5"></div><button>Gå med som spelare</button></form>
+  <section class="stapel"><h2>Regler</h2>
+    <p>Alla får lika många kort. Bjud hur många stick du tror att du tar. Buden får aldrig gå jämnt ut, så någon missar alltid.</p>
+    <p>Högst bud lägger ut första kortet. Du måste lägga samma färg om du kan. Högsta kortet i den färgen tar sticket, det finns ingen trumf, och esset är högst.</p>
+    <p>Rätt bud ger 10 poäng plus antalet stick. Rätt bud på noll ger 5. Fel bud ger en plump.</p></section>
+  <p class="dov"><a href="../fia/guide/">Så spelar ni tillsammans</a>. Det fungerar likadant som i fia.<br>Krånglar anslutningen? <a href="../fia/test/">Testa dina enheter</a>.</p>
+</main>
+
+<main id="lobby" class="lobby" hidden>
+  <section class="stapel"><div class="qr" id="qr"></div><div class="kod" id="lkod"></div><p id="lstatus" role="status" class="dov"></p></section>
+  <section class="stapel" style="gap:1.3rem">
+    <h1>Skanna och gå med</h1>
+    <ul class="platser" id="platser"></ul>
+    <div class="valpar"><fieldset><legend>Antal kort</legend><div class="valj" id="langd"><button data-l="kort">5 till 1 till 5</button><button data-l="ner">10 till 1</button><button data-l="helt">10 till 1 till 10</button></div><p id="langdtext" class="dov" style="margin-top:.5rem"></p></fieldset>
+    <fieldset><legend>Budgivning</legend><div class="valj" id="budsatt"><button data-s="1">Alla samtidigt</button><button data-s="0">I tur och ordning</button></div><p id="budtext" class="dov" style="margin-top:.5rem"></p></fieldset></div>
+    <div class="rad"><button id="starta" class="stor">Starta partiet</button><span id="starthint" class="dov"></span></div>
+  </section>
+</main>
+
+<main id="bord" class="bord" hidden>
+  <div class="plan" id="plan"></div>
+  <section class="sida">
+    <div class="skugga"><div class="namnlapp blad"><span id="turfigur"></span><div><h1 id="turnamn"></h1><p id="turtext"></p></div></div></div>
+    <div><h2 id="givtext"></h2><p id="budlage" class="budrad dov" aria-live="polite"></p></div>
+    <ul class="stallning" id="stallning"></ul>
+    <ul class="logg" id="logg"></ul>
+    <div class="rad" id="slut" hidden><button id="igen" class="stor">Spela igen</button></div>
+    <div class="fot"><span>Rum <b id="bkod"></b></span><button id="ljud"></button><button id="avsluta">Avsluta partiet</button></div>
+  </section>
+</main>
+
+<main id="namnval" class="mitt" hidden>
+  <div><h1>Vad heter du?</h1><p>Namnet visas på stora skärmen.</p></div>
+  <form id="namnform" class="stapel"><div><label for="namn">Namn</label><input id="namn" type="text" maxlength="14" autocomplete="given-name" required></div><button class="stor">Gå med</button></form>
+</main>
+
+<main id="hand" class="hand" hidden>
+  <div class="jag" id="jag"></div>
+  <p id="mfel" class="varning" role="status" hidden></p>
+  <div id="spel" class="stapel" style="gap:1rem">
+    <div class="nu-ruta"><h1 id="mrubrik"></h1><p id="mtext" aria-live="polite"></p></div>
+    <div id="mbord"></div>
+    <div id="mval" class="stapel val3"></div>
+    <div id="mhand"></div>
+    <button id="visaprot" aria-expanded="false">Visa protokollet</button>
+    <div id="mtabell" class="blad" hidden></div>
+  </div>
+</main>
+<script>/*LIBS*/</script>
+<script>
+/*NET*/
+/*PLUMP*/
+/*RUM*/
+/*BORD*/
+/*KORT*/
+/*KORTGRAV*/
+/*SKRIVBORD*/
+const antal = (n, en, fl) => (n === 1 ? (en === 'plump' ? 'en' : 'ett') : n === 0 ? 'inga' : n) + ' ' + (n === 1 ? en : fl);
+const pluppar = p => { if (p.bid === null) return ''; let h = ''; for (let i = 0; i < Math.max(p.bid, p.won); i++) h += `<i class="stick ${i < p.won ? (i < p.bid ? 'tagen' : 'over') : ''}"></i>`; return h; };
+const läge = v => { const s = v.players.reduce((a, p) => a + (p.bid || 0), 0); return v.players.some(p => p.bid === null) ? '' : s > v.n ? `Överbjudet: ${s} bud på ${antal(v.n, 'stick', 'stick')}` : `Underbjudet: ${antal(s, 'bud', 'bud')} på ${antal(v.n, 'stick', 'stick')}`; };
+function tabell(v, max, ny) {
+  const R = v.players[0].rows, from = Math.max(0, R.length - max);
+  let h = `<table><thead><tr><th>Kort</th>${v.players.map(p => '<th></th>').join('')}</tr></thead><tbody>`;
+  for (let i = from; i < R.length; i++) h += `<tr class="${ny && i === R.length - 1 ? 'ny' : ''}"><td>${R[i].n}</td>${v.players.map((p, j) => { const r = p.rows[i]; return `<td style="--i:${j}">${r.pts === null ? plumpen(i * 5 + p.seat + 1) : r.pts}<s>${r.won}/${r.bid}</s></td>`; }).join('')}</tr>`;
+  h += `<tr class="summa"><td>Summa</td>${v.players.map(p => `<td>${p.score}</td>`).join('')}</tr></tbody></table>`;
+  const d = el('div', { innerHTML: h + '<p class="nyckel">Poäng eller plump, sedan tagna stick / bud</p>' }); d.querySelectorAll('th').forEach((t, i) => { if (i) t.textContent = v.players[i - 1].name; }); return d;
+}
+
+/* ---------- Stora skärmen ---------- */
+/*BORDET*/
+function skyltar(v) {
+  for (const p of v.players) {
+    const { s } = bord.skyltar.get(p.seat), d = s.firstChild, nu = v.turn === p.seat || (v.phase === 'bid' && v.sim && !p.done);
+    s.classList.toggle('nu', v.turn === p.seat && v.phase !== 'pause');
+    d.innerHTML = badge(p.seat); const sm = el('small');
+    sm.innerHTML = p.bid !== null ? `<span>Bud <em>${p.bid}</em></span>${pluppar(p)}` : `<span>${v.phase === 'rebid' ? 'bjuder om' : p.done ? 'har bjudit' : v.phase === 'bid' ? 'funderar' : ''}</span>`;
+    d.append(el('b', { textContent: p.name }), el('span', { className: 'po', textContent: p.score }), sm);
+    s.querySelector('.giv')?.remove(); if (v.dealer === p.seat) s.append(el('span', { className: 'giv', textContent: 'giv' }));
+  }
+}
+function lägg(x, direkt) {
+  const q = bord.skyltar.get(x.seat), k = Kort.make(x.c, 'lagd'); bord.kort.set(x.c, k); k.dataset.seat = x.seat;
+  const mål = plats(q.i, bord.n, bord.n > 4 ? 15 : bord.n > 3 ? 13 : 12);
+  if (!direkt) { ställ(k, q.xy, 'scale(.5) rotate(40deg)'); $('plan').append(k); void k.offsetWidth; } else $('plan').append(k);
+  ställ(k, mål, vila(q.i));
+}
+function protokoll(v, ny) {
+  $('plan').querySelector('.protokoll')?.remove();
+  const over = v.phase === 'over', d = el('div', { className: 'protokoll blad' });
+  if (over) {
+    const W = v.players.filter(p => v.winner.includes(p.seat)), pl = p => p.rows.filter(r => r.pts === null).length, värst = Math.max(...v.players.map(pl)), V = v.players.filter(p => pl(p) === värst);
+    d.style.textAlign = 'center'; d.append(el('p', { style: 'max-width:none', textContent: 'Akademin för tillämpad nyfikenhet intygar att' }), el('h2', { style: 'font-size:2.6em', textContent: W.map(p => p.name).join(' och ') }), el('p', { style: 'max-width:none;margin-bottom:.6em', textContent: 'förutsåg framtiden bäst av alla' }));
+    d.append(tabell(v, 6, ny)); if (värst) d.append(el('p', { style: 'max-width:none;margin-top:.5em;font-style:italic', textContent: `Mest bläck på fingrarna: ${V.map(p => p.name).join(' och ')}, ${antal(värst, 'plump', 'plumpar')}` }));
+  } else d.append(el('h2', { textContent: 'Protokoll' }), tabell(v, 10, ny));
+  if (!over) d.append(el('div', { className: 'rad' }, el('button', { textContent: 'Dela ut nästa giv', style: 'color:#f6e6c4', onclick: () => rumApi.nästa() })));
+  $('plan').append(d);
+  if (ny) v.players.forEach((p, i) => { if (p.rows[p.rows.length - 1].pts === null) setTimeout(() => d.isConnected && Snd.blot(), 500 + i * 220); });
+}
+let rumApi = {}, visad = -1;
+function panel(v, api) {
+  const c = v.players.find(p => p.seat === v.turn), W = v.winner && v.players.filter(p => v.winner.includes(p.seat));
+  const [f, n, t] = W ? [W[0].seat, W.map(p => p.name).join(' och '), 'vann partiet'] : v.phase === 'pause' ? [v.dealer, 'Given är slut', 'nästa delas ut strax'] : c ? [c.seat, c.name, { bid: 'bjuder', rebid: 'måste bjuda om', play: v.trick.length ? 'lägger kort' : 'lägger ut' }[v.phase]] : [v.dealer, 'Alla bjuder', 'hur många stick tar du?'];
+  $('turfigur').innerHTML = badge(f); $('turnamn').textContent = n; $('turtext').textContent = t;
+  $('givtext').textContent = `Giv ${v.r + 1} av ${v.rounds}, ${antal(v.n, 'kort', 'kort')}`; $('budlage').textContent = läge(v) || 'Buden får inte gå jämnt ut';
+  $('stallning').replaceChildren(...v.players.slice().sort((a, b) => b.score - a.score).map(p => {
+    const li = el('li', { className: p.seat === v.turn ? 'nu' : '', innerHTML: badge(p.seat) }, el('b', { textContent: p.name })), m = p.rows.filter(r => r.pts === null).length;
+    li.append(!p.bot && !p.online && !p.auto ? el('button', { textContent: 'Borta: låt datorn spela', onclick: () => api.takeover(p.seat) }) : el('small', { textContent: (!p.bot && p.auto ? 'datorn spelar, ' : '') + antal(m, 'plump', 'plumpar') }), el('span', { textContent: p.score })); return li;
+  }));
+  $('slut').hidden = v.phase !== 'over';
+}
+async function scen(v, fort, api) {
+  rumApi.nästa = () => { if (Plump.next(api.S)) api.sync(); };
+  const ev = v.ev, kall = bord.start !== v.players.map(p => p.seat).join() || !$('plan').firstChild, ny = ev && ev.seq === v.seq && visad === v.seq - 1 && !fort && !kall; 
+  if (kall) duka(v); visad = v.seq;
+  if (ev?.do === 'deal' && ev.seq === v.seq) {
+    $('plan').querySelector('.protokoll')?.remove(); for (const k of bord.kort.values()) k.remove(); bord.kort.clear();
+    if (ny || kall) {
+      skyltar(v); panel(v, api); mitt(); const a = bord.skyltar.get(ev.from), L = [];
+      for (let r = 0; r < Math.min(ev.n, 3); r++) for (const q of bord.skyltar.values()) { const k = Kort.back(); k.classList.add('lagd'); ställ(k, a.xy, 'scale(.4)'); $('plan').append(k); L.push(k); void k.offsetWidth; ställ(k, q.xy, `scale(.55) rotate(${r * 30 - 30}deg)`); Snd.card(); setTimeout(() => k.style.opacity = 0, 420); await sleep(820 / (Math.min(ev.n, 3) * bord.n)); }
+      await sleep(430); L.forEach(k => k.remove());
+    }
+  }
+  if (ny && ev.do === 'bid') Snd.step(2);
+  if (ny && ev.do === 'even') { skyltar(v); mitt('Buden går jämnt ut', `${v.players.find(p => p.seat === ev.seat).name} måste ändra sitt bud`); lampa(ev.seat); Snd.hit(); await sleep(1500); }
+  if (ny && ev.do === 'bids') { skyltar(v); mitt(läge(v)); Snd.goal(); await sleep(500); }
+  if (ev?.do === 'card' && ev.seq === v.seq && (ny || (ev.win !== null && !fort && !kall))) {
+    mitt(); for (const x of ev.trick) if (!bord.kort.has(x.c)) { lägg(x, x.c !== ev.c); }
+    Snd.card(); const t = bord.skyltar.get(ev.seat); t.s.classList.remove('nu'); Skrivbord.turn(.4); await sleep(430);
+    if (ev.win !== null) {
+      const w = ev.trick.find(x => x.seat === ev.win); bord.kort.get(w.c).classList.add('vann'); lampa(ev.win); Snd.step(6); await sleep(1100);
+      const q = bord.skyltar.get(ev.win); for (const x of ev.trick) { const k = bord.kort.get(x.c); k.classList.remove('vann'); ställ(k, q.xy, 'scale(.35) rotate(90deg)'); k.style.opacity = 0; } Snd.card(); Skrivbord.turn(1.5); await sleep(450);
+      for (const x of ev.trick) bord.kort.get(x.c).remove(); bord.kort.clear();
+    }
+  }
+  if (!api.S.started) return;
+  // Det som faktiskt ligger på bordet nu
+  for (const [c, k] of bord.kort) if (!v.trick.some(x => x.c === c)) { k.remove(); bord.kort.delete(c); }
+  for (const x of v.trick) if (!bord.kort.has(x.c)) lägg(x, true);
+  skyltar(v); panel(v, api); lampa(v.turn);
+  const sist = v.players[0].rows.length;
+  if (v.phase === 'bid') mitt(antal(v.n, 'kort', 'kort').replace(/^./, c => c.toUpperCase()), v.sim ? 'Alla bjuder i sina mobiler' : 'Bjud i tur och ordning');
+  else if (v.phase === 'rebid') mitt('Buden går jämnt ut', `${v.players.find(p => p.seat === v.turn).name} måste ändra sitt bud`);
+  else if (v.phase === 'play') mitt(v.trick.length || sist === v.r + 1 || v.players.some(p => p.won) ? '' : läge(v), '');
+  else mitt();
+  if (v.phase === 'pause' || v.phase === 'over') { if (!$('plan').querySelector('.protokoll') || $('plan').querySelector('.protokoll').dataset.r != v.r) { protokoll(v, ny); $('plan').querySelector('.protokoll').dataset.r = v.r; if (v.phase === 'over' && ny) setTimeout(() => Snd.win(), 900); } }
+  else $('plan').querySelector('.protokoll')?.remove();
+}
+
+/* ---------- Mobilen ---------- */
+function hand({ code, go }) {
+  let v = null, vald = null, uppe = true, skickat = false, öppen = false, nyckel = '', förra = null;
+  const ko = kö(async (n, fort) => {
+    const ev = n.ev, ny = v && ev && ev.seq === n.seq && v.seq === n.seq - 1 && !fort;
+    if (ny && ev.do === 'card') {
+      bordet(n, ev.trick, null); if (ev.seat === n.me.seat) { v = { ...n, phase: 'play', turn: null, trick: ev.trick, me: { ...n.me, mine: false, legal: [] }, players: v.players }; rita(true); }
+      await sleep(380); if (ev.win !== null) { bordet(n, ev.trick, ev.win); $('mrubrik').textContent = ev.win === n.me.seat ? 'Du tog sticket' : n.players.find(p => p.seat === ev.win).name + ' tog sticket'; $('mtext').textContent = ''; $('mval').replaceChildren(); if (ev.win === n.me.seat) navigator.vibrate?.(30); await sleep(1500); }
+    } else if (ny && ev.do === 'deal') { await sleep(900); }
+    const var_min = v?.me.mine; v = n; const k = [n.r, n.phase, n.trick.length, n.me.hand.length, n.me.mine].join(); if (k !== nyckel) { nyckel = k; vald = null; skickat = false; if (n.me.legal.length === 1) vald = n.me.legal[0]; }
+    förra = ev; rita(); if (n.me.mine && !var_min) navigator.vibrate?.(40);
+  });
+  const sänd = a => { if (skickat) return; skickat = go(a); rita(); };
+  function bordet(n, trick, win) { $('mbord').replaceChildren(...trick.map(x => el('div', { className: x.seat === win ? 'vann' : '' }, Kort.make(x.c), el('span', { textContent: x.seat === n.me.seat ? 'Du' : n.players.find(p => p.seat === x.seat).name })))); }
+  function rita(behåll) {
+    if (!v) return; const me = v.players.find(p => p.seat === v.me.seat), nu = v.players.find(p => p.seat === v.turn), fri = uppe && !skickat;
+    $('jag').innerHTML = badge(me.seat); $('jag').append(el('span', { textContent: me.name }), el('small', { textContent: v.started ? me.score + ' poäng' : 'Rum ' + code }));
+    if (!behåll) bordet(v, v.trick, null);
+    let r, t = ''; const box = $('mval'); box.replaceChildren();
+    const bud = v.me.bid !== null && v.phase === 'play' ? el('div', { className: 'minbud', innerHTML: `<span>Ditt bud: <em>${v.me.bid}</em></span>${pluppar({ ...me, bid: v.me.bid })}` }) : null;
+    if (!v.started) { r = 'Du är med!'; t = 'Partiet startas på stora skärmen.'; }
+    else if (v.phase === 'over') { r = v.winner.includes(me.seat) ? 'Du vann!' : v.players.filter(p => v.winner.includes(p.seat)).map(p => p.name).join(' och ') + ' vann'; t = 'Nästa parti startas på stora skärmen.'; }
+    else if (v.phase === 'pause') { const q = me.rows[me.rows.length - 1]; r = q.pts === null ? 'Plump!' : `${q.pts} poäng`; t = `Du bjöd ${q.bid} och tog ${q.won}.`; if (q.pts === null) box.append(el('div', { innerHTML: plumpen(v.r * 5 + me.seat + 1), style: 'font-size:5.5rem;text-align:center;line-height:1;filter:drop-shadow(0 0 1px #cbb08a)' })); }
+    else if (v.me.mine && v.phase !== 'play') {
+      r = v.phase === 'rebid' ? 'Bjud om' : 'Ditt bud'; t = v.me.banned !== null && v.me.banned >= 0 && v.me.banned <= v.n ? `Inte ${v.me.banned}, för då går buden jämnt ut.` : 'Hur många stick tar du?';
+      box.append(el('div', { className: 'siffror', style: `grid-template-columns:repeat(${Math.min(v.n + 1, 6)},minmax(0,1fr))` }, ...Array.from({ length: v.n + 1 }, (_, i) => { const b = el('button', { textContent: i, disabled: !fri || i === v.me.banned, onclick: () => { vald = i; rita(); } }); b.setAttribute('aria-pressed', vald === i); return b; })));
+      box.append(el('button', { className: 'stor', disabled: !fri || vald === null, textContent: vald === null ? 'Välj ett tal' : 'Bjud ' + vald, onclick: () => sänd({ do: 'bid', v: vald, r: v.r }) }));
+    } else if (v.phase === 'bid' && v.sim) { r = `Du bjöd ${v.me.bid}`; t = 'Väntar på de andra buden.'; }
+    else if (v.me.mine) {
+      r = 'Din tur'; t = !v.trick.length ? 'Lägg ut vilket kort du vill.' : v.me.legal.length < v.me.hand.length || Plump.suit(v.me.legal[0]) === Plump.suit(v.trick[0].c) ? 'Följ ' + ['spader', 'hjärter', 'klöver', 'ruter'][Plump.suit(v.trick[0].c)] + '.' : 'Du kan inte följa färg. Lägg vilket kort du vill.';
+      if (bud) box.append(bud); box.append(el('button', { className: 'stor', disabled: !fri || vald === null, textContent: vald === null ? 'Välj ett kort' : 'Lägg ' + Plump.cardName(vald), onclick: () => sänd({ do: 'card', c: vald }) }));
+    } else { r = nu ? nu.name + (v.phase === 'play' ? ' spelar' : ' bjuder') : ''; t = läge(v); if (bud) box.append(bud); }
+    if (!(behåll && v.ev?.win !== null && v.ev?.do === 'card')) { $('mrubrik').textContent = r; $('mtext').textContent = t; }
+    const H = v.me.hand, kol = H.length > 5 ? 5 : Math.max(H.length, 3), M = $('mhand'); M.style.gridTemplateColumns = `repeat(${kol},minmax(0,${kol > 4 ? '5.2rem' : '6.4rem'}))`;
+    M.replaceChildren(...H.map(c => { const ok = v.me.legal.includes(c); return el('button', { className: (v.me.mine && v.phase === 'play' && !ok ? 'nej ' : '') + (vald === c && ok ? 'vald' : ''), disabled: !ok || !fri, ariaLabel: Plump.cardName(c), onclick: () => { if (vald === c) sänd({ do: 'card', c }); else { vald = c; rita(); } } }, Kort.make(c)); }));
+    $('visaprot').hidden = !v.started || !me.rows.length || v.phase === 'over'; $('mtabell').hidden = !v.started || !me.rows.length || !(öppen || v.phase === 'over'); if (!$('mtabell').hidden) $('mtabell').replaceChildren(tabell(v, 19, false));
+  }
+  $('visaprot').onclick = e => { öppen = !öppen; e.currentTarget.textContent = öppen ? 'Dölj protokollet' : 'Visa protokollet'; e.currentTarget.setAttribute('aria-expanded', öppen); rita(); };
+  return { view: n => ko.push(n), up: b => { uppe = b; if (b) skickat = false; rita(); } };
+}
+
+function inst(S) {
+    document.body.classList.remove('spelar');
+    for (const b of $('langd').children) { b.setAttribute('aria-pressed', b.dataset.l === S.len); b.onclick = () => { S.len = b.dataset.l; inst(S); }; }
+    for (const b of $('budsatt').children) { b.setAttribute('aria-pressed', !!+b.dataset.s === S.sim); b.onclick = () => { S.sim = b.dataset.s === '1'; inst(S); }; }
+    $('langdtext').textContent = { kort: '9 givar. Lagom för ett snabbt parti.', ner: '10 givar.', helt: '19 givar, det klassiska partiet.' }[S.len];
+    $('budtext').textContent = S.sim ? 'Buden visas när alla har valt. Går de jämnt ut måste den som gav ändra sitt.' : 'Den som gav bjuder sist och får inte göra så att buden går jämnt ut.';
+  }
+Rum({
+  id: 'plump', G: Plump, bots: ['Ada', 'Linné', 'Polhem', 'Celsius', 'Nobel'], scen, hand,
+  slut: () => { visad = -1; $('plan').replaceChildren(); bord.start = null; },
+  lobby: inst,
+  auto(S) {
+    if (S.phase === 'pause') return { ms: 7000, run: () => Plump.next(S) };
+    const s = Plump.pending(S).map(s => S.players.find(p => p.seat === s)).find(p => p.bot || p.auto);
+    return s && { ms: S.phase === 'play' ? 450 : 700, run: () => Plump.act(S, s.seat, Plump.think(S, s.seat)) };
+  },
+});
+</script>
+</body>
+</html>

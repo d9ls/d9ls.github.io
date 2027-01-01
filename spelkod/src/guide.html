@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Så spelar ni tillsammans</title>
+<meta name="description" content="Så kommer ni igång med fia på stor skärm och mobiler, och så fungerar tekniken bakom.">
+<style>
+/*BASE*/
+#grain,#gears{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
+main{width:min(100%,46rem);margin-inline:auto;padding:max(1.2rem,env(safe-area-inset-top)) 1rem 3rem;display:grid;gap:1.4rem}
+.brev{background:var(--blad);color:var(--ink);padding:clamp(1.5rem,5vw,3rem) clamp(1.2rem,5vw,3rem) clamp(1.8rem,5vw,3rem);clip-path:polygon(0 .3%,30% 0,64% .3%,100% 0,99.5% 52%,100% 99.8%,66% 100%,28% 99.7%,.5% 100%,0 47%);display:grid;gap:.9rem;font-size:1.2rem;line-height:1.38}
+.brev h2{font-size:1.9rem;margin-top:1.2rem} .brev h3{font-weight:400;font-size:1.4rem;line-height:1.1;margin-top:.5rem}
+ol,ul{padding-left:1.4rem;display:grid;gap:.5rem;max-width:56ch} li::marker{color:var(--vin)}
+figure{margin:.6rem 0} figure svg{display:block;width:min(100%,27rem);margin-inline:auto} figcaption{font-style:italic;text-align:center;margin-top:.4rem}
+.brev a{color:var(--vin)}
+.knapp{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:.4rem 1.6rem .55rem;background:var(--vin);color:#f6e6c4!important;font-size:1.3rem;text-decoration:none;justify-self:start}
+dl{display:grid;gap:.7rem;max-width:56ch} dt{color:var(--vin)} dd{margin:0}
+</style>
+</head>
+<body>
+<canvas id="grain" aria-hidden="true"></canvas><svg id="gears" aria-hidden="true"></svg>
+<main>
+<p><a href="../">Tillbaka till fia</a></p>
+<article class="brev">
+<h1>Så spelar ni tillsammans</h1>
+<p>En skärm är spelbordet. Mobilerna är era händer. Ingen behöver konto eller app.</p>
+
+<h2>Kom igång</h2>
+<ol>
+<li>Öppna <a href="../">aftn.se/fia</a> på en iPad eller dator och tryck på <i>Visa brädet här</i>.</li>
+<li>Visa den skärmen på tv:n om ni vill, med kabel eller skärmspegling.</li>
+<li>Alla andra skannar QR-koden med mobilen och skriver sitt namn. Det går också att skriva in rumskoden på aftn.se/fia.</li>
+<li>Välj klassisk fia eller hemliga kort på stora skärmen. Fyll på med datorspelare om ni är få, och starta.</li>
+</ol>
+<p>Låt stora skärmen vara igång med sidan öppen under hela partiet. Det är den som håller i spelet.</p>
+
+<h3>Samma rum</h3>
+<p>Anslut alla enheter till samma wifi. Finns inget wifi kan en mobil eller dator dela sin uppkoppling som hotspot.</p>
+<h3>På varsitt håll</h3>
+<p>Skicka rumskoden till den som är någon annanstans. Den spelaren trycker på <i>Visa brädet här också</i> i sin mobil. Det brukar fungera, men vissa nätverk stoppar direkta anslutningar utifrån.</p>
+
+<h2>Så fungerar det</h2>
+<figure>
+<svg viewBox="0 0 340 400" role="img" aria-labelledby="sk" font-family="IM Fell English,Georgia,serif" font-size="17" fill="#21160d" text-anchor="middle">
+<title id="sk">Enheterna hittar varandra via förmedlaren. Därefter går dragen direkt mellan mobilerna och stora skärmen.</title>
+<g fill="none" stroke="#21160d" stroke-width="1.6" stroke-dasharray="5 5"><path d="M170 60V150"/><path d="M110 38C30 50 22 200 40 318"/><path d="M230 38C310 50 318 200 300 318"/></g>
+<g fill="none" stroke="#6b2115" stroke-width="4"><path d="M132 238L82 318"/><path d="M208 238L258 318"/></g>
+<g fill="#6b2115"><path d="M77 326l1-14 11 7z"/><path d="M263 326l-1-14-11 7z"/><path d="M137 230l-1 14-11-7z"/><path d="M203 230l1 14 11-7z"/></g>
+<g fill="#e6d3a6" stroke="#21160d" stroke-width="2"><rect x="110" y="14" width="120" height="46" rx="3"/><rect x="85" y="150" width="170" height="78" rx="4"/><path d="M150 228h40"/><rect x="36" y="328" width="52" height="66" rx="7"/><rect x="252" y="328" width="52" height="66" rx="7"/></g>
+<path d="M92 157h156v64H92z" fill="none" stroke="#21160d" stroke-width="1"/>
+<text x="170" y="43">Förmedlaren</text><text x="170" y="184">Stora skärmen</text><text x="170" y="206" font-size="15" font-style="italic">håller i spelet</text>
+<text x="62" y="366">Mobil</text><text x="278" y="366">Mobil</text>
+<text x="180" y="98" text-anchor="start" font-size="16" font-style="italic">1. Hittar</text><text x="180" y="116" text-anchor="start" font-size="16" font-style="italic">varandra</text>
+<text x="170" y="292" fill="#6b2115">2. Dragen</text><text x="170" y="311" fill="#6b2115">går direkt</text>
+</svg>
+<figcaption>Streckat: bara när någon ansluter. Rött: hela partiet.</figcaption>
+</figure>
+
+<h3>1. Enheterna hittar varandra</h3>
+<p>Två webbsidor kan inte upptäcka varandra på egen hand, inte ens på samma wifi. Därför anmäler stora skärmen sin rumskod till en förmedlare på internet, och mobilen frågar efter samma kod. Förmedlaren hjälper dem att byta nätverksadresser. Den är en öppen tjänst från <a href="https://peerjs.com/">PeerJS</a>. En server hos Google berättar för enheterna vilken adress de har utåt.</p>
+<h3>2. Sedan pratar de direkt</h3>
+<p>När de hittat varandra öppnas en krypterad kanal mellan mobilen och stora skärmen. Tekniken heter WebRTC och är samma som i många videosamtal. På samma wifi går dragen normalt bara genom er egen router, och spelet märks knappt av någon fördröjning.</p>
+<h3>3. Stora skärmen bestämmer</h3>
+<p>Mobilen skickar bara önskemål, till exempel "slå" eller "flytta pjäs 2". Stora skärmen slår tärningen, kontrollerar reglerna och skickar tillbaka det nya läget. Ingen kan alltså fuska från sin mobil.</p>
+<h3>4. Korten förblir hemliga</h3>
+<p>Varje mobil får bara sina egna kort och fällor. De andra mobilerna får veta hur många kort du har, aldrig vilka.</p>
+<h3>5. Den som tappar kontakten kommer tillbaka</h3>
+<p>Mobilen hör av sig till stora skärmen med någon sekunds mellanrum. Blir det tyst markeras spelaren som borta, och mobilen ansluter igen av sig själv till samma plats. Partiet sparas i stora skärmens webbläsare efter varje drag och går att fortsätta efter en omladdning.</p>
+
+<h3>Vad lämnar era enheter?</h3>
+<p>Förmedlaren ser rumskoden och de nätverksadresser som behövs för att koppla ihop er. Den ser inte namn, kort eller drag. Spelet har inga konton och ingen egen server som sparar något.</p>
+
+<h2>Om det krånglar</h2>
+<dl>
+<dt>QR-koden visas inte</dt><dd>Stora skärmen når inte förmedlaren. Kontrollera internet och stäng av VPN och reklamblockerare.</dd>
+<dt>Mobilen hittar rummet men kommer inte in</dt><dd>Nätverket håller isär enheterna, vilket är vanligt på gästnät och i skolor. Byt nät eller prova en hotspot.</dd>
+<dt>Inget ljud</dt><dd>Ljudet kommer från stora skärmen. Kontrollera att den inte står på ljudlöst.</dd>
+</dl>
+<p>Gör annars <a href="../test/">anslutningstestet</a>. Det visar vilket steg som tar stopp.</p>
+<a class="knapp" href="../">Börja spela</a>
+</article>
+</main>
+<script>
+/*SKRIVBORD*/
+</script>
+</body>
+</html>

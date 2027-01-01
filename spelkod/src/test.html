@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Anslutningstest</title>
+<style>
+/*BASE*/
+.vard{min-height:100vh;padding:clamp(1.25rem,3vw,3rem);display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:clamp(1.5rem,4vw,4rem);align-content:start}
+.enheter{list-style:none;padding:0;display:grid;gap:.6rem}
+.enheter li{background:var(--skiva);border-radius:3px;padding:.7rem 1.1rem;display:flex;gap:1rem;align-items:center;font-size:clamp(1rem,1.6vw,1.35rem)}
+.enheter b{flex:1;min-width:0}
+.lampa{width:2.4rem;height:2.4rem;border-radius:50%;background:#2c3436;border:2px solid var(--kant);flex:none;transition:background .5s,box-shadow .5s}
+.lampa.pa{background:var(--massing);box-shadow:0 0 1.6rem var(--massing);transition:none}
+.steg{list-style:none;padding:0;display:grid;gap:.5rem}
+.steg li{display:grid;grid-template-columns:1.6rem 1fr;gap:.5rem}
+.steg li::before{content:"–";color:var(--dov);text-align:center}
+.steg li.ok::before{content:"✓";color:var(--bra)} .steg li.nej::before{content:"✗";color:var(--fel)} .steg li.pagar::before{content:"…";color:var(--massing)}
+#tryck{min-height:9rem;font-size:1.6rem}
+body.blink{background:#8a5f22}
+@media (max-width:760px){.vard{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<main id="val" class="mitt">
+  <div class="stapel"><h1>Anslutningstest <span class="beta">Beta</span></h1><p>Kontrollera om dina enheter kan prata direkt med varandra. Börja på den stora skärmen.</p></div>
+  <p id="fil" class="varning" hidden>Sidan är öppnad som fil eller förhandsvisning. Testet fungerar först när du öppnar den från aftn.se.</p>
+  <p id="ejstod" class="varning" hidden>Den här webbläsaren saknar stöd för direktanslutning (WebRTC). Prova en annan enhet.</p>
+  <button id="bliVard" class="stor">Det här är stora skärmen</button>
+  <form id="anslut" class="stapel"><div><label for="kod">Rumskod från stora skärmen</label><input id="kod" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="5"></div><button>Anslut</button></form>
+  <p><a href="../">Till fia</a></p>
+</main>
+
+<main id="vard" class="vard" hidden>
+  <section class="stapel"><div class="qr" id="qr"></div><div class="kod" id="vkod"></div><p id="vlank" class="dov"></p></section>
+  <section class="stapel" style="align-content:start;gap:1.25rem">
+    <h1>Skanna med mobilen</h1>
+    <p id="vstatus" role="status"></p>
+    <ul class="enheter" id="enheter"></ul>
+    <p id="tom" class="dov">Inga enheter har anslutit än.</p>
+    <div><button id="signal" disabled>Blinka på alla mobiler</button></div>
+  </section>
+</main>
+
+<main id="mobil" class="mitt" hidden>
+  <div><h1 id="mrubrik">Ansluter</h1><p id="mtext" role="status"></p></div>
+  <button id="tryck" class="stor" disabled>Tänd lampan</button>
+  <ul class="steg" id="steg"><li id="s1">Webbläsaren stöder direktanslutning</li><li id="s2">Kontakt med förmedlaren</li><li id="s3">Rummet finns</li><li id="s4">Direktkontakt med stora skärmen</li><li id="s5">Svarstid: mäts när enheten är ansluten</li></ul>
+  <div><button id="kopiera">Kopiera rapport</button></div>
+</main>
+<script>/*LIBS*/</script>
+<script>
+/*NET*/
+const $ = id => document.getElementById(id), PREFIX = 'aftn-test-';
+const show = id => { for (const m of document.querySelectorAll('main')) m.hidden = m.id !== id; };
+$('fil').hidden = !Net.local;
+$('ejstod').hidden = Net.supported; $('bliVard').disabled = !Net.supported;
+const device = () => { const u = navigator.userAgent; return /iPhone/.test(u) ? 'iPhone' : /iPad/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1) ? 'iPad' : /Android/.test(u) ? (/Mobile/.test(u) ? 'Androidmobil' : 'Androidplatta') : /Windows/.test(u) ? 'Windowsdator' : /Mac/.test(u) ? 'Mac' : /CrOS/.test(u) ? 'Chromebook' : 'Enhet'; };
+
+$('bliVard').onclick = () => {
+  show('vard'); Net.awake(); Net.qrWait($('qr'), Net.local ? 'Ingen QR-kod här. Sidan är öppnad som fil eller förhandsvisning. Öppna den från aftn.se i stället.' : 'Hämtar QR-kod.');
+  const list = new Map();
+  const draw = () => {
+    $('tom').hidden = list.size > 0; $('signal').disabled = !list.size;
+    for (const d of list.values()) d.info.textContent = [d.path ? (d.path.kind === 'direkt' ? 'Direkt' : 'Via relä') : null, d.rtt != null ? d.rtt + ' ms' : null].filter(Boolean).join(', ') || 'Mäter';
+  };
+  const net = Net.host({
+    prefix: PREFIX,
+    onCode: c => { $('vkod').textContent = c; if (Net.local) return; const u = Net.joinUrl(c); Net.qr($('qr'), u); $('vlank').textContent = u; },
+    onStatus: s => { if (s === 'förmedlare-borta' && !Net.local && !$('qr').querySelector('svg')) Net.qrWait($('qr'), 'Ingen QR-kod än. Når inte förmedlaren. Kontrollera internet, VPN och reklamblockerare.'); $('vstatus').textContent = { 'förmedlare': 'Kontaktar förmedlaren.', klar: 'Redo. Mobilerna kan ansluta nu.', 'förmedlare-borta': 'Når inte förmedlaren. Kontrollera internet. Försöker igen.', 'återtar': 'Öppnar rummet igen.' }[s]; },
+    onJoin: id => {
+      const li = document.createElement('li'), lamp = document.createElement('span'), b = document.createElement('b'), info = document.createElement('span');
+      lamp.className = 'lampa'; b.textContent = 'Enhet'; li.append(lamp, b, info); $('enheter').append(li);
+      list.set(id, { li, lamp, b, info }); draw();
+      setTimeout(async () => { const d = list.get(id); if (d) { d.path = await Net.path(net.conn(id)); draw(); } }, 1200);
+    },
+    onMessage: (id, m) => {
+      const d = list.get(id); if (!d) return;
+      if (m.t === 'hej') d.b.textContent = String(m.namn).slice(0, 20);
+      if (m.t === 'rtt') d.rtt = m.rtt;
+      if (m.t === 'tryck') { d.lamp.classList.add('pa'); clearTimeout(d.tid); d.tid = setTimeout(() => d.lamp.classList.remove('pa'), 350); net.send(id, { t: 'kvitto' }); }
+      draw();
+    },
+    onLeave: id => { list.get(id)?.li.remove(); list.delete(id); draw(); },
+  });
+  $('signal').onclick = () => net.all({ t: 'blink' });
+};
+
+function join(code) {
+  show('mobil'); Net.awake();
+  const mark = (n, c) => $('s' + n).className = c, rep = [];
+  let w = null, state = '', t0 = performance.now();
+  mark(1, Net.supported ? 'ok' : 'nej');
+  if (!Net.supported) { $('mrubrik').textContent = 'Går inte här'; $('mtext').textContent = 'Webbläsaren saknar stöd för direktanslutning.'; return; }
+  const T = {
+    'förmedlare': ['Ansluter', 'Kontaktar förmedlaren.', ['pagar', '', '']],
+    'ringer': ['Ansluter', 'Söker rum ' + code + '.', ['ok', 'pagar', '']],
+    'ansluten': ['Ansluten', 'Tryck på knappen och titta på stora skärmen.', ['ok', 'ok', 'ok']],
+    'förmedlare-borta': ['Når inte förmedlaren', 'Kontrollera att enheten har internet. Försöker igen.', ['nej', '', '']],
+    'inget-rum': ['Hittar inte rummet', 'Kontrollera koden ' + code + ' och att stora skärmen är öppen. Försöker igen.', ['ok', 'nej', '']],
+    'ingen-direktväg': ['Ingen direktkontakt', 'Nätverket släpper troligen inte fram enheterna till varandra. Stäng av VPN, undvik gästnät eller prova en hotspot. Försöker igen.', ['ok', 'ok', 'nej']],
+    'tappad': ['Tappade kontakten', 'Ansluter igen.', ['ok', 'ok', 'nej']],
+  };
+  const net = Net.client({
+    prefix: PREFIX, code,
+    onStatus: (s, d) => {
+      state = s; const [r, t, m] = T[s]; rep.push(((performance.now() - t0) / 1000).toFixed(1) + ' s: ' + s + (d ? ' (' + d + ')' : ''));
+      // Behåll felbeskedet på skärmen medan nästa försök pågår
+      if (!(rep.fel && (s === 'förmedlare' || s === 'ringer'))) { $('mrubrik').textContent = r; $('mtext').textContent = t; m.forEach((c, i) => mark(i + 2, c)); }
+      rep.fel = !['ansluten', 'förmedlare', 'ringer'].includes(s) || (rep.fel && s !== 'ansluten');
+      $('tryck').disabled = s !== 'ansluten'; if (s !== 'ansluten') w = null;
+    },
+    onOpen: c => { net2().send({ t: 'hej', namn: device() }); setTimeout(async () => { w = await Net.path(c); tick(); }, 1200); },
+    onMessage: m => { if (m.t === 'blink') { document.body.classList.add('blink'); setTimeout(() => document.body.classList.remove('blink'), 400); } },
+  });
+  function net2() { return net; }
+  function tick() {
+    if (state !== 'ansluten' || net.rtt == null) return;
+    mark(5, 'ok'); $('s5').textContent = `Svarstid: ${net.rtt} ms` + (w ? (w.kind === 'direkt' ? ', direkt mellan enheterna' : ', via relä') : '');
+  }
+  setInterval(tick, 700);
+  $('tryck').onclick = () => net.send({ t: 'tryck' });
+  $('kopiera').onclick = async () => {
+    const txt = [`Anslutningstest, rum ${code}, ${device()}`, `Läge: ${state}`, `Svarstid: ${net.rtt ?? 'okänd'} ms`, `Väg: ${w ? w.kind + ' ' + w.detail : 'okänd'}`, ...rep.slice(-20), navigator.userAgent].join('\n');
+    try { await navigator.clipboard.writeText(txt); $('kopiera').textContent = 'Rapporten är kopierad'; } catch { prompt('Kopiera rapporten:', txt); }
+    setTimeout(() => $('kopiera').textContent = 'Kopiera rapport', 2000);
+  };
+}
+$('anslut').onsubmit = e => { e.preventDefault(); const c = Net.cleanCode($('kod').value); if (c.length === 5) location.href = Net.joinUrl(c); else $('kod').focus(); };
+if (Net.room.length === 5) join(Net.room);
+</script>
+</body>
+</html>

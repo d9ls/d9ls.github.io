@@ -1,0 +1,23 @@
+# Sällskapsspelen på aftn.se
+
+En skärm är bordet, mobilerna är händerna. Allt körs i webbläsaren, direkt mellan enheterna.
+
+## Bygga
+
+    npm install
+    npm run build   # skriver färdiga sidor till /fia, /plump och så vidare i repots rot
+    npm test        # spelar tusentals partier och kontrollerar reglerna
+
+Ändra i `src/`, aldrig i de färdiga sidorna. De skrivs över vid nästa bygge.
+
+## Hur det hänger ihop
+
+- `net.js` ansluter enheterna (PeerJS, WebRTC). `rum.js` sköter startsida, lobby, värd och spelare för alla spel utom fia, som har sin egen variant.
+- Varje spel har en regelfil utan skärm och nätverk: `engine.js` (fia), `plump.js`, `vandtia.js`, `yatzy.js`, `skepp.js`. Reglerna körs bara hos värden. `view(S, plats)` bestämmer vad en spelare får veta, så inget hemligt skickas till fel mobil.
+- `bord.js` har pjäser, tärning och ljud. `bordet.js` är det runda kortbordet, `kortlek.js` korten och `skrivbord.js` bakgrunden.
+
+## Lägga till ett spel
+
+1. Skriv en regelfil med `create, addPlayer, start, act, view, pending, think, time, max`.
+2. Skriv en sida med `scen` (stora skärmen) och `hand` (mobilen) och anropa `Rum({...})`.
+3. Lägg till sidan i `SIDOR` och delarna i `DELAR` i `build.js`, och ett uppslag i `samling.html`.

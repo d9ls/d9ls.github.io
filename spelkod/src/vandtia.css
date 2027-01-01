@@ -1,0 +1,24 @@
+.skylt{width:25%}
+.skylt.klar{opacity:.72}
+.rad3{position:absolute;width:25%;translate:-50% -50%;display:grid;grid-template-columns:repeat(3,1fr);gap:4%}
+.plats3{aspect-ratio:5/7;position:relative;border:1.5px dashed rgba(224,184,120,.35);border-radius:6px}
+.plats3.har{border-color:transparent}
+.plats3 .kortet{position:absolute;inset:0}.plats3 .kortet+.kortet{translate:7% 6%}
+.lagd{width:12.5%}
+.lagd.vänd{transition:transform .55s ease-in,left .55s ease-in,top .55s ease-in,opacity .3s .35s}
+.högen{position:absolute;translate:-50% -50%;width:12.5%}
+.tal{position:absolute;translate:-50% 0;font-size:clamp(1rem,1.6vw,1.45rem);color:var(--tan);white-space:nowrap;text-shadow:0 1px 5px #000}
+.mitten{top:66%;z-index:5}
+/* Mobilen */
+#mhög{display:flex;align-items:center;gap:1rem;min-height:6.6rem}
+#mhög .buske{position:relative;width:8.5rem;height:6.6rem;flex:none}#mhög .kortet{position:absolute;width:4.4rem;top:.2rem}
+#mhög p{font-size:1.15rem;line-height:1.25}#mhög small{display:block;color:var(--tan);font-style:italic}
+#mrad{display:grid;grid-template-columns:repeat(3,4.6rem);gap:.7rem;justify-content:center}
+#mrad button,#mhand button{border:0;padding:0;min-height:0;background:none;border-radius:6px}#mrad button:disabled{opacity:1;cursor:default}
+#mrad .plats3{width:100%}
+#mrad button.vald{translate:0 -6px}#mrad button.vald .kortet:last-child,#mrad button.mål .kortet:last-child{box-shadow:0 0 0 3px #ffd98c}
+#mrad.av .kortet{filter:brightness(.6)}
+#mval{position:sticky;top:.4rem;z-index:5}
+.mini{display:grid;gap:.9rem;padding:1rem 1rem 1.2rem}
+.mini>div{display:grid;grid-template-columns:1fr repeat(3,2.3rem);gap:.4rem;align-items:center}.mini small{display:block}.mini .plats3{border-color:rgba(33,22,13,.4)}
+.kortnamn{font-size:1.05rem;color:var(--tan)}

@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Vändtia</title>
+<meta name="description" content="Kortspelet Vändtia på stor skärm, med handen i mobilen. Bli av med korten först. Tian vänder högen.">
+<style>
+/*BASE*/
+/*FIACSS*/
+/*PLUMPCSS*/
+/*VANDTIACSS*/
+</style>
+</head>
+<body>
+<main id="val" class="mitt">
+  <p><a href="../sallskapsspel/">Alla sällskapsspel</a></p>
+  <div class="stapel"><h1>Vändtia <span class="beta">Beta</span></h1><p>Bli av med alla dina kort. Den som sitter kvar sist förlorar. Bordet visas på en stor skärm och handen ser du bara i din egen mobil.</p></div>
+  <p id="fil" class="varning" hidden>Sidan är öppnad som fil eller förhandsvisning. Du kan titta på datorspelare, men mobilerna kan ansluta först när du öppnar den från aftn.se.</p>
+  <div class="stapel"><button id="nytt" class="stor">Visa bordet här</button><button id="fortsatt" hidden>Fortsätt senaste partiet</button></div>
+  <form id="anslut" class="stapel"><div><label for="kod">Rumskod från stora skärmen</label><input id="kod" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="5"></div><button>Gå med som spelare</button></form>
+  <section class="stapel"><h2>Regler</h2>
+    <p>Du har tre kort på handen och sex på bordet: tre dolda och tre öppna ovanpå. Byt gärna bra kort från handen till bordet innan ni börjar.</p>
+    <p>Lägg ett eller flera kort av samma valör, lika högt som högens översta eller högre. Esset är högst och färgen spelar ingen roll. Ta upp till tre kort på handen så länge högen att dra från räcker.</p>
+    <p><b>Tvåan</b> får läggas på allt, och allt får läggas på den. <b>Tian</b> får också läggas på allt. Den vänder bort hela högen, och du fortsätter. Fyra lika i rad vänder också.</p>
+    <p>Kan du inte lägga tar du upp hela högen. När handen är slut och det inte finns fler att dra spelar du korten på bordet.</p></section>
+  <p class="dov"><a href="../fia/guide/">Så spelar ni tillsammans</a>. Det fungerar likadant som i fia.<br>Krånglar anslutningen? <a href="../fia/test/">Testa dina enheter</a>.</p>
+</main>
+
+<main id="lobby" class="lobby" hidden>
+  <section class="stapel"><div class="qr" id="qr"></div><div class="kod" id="lkod"></div><p id="lstatus" role="status" class="dov"></p></section>
+  <section class="stapel" style="gap:1.3rem">
+    <h1>Skanna och gå med</h1>
+    <ul class="platser" id="platser"></ul>
+    <fieldset><legend>Regler</legend><div class="valj" id="regler"><button data-h="0">Originalet</button><button data-h="1">Med chansning</button></div><p id="regeltext" class="dov" style="margin-top:.5rem"></p></fieldset>
+    <div class="rad"><button id="starta" class="stor">Starta partiet</button><span id="starthint" class="dov"></span></div>
+  </section>
+</main>
+
+<main id="bord" class="bord" hidden>
+  <div class="plan" id="plan"></div>
+  <section class="sida">
+    <div class="skugga"><div class="namnlapp blad"><span id="turfigur"></span><div><h1 id="turnamn"></h1><p id="turtext"></p></div></div></div>
+    <ul class="stallning" id="stallning"></ul>
+    <ul class="logg" id="logg" aria-live="polite"></ul>
+    <div class="rad" id="slut" hidden><button id="igen" class="stor">Spela igen</button></div>
+    <div class="fot"><span>Rum <b id="bkod"></b></span><button id="ljud"></button><button id="avsluta">Avsluta partiet</button></div>
+  </section>
+</main>
+
+<main id="namnval" class="mitt" hidden>
+  <div><h1>Vad heter du?</h1><p>Namnet visas på stora skärmen.</p></div>
+  <form id="namnform" class="stapel"><div><label for="namn">Namn</label><input id="namn" type="text" maxlength="14" autocomplete="given-name" required></div><button class="stor">Gå med</button></form>
+</main>
+
+<main id="hand" class="hand" hidden>
+  <div class="jag" id="jag"></div>
+  <p id="mfel" class="varning" role="status" hidden></p>
+  <div id="spel" class="stapel" style="gap:1rem">
+    <div class="nu-ruta"><h1 id="mrubrik"></h1><p id="mtext" aria-live="polite"></p></div>
+    <div id="mhög"></div>
+    <div id="mval" class="stapel val3"></div>
+    <div id="mhand"></div>
+    <section id="mradbox" class="stapel" style="gap:.5rem"><p class="kortnamn" id="mradtext"></p><div id="mrad"></div></section>
+    <button id="visaalla" aria-expanded="false">Visa de andras kort</button>
+    <div id="malla" class="blad mini" hidden></div>
+  </div>
+</main>
+<script>/*LIBS*/</script>
+<script>
+/*NET*/
+/*PLUMP*/
+/*VANDTIA*/
+/*RUM*/
+/*BORD*/
+/*KORT*/
+/*KORTGRAV*/
+/*SKRIVBORD*/
+/*BORDET*/
+const G = Vandtia, FLER = ['tvåor', 'treor', 'fyror', 'femmor', 'sexor', 'sjuor', 'åttor', 'nior', 'tior', 'knektar', 'damer', 'kungar', 'ess'];
+const ord = C => C.length > 1 ? ['', '', 'två', 'tre', 'fyra'][C.length] + ' ' + FLER[G.rank(C[0])] : Plump.cardName(C[0]);
+const kortord = n => n === 1 ? 'ett kort' : n ? n + ' kort' : 'inga kort';
+const plats3 = (up, down) => el('div', { className: 'plats3' + (up !== null || down ? ' har' : '') }, down ? Kort.back() : null, up !== null ? Kort.make(up) : null);
+
+/* ---------- Stora skärmen ---------- */
+const HÖG = [45, 49], LEK = [59, 49]; let visad = -1; const logg = [];
+const säg = t => { logg.unshift(t); logg.length = Math.min(logg.length, 7); $('logg').replaceChildren(...logg.map(x => el('li', { textContent: x }))); };
+function rader(v) {
+  for (const p of v.players) {
+    const q = bord.skyltar.get(p.seat);
+    if (!q.rad) { q.rad = el('div', { className: 'rad3' }); q.radxy = [q.xy[0], q.xy[1] + (q.xy[1] > 58 ? -11.5 : 11.5)]; ställ(q.rad, q.radxy); $('plan').insertBefore(q.rad, $('plan').querySelector('.skylt')); }
+    const nyckel = JSON.stringify([p.up, p.down]); if (q.nyckel === nyckel) continue; q.nyckel = nyckel; q.rad.replaceChildren(...p.up.map((c, i) => plats3(c, p.down[i])));
+  }
+}
+function skyltar(v) {
+  for (const p of v.players) {
+    const { s } = bord.skyltar.get(p.seat), d = s.firstChild; s.classList.toggle('nu', v.turn === p.seat); const plc = v.order.indexOf(p.seat);
+    d.innerHTML = badge(p.seat); s.classList.toggle('klar', plc >= 0);
+    d.append(el('b', { textContent: p.name }), el('span', { className: 'po', textContent: plc >= 0 ? '' : p.left }), el('small', { textContent: v.phase === 'swap' ? (p.ready ? 'redo' : 'byter kort') : plc >= 0 ? (plc ? 'klar, nummer ' + (plc + 1) : 'först klar') : p.hand ? p.hand + ' på handen' : 'från bordet' }));
+    s.querySelector('.giv')?.remove(); if (v.dealer === p.seat) s.append(el('span', { className: 'giv', textContent: 'giv' }));
+  }
+}
+function leken(v) {
+  const box = $('plan'); let l = box.querySelector('.högen');
+  if (!l) { l = el('div', { className: 'högen' }, Kort.back()); ställ(l, LEK); const a = el('div', { className: 'tal', id: 'lektal' }), b = el('div', { className: 'tal', id: 'högtal' }); ställ(a, [LEK[0], LEK[1] + 9.3]); ställ(b, [HÖG[0], HÖG[1] + 9.3]); box.append(l, a, b); }
+  l.hidden = !v.stock; $('lektal').textContent = v.stock ? v.stock + ' kvar' : ''; $('högtal').textContent = v.high ? v.high + ' i högen' : '';
+}
+const påhög = (k, c) => ställ(k, [HÖG[0] + (c * 7 % 5 - 2) * .35, HÖG[1] + (c * 3 % 5 - 2) * .3], `rotate(${(c * 37 % 23) - 11}deg)`);
+function högkort(v) { for (const [c, k] of bord.kort) if (!v.pile.includes(c)) { k.remove(); bord.kort.delete(c); } for (const c of v.pile) if (!bord.kort.has(c)) { const k = Kort.make(c, 'lagd'); bord.kort.set(c, k); $('plan').append(k); påhög(k, c); } for (const c of v.pile) $('plan').append(bord.kort.get(c)); }
+const stort = t => { const e = el('div', { className: 'stort', textContent: t }); $('plan').append(e); setTimeout(() => e.remove(), 1200); };
+function slutlapp(v) {
+  const n = s => v.players.find(p => p.seat === s).name, d = el('div', { className: 'protokoll blad', style: 'text-align:center' });
+  d.append(el('p', { style: 'max-width:none', textContent: 'Akademin för tillämpad nyfikenhet intygar att' }), el('h2', { style: 'font-size:2.7em', textContent: n(v.order[0]) }), el('p', { style: 'max-width:none', textContent: 'blev av med alla sina kort först' }));
+  if (v.order.length > 1) d.append(el('ol', {}, ...v.order.slice(1).map((s, i) => el('li', { textContent: `${i + 2}. ${n(s)}` }))));
+  d.append(el('p', { style: 'max-width:none;margin-top:.6em;font-size:1.2em', innerHTML: plumpen(v.loser * 3 + 2) }, ` ${n(v.loser)} satt kvar och får ge nästa gång`), el('em', { textContent: 'Godkänd utan tvekan' })); $('plan').append(d);
+}
+async function scen(v, fort, api) {
+  const ev = v.ev, kall = bord.start !== v.players.map(p => p.seat).join() || !$('plan').firstChild, ny = ev && ev.seq === v.seq && visad === v.seq - 1 && !fort && !kall; visad = v.seq;
+  if (kall) duka(v); const namn = s => v.players.find(p => p.seat === s).name;
+  if (v.phase !== 'over') $('plan').querySelector('.protokoll')?.remove();
+  if (ev?.do === 'deal' && ev.seq === v.seq) { logg.length = 0; for (const k of bord.kort.values()) k.remove(); bord.kort.clear(); rader({ players: v.players.map(p => ({ ...p, up: [null, null, null], down: [false, false, false] })) }); skyltar(v); leken(v); mitt(); säg(namn(ev.from) + ' ger.');
+    for (let i = 0; i < 3; i++) { for (const p of v.players) { const q = bord.skyltar.get(p.seat), k = Kort.back(); k.classList.add('lagd'); ställ(k, LEK); $('plan').append(k); void k.offsetWidth; ställ(k, q.radxy, 'scale(.6)'); setTimeout(() => k.remove(), 430); Snd.card(); await sleep(260 / v.players.length); } rader({ players: v.players.map(p => ({ ...p, up: p.up.map((c, j) => j < i ? c : null), down: p.down.map((c, j) => j <= i) })) }); } await sleep(300); }
+  if (ny && ev.do === 'swap') Snd.card(); if (ny && ev.do === 'ready') Snd.step(3);
+  if (ny && ev.do === 'start') { Snd.goal(); säg(namn(v.turn) + ' börjar.'); }
+  if (ny && (ev.do === 'play' || ev.do === 'take')) {
+    mitt(); const q = bord.skyltar.get(ev.seat), från = ev.from === 'stock' || (ev.do === 'take' && ev.slot === null) ? LEK : ev.from === 'hand' ? q.xy : q.radxy; lampa(ev.seat);
+    const C = ev.do === 'play' ? ev.cards : ev.show !== undefined ? [ev.show] : [];
+    if (C.length) {
+      if (ev.show !== undefined) mitt(ev.from === 'stock' || ev.slot === null ? namn(ev.seat) + ' chansar' : namn(ev.seat) + ' vänder ett dolt kort');
+      if (ev.from !== 'hand' && ev.from !== 'stock') rader(v);
+      for (const c of C) { const k = Kort.make(c, 'lagd'); bord.kort.set(c, k); ställ(k, från, 'scale(.6) rotate(60deg)'); $('plan').append(k); void k.offsetWidth; påhög(k, c); Snd.card(); Snd.step(G.rank(c)); await sleep(C.length > 1 ? 130 : 0); }
+      await sleep((ev.show !== undefined ? 1250 : 450) - (C.length > 1 ? C.length * 60 : 0));
+    }
+    if (ev.do === 'play') {
+      säg(`${namn(ev.seat)} ${ev.from === 'stock' ? 'chansade och la' : 'la'} ${ord(C)}.`);
+      if (ev.clear) { stort(ev.clear === 'tia' ? 'Vändtia!' : 'Fyra lika!'); säg(ev.clear === 'tia' ? 'Tian vänder högen.' : 'Fyra lika vänder högen.'); Snd.trap(); Skrivbord.turn(6); let i = 0; for (const k of bord.kort.values()) { k.classList.add('vänd'); ställ(k, [HÖG[0] + 30 - i * 12, -12], `rotateY(540deg) rotate(${40 + i * 25}deg)`); k.style.opacity = 0; i++; } await sleep(1150); }
+      if (ev.out) { mitt(namn(ev.seat) + ' är klar!'); säg(namn(ev.seat) + ' är av med alla kort!'); Snd.goal(); await sleep(700); }
+    } else { if (ev.show !== undefined) { mitt('Det gick inte'); Snd.hit(); await sleep(450); } säg(`${namn(ev.seat)} tog upp ${kortord(ev.n + C.length)}.`); for (const k of bord.kort.values()) { ställ(k, q.xy, 'scale(.35) rotate(-40deg)'); k.style.opacity = 0; } Snd.blot(); await sleep(520); }
+    Skrivbord.turn(.5);
+  }
+  if (!api.S.started) return; rader(v); leken(v); högkort(v); skyltar(v); lampa(v.turn);
+  const c = v.players.find(p => p.seat === v.turn), L = v.phase === 'over' ? v.players.find(p => p.seat === v.order[0]) : c;
+  $('turfigur').innerHTML = badge(L ? L.seat : v.dealer); $('turnamn').textContent = L ? L.name : 'Byt kort'; $('turtext').textContent = v.phase === 'over' ? 'vann partiet' : !L ? 'lägg era bästa kort på bordet' : !v.high ? 'börjar en ny hög' : 'ska lägga';
+  mitt(v.phase === 'swap' ? 'Byt kort i mobilen' : '', v.phase === 'swap' ? 'Partiet börjar när alla är redo' : '');
+  $('stallning').replaceChildren(...v.players.map(p => { const li = el('li', { className: p.seat === v.turn ? 'nu' : '', innerHTML: badge(p.seat) }, el('b', { textContent: p.name })); li.append(!p.bot && !p.online && !p.auto ? el('button', { textContent: 'Borta: låt datorn spela', onclick: () => api.takeover(p.seat) }) : el('small', { textContent: (!p.bot && p.auto ? 'datorn spelar, ' : '') + (p.losses ? 'kvar sist ' + (p.losses === 1 ? 'en gång' : p.losses + ' gånger') : 'aldrig kvar sist') })); return li; }));
+  $('slut').hidden = v.phase !== 'over'; if (v.phase === 'over' && !$('plan').querySelector('.protokoll')) { slutlapp(v); if (ny) { Snd.win(); setTimeout(() => Snd.blot(), 1500); } }
+}
+
+/* ---------- Mobilen ---------- */
+function hand({ code, go }) {
+  let v = null, vald = [], uppe = true, skickat = false, öppen = false, nyckel = '';
+  const ko = kö(async (n, fort) => {
+    const ev = n.ev, ny = v && ev && ev.seq === n.seq && v.seq === n.seq - 1 && !fort, jag = ev?.seat === n.me.seat, vem = ny && ev.seat !== undefined ? (jag ? 'Du' : n.players.find(p => p.seat === ev.seat).name) : '', förr = v;
+    if (ny && ['play', 'take'].includes(ev.do)) {
+      const C = ev.cards || (ev.show !== undefined ? [ev.show] : []); $('mval').replaceChildren(); document.querySelectorAll('#mhand button,#mrad button').forEach(b => b.disabled = true);
+      if (C.length) { if (jag && ev.from === 'hand') $('mhand').querySelectorAll('button').forEach(b => C.includes(+b.dataset.c) && b.remove()); hög([...förr.pile, ...C].slice(-4), förr.high + C.length); $('mrubrik').textContent = ev.show !== undefined ? vem + (ev.from === 'stock' || ev.slot === null ? ' chansar' : ' vänder ett dolt kort') : vem + ' la ' + ord(C); $('mtext').textContent = ''; await sleep(ev.show !== undefined ? 1200 : 480); }
+      if (ev.clear) { $('mrubrik').textContent = ev.clear === 'tia' ? 'Vändtia!' : 'Fyra lika!'; $('mtext').textContent = 'Högen vänds bort.'; navigator.vibrate?.([30, 40, 60]); await sleep(1000); }
+      if (ev.do === 'take') { $('mrubrik').textContent = vem + ' tog upp högen'; $('mtext').textContent = kortord(ev.n + C.length); if (jag) navigator.vibrate?.(160); await sleep(700); }
+    } else if (ny && ev.do === 'deal') await sleep(1100);
+    const var_min = v?.me.mine; v = n; const k = [n.phase, n.turn, n.high, n.me.hand.join(), n.me.mine, n.phase === 'play' ? n.seq : 0].join('|'); if (k !== nyckel) { nyckel = k; vald = []; skickat = false; } rita(); if (n.me.mine && !var_min) navigator.vibrate?.(40);
+  });
+  const sänd = a => { if (!skickat) { skickat = go(a); rita(); } };
+  function hög(pile, n) { const b = el('div', { className: 'buske' }); pile.forEach((c, i) => { const k = Kort.make(c); k.style.left = i * 1.35 + 'rem'; k.style.rotate = (c * 37 % 9 - 4) + 'deg'; b.append(k); }); $('mhög').replaceChildren(b, el('p', { textContent: n ? 'Överst: ' + Plump.cardName(pile[pile.length - 1]) : 'Högen är tom' }, el('small', { textContent: n ? kortord(n) + ' i högen' : 'Lägg vad du vill' }))); if (!pile.length) b.append(el('div', { className: 'plats3', style: 'width:4.4rem;position:absolute;top:.2rem' })); }
+  function välj(c, ok) { const r = G.rank(c); if (vald.includes(c)) vald = vald.filter(x => x !== c); else if (vald.length && G.rank(vald[0]) === r) vald = [...vald, c]; else vald = r === 0 || r === 8 ? [c] : ok.filter(x => G.rank(x) === r); rita(); }
+  function rita() {
+    if (!v) return; const me = v.players.find(p => p.seat === v.me.seat), fri = uppe && !skickat, nu = v.players.find(p => p.seat === v.turn), M = v.me, byt = v.phase === 'swap' && M.mine, min = v.phase === 'play' && M.mine;
+    $('jag').innerHTML = badge(me.seat); $('jag').append(el('span', { textContent: me.name }), el('small', { textContent: v.started ? kortord(me.left) + ' kvar' : 'Rum ' + code }));
+    $('mhög').hidden = v.phase !== 'play'; if (v.phase === 'play') hög(v.pile, v.high); const box = $('mval'); box.replaceChildren(); let r, t = '';
+    const knapp = (text, a, cls = 'stor', på = true) => box.append(el('button', { className: cls, textContent: text, disabled: !fri || !på, onclick: () => sänd(a()) }));
+    if (!v.started) { r = 'Du är med!'; t = 'Partiet startas på stora skärmen.'; }
+    else if (v.phase === 'over') { r = v.loser === me.seat ? 'Du satt kvar' : v.order[0] === me.seat ? 'Du vann!' : 'Du klarade dig'; t = 'Nästa parti startas på stora skärmen.'; if (v.loser === me.seat) box.append(el('div', { innerHTML: plumpen(v.loser * 3 + 2), style: 'font-size:5.5rem;text-align:center;line-height:1;filter:drop-shadow(0 0 1px #cbb08a)' })); }
+    else if (byt) { r = 'Byt kort'; t = vald.length ? 'Tryck på kortet på bordet som du vill byta mot.' : 'Välj ett kort på handen för att byta. Höga kort, tvåor och tior är bra att ha på bordet.'; knapp('Jag är redo', () => ({ do: 'ready' })); }
+    else if (v.phase === 'swap') { r = 'Redo'; t = 'Väntar på de andra.'; }
+    else if (!me.left) { r = v.order[0] === me.seat ? 'Du vann!' : 'Du är klar!'; t = 'Resten gör upp om vem som sitter kvar.'; }
+    else if (min) {
+      r = 'Din tur'; const z = M.zone;
+      if (z === 'down') { t = 'Vänd ett av dina dolda kort och hoppas.'; }
+      else if (M.ok.length) { t = v.high ? 'Lägg lika högt eller högre.' : 'Börja en ny hög.'; knapp(vald.length ? 'Lägg ' + ord(vald) : 'Välj kort', () => ({ do: 'play', c: vald }), 'stor', vald.length > 0); if (v.high) knapp('Ta upp högen ändå', () => ({ do: 'take' }), ''); }
+      else if (M.chance) { t = 'Inget kort passar. Chansa på nästa kort från leken, eller ta upp högen.'; knapp('Chansa', () => ({ do: 'chance' })); knapp(`Ta upp högen, ${kortord(v.high)}`, () => ({ do: 'take' }), ''); }
+      else { t = 'Inget kort passar.'; knapp(`Ta upp högen, ${kortord(v.high)}`, () => ({ do: 'take' })); }
+    } else { r = nu.name + ' spelar'; t = v.players.filter(p => p.left).length === 2 && v.players.length > 2 ? 'Bara två kvar.' : ''; }
+    $('mrubrik').textContent = r; $('mtext').textContent = t;
+    const H = M.hand, kol = H.length > 15 ? 7 : H.length > 10 ? 6 : H.length > 5 ? 5 : Math.max(H.length, 3), A = $('mhand'); A.style.gridTemplateColumns = `repeat(${kol},minmax(0,${kol > 4 ? '5.2rem' : '6.2rem'}))`; A.hidden = !H.length;
+    A.replaceChildren(...H.map(c => { const ok = byt || (min && M.zone === 'hand' && M.ok.includes(c)), b = el('button', { className: (min && !ok ? 'nej ' : '') + (vald.includes(c) ? 'vald' : ''), disabled: !ok || !fri, ariaLabel: Plump.cardName(c), onclick: () => byt ? (vald = vald[0] === c ? [] : [c], rita()) : välj(c, M.ok) }, Kort.make(c)); b.dataset.c = c; return b; }));
+    $('mradbox').hidden = !v.started || v.phase === 'over' || (!me.up.some(c => c !== null) && !me.down.some(Boolean)); const bordtur = min && M.zone !== 'hand';
+    $('mradtext').textContent = byt ? 'Dina kort på bordet' : bordtur ? 'Spela från bordet' : 'Dina kort på bordet, spelas sist'; $('mrad').className = byt || bordtur ? '' : 'av';
+    $('mrad').replaceChildren(...me.up.map((c, i) => { const blind = bordtur && M.zone === 'down' && me.down[i], ok = byt ? vald.length > 0 : blind || (bordtur && c !== null && M.ok.includes(c)); return el('button', { className: c !== null && vald.includes(c) ? 'vald' : byt && vald.length ? 'mål' : '', disabled: !ok || !fri, ariaLabel: c !== null ? Plump.cardName(c) + ' på bordet' : me.down[i] ? 'Dolt kort ' + (i + 1) : 'Tom plats', onclick: () => byt ? sänd({ do: 'swap', c: vald[0], i }) : blind ? sänd({ do: 'blind', i }) : välj(c, M.ok) }, plats3(c, me.down[i])); }));
+    $('visaalla').hidden = !v.started || v.phase === 'over'; $('malla').hidden = !öppen || $('visaalla').hidden; if (!$('malla').hidden) $('malla').replaceChildren(...v.players.filter(p => p !== me).map(p => el('div', {}, el('span', { textContent: p.name }, el('small', { textContent: p.left ? kortord(p.hand) + ' på handen' : 'klar' })), ...p.up.map((c, i) => plats3(c, p.down[i])))));
+  }
+  $('visaalla').onclick = e => { öppen = !öppen; e.currentTarget.textContent = öppen ? 'Dölj de andras kort' : 'Visa de andras kort'; e.currentTarget.setAttribute('aria-expanded', öppen); rita(); };
+  return { view: n => ko.push(n), up: b => { uppe = b; if (b) skickat = false; rita(); } };
+}
+
+function inst(S) {
+  document.body.classList.remove('spelar');
+  for (const b of $('regler').children) { b.setAttribute('aria-pressed', !!+b.dataset.h === S.hus); b.onclick = () => { S.hus = b.dataset.h === '1'; inst(S); }; }
+  $('regeltext').textContent = S.hus ? 'De understa korten spelas blint. Kan du inte lägga får du chansa på nästa kort i leken innan du tar upp högen.' : 'När du spelar ett öppet kort från bordet vänds det dolda under upp. Kan du inte lägga tar du upp högen direkt.';
+}
+Rum({
+  id: 'vandtia', G, bots: ['Ada', 'Linné', 'Polhem', 'Celsius', 'Nobel'], scen, hand, lobby: inst,
+  slut: () => { visad = -1; $('plan').replaceChildren(); bord.start = null; },
+  auto(S) { const s = G.pending(S).map(s => S.players.find(p => p.seat === s)).find(p => p.bot || p.auto); return s && { ms: S.phase === 'swap' ? 350 : 650, run: () => G.act(S, s.seat, G.think(S, s.seat)) }; },
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+document.body.insertAdjacentHTML('afterbegin', '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="kgrav" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><path d="M0 2H5" stroke="#6e4c25" stroke-width=".6" opacity=".45"/></pattern></defs></svg>');

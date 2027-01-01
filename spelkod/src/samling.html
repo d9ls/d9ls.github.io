@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sällskapsspel</title>
+<meta name="description" content="Sällskapsspel på stor skärm med mobilerna som händer. Fia, Plump, Vändtia och Yatzy, utan konto eller app.">
+<style>
+/*BASE*/
+/*FIACSS*/
+/*PLUMPCSS*/
+main{width:min(100%,66rem);margin-inline:auto;padding:max(1.2rem,env(safe-area-inset-top)) 1.25rem 3rem;display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(1.2rem,3vw,2rem)}
+.askar{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr));gap:clamp(1rem,2.5vw,2rem);list-style:none;padding:0}
+.ask{display:block;text-decoration:none;filter:drop-shadow(0 12px 20px rgba(0,0,0,.55));transition:transform .2s}
+.ask:hover{transform:translateY(-4px) rotate(-.5deg)}
+.ask>div{height:100%;padding:1.2rem 1.5rem 1.6rem;display:grid;grid-template-rows:auto auto 1fr auto;gap:.5rem}
+.ask h2{font-size:2.3rem} .ask p{line-height:1.25} .ask small{font-style:italic;font-size:1.05rem}
+.bild{height:10.5rem;display:flex;justify-content:center;align-items:center;margin-bottom:.3rem}
+.bild .figur{font-size:clamp(2.5rem,10.5vw,3.5rem);margin-inline:-.1em}.bild .figur:nth-child(2n){translate:0 .18em}
+.bild .kortet{width:clamp(4.4rem,20vw,5.6rem);margin-inline:-.75rem}.bild .kortet:nth-child(1){rotate:-13deg;translate:0 .4rem}.bild .kortet:nth-child(3){rotate:13deg;translate:0 .4rem}
+.bild .tarning{--t:clamp(5.4rem,24vw,6.6rem)}.bild .tarning:nth-child(2){translate:0 1.6rem}
+.bild .plump{width:4.6rem;height:4.6rem;margin-left:1rem;align-self:flex-end}
+</style>
+</head>
+<body>
+<main>
+<p><a href="../#spel">Tillbaka till skrivbordet</a></p>
+<div class="stapel"><h1>Sällskapsspel <span class="beta">Beta</span></h1><p>En skärm är bordet och mobilerna är era händer. Öppna spelet på en iPad eller dator, så skannar de andra in sig med mobilen. Inget konto, ingen app.</p></div>
+<ul class="askar">
+<li><a class="ask" href="../fia/"><div class="blad"><div class="bild" id="b-fia" aria-hidden="true"></div><h2>Fia</h2><p>Knuffas som förr, eller smyg in hemliga kort och fällor.</p><small>2 till 4 spelare</small></div></a></li>
+<li><a class="ask" href="../plump/"><div class="blad"><div class="bild" id="b-plump" aria-hidden="true"></div><h2>Plump</h2><p>Gissa hur många stick du tar. Missar du blir det bläck i protokollet.</p><small>2 till 5 spelare</small></div></a></li>
+<li><a class="ask" href="../vandtia/"><div class="blad"><div class="bild" id="b-vandtia" aria-hidden="true"></div><h2>Vändtia</h2><p>Bli av med korten först. Tian vänder högen, och någon sitter alltid kvar.</p><small>2 till 5 spelare</small></div></a></li>
+<li><a class="ask" href="../yatzy/"><div class="blad"><div class="bild tarn" id="b-yatzy" aria-hidden="true"></div><h2>Yatzy</h2><p>Fem tärningar och ett protokoll. Spela i tur och ordning, eller alla på en gång.</p><small>2 till 5 spelare</small></div></a></li>
+</ul>
+<p class="dov">Är ni för få går det att fylla på med datorspelare. Läs mer om <a href="../fia/guide/">hur ni spelar tillsammans</a>, eller <a href="../fia/test/">testa era enheter</a> om anslutningen krånglar.</p>
+</main>
+<script>
+/*PLUMP*/
+/*RUM*/
+/*BORD*/
+/*KORT*/
+/*KORTGRAV*/
+/*SKRIVBORD*/
+$('b-fia').innerHTML = [0, 1, 2, 3].map(s => badge(s)).join('');
+$('b-plump').append(...[12, 24, 36].map(c => Kort.make(c))); $('b-plump').insertAdjacentHTML('beforeend', plumpen(8));
+for (const n of [6, 5, 6]) { const d = el('div', { className: 'tarning' }); $('b-yatzy').append(d); new Die(d).set(n); }
+$('b-vandtia').append(Kort.back(), Kort.make(21), Kort.back());
+</script>
+</body>
+</html>
