@@ -24,7 +24,7 @@ a{color:inherit}h1,h2,h3,p{margin:0;font-weight:400}
 #row{flex:1;min-height:0;display:flex;align-items:flex-end;justify-content:center;gap:clamp(8px,2vw,28px);margin-top:14px;border-bottom:16px solid #3b2615}
 .cover{position:relative;flex:1 1 0;max-width:230px;height:min(100%,360px);padding:clamp(10px,2vh,20px) clamp(8px,1.4vw,18px) 14px 24px;border-radius:3px 7px 7px 3px;background:var(--c);color:var(--pale);display:flex;flex-direction:column;justify-content:space-between;box-shadow:inset 14px 0 16px -8px rgba(0,0,0,.7),inset 0 0 0 1px rgba(255,220,160,.12),8px 0 18px -6px #000;transition:transform .25s}
 .cover::after{content:"";position:absolute;inset:9px 9px 9px 19px;border:1px solid rgba(226,184,112,.55);border-radius:2px;pointer-events:none}
-.cover b{display:block;font-weight:400;font-size:clamp(20px,2.1vw,29px);line-height:1.05;overflow-wrap:anywhere;padding:6px 4px 0}.cover i{padding:0 4px;font-size:16px;line-height:1.15}.cover em{padding:0 4px 6px;font-style:normal;font-size:16px;color:#e9bf78}
+.cover b{display:block;font-weight:400;font-size:clamp(20px,2.1vw,29px);line-height:1.05;padding:6px 4px 0}.cover>span{min-width:0}.cover i{padding:0 4px;font-size:16px;line-height:1.15}.cover em{padding:0 4px 6px;font-style:normal;font-size:16px;color:#e9bf78}
 button.cover:hover{transform:translateY(-10px)}div.cover{filter:saturate(.45) brightness(.72)}
 #avd{display:flex;gap:10px;margin-top:12px}#avd button{min-height:44px;padding:0 16px;border:1px solid #8b6a3c;border-radius:6px;font-size:19px}#avd button[aria-pressed=true]{background:#dcc79c;color:var(--ink)}
 /* Boken */
@@ -59,6 +59,9 @@ table{width:100%;border-collapse:collapse;font-size:.86em;line-height:1.15;margi
 @media(max-height:480px){table{margin-top:.1em;line-height:1.05}th,td{padding:.1em .5em .1em 0}.step:has(+table) .no{font-size:2em}.warn{margin-top:.4em;padding:.2em .6em .3em}}
 @media(max-height:480px){.cover b{font-size:15.5px!important;padding:6px 0 0!important}#avd{position:absolute;right:16px;top:-2px;margin:0}}
 @media(max-width:400px){#nav button{font-size:18px;padding:0 3px}#avd button{flex:1;padding:0 8px;text-align:center}#tabs{gap:3px}#tabs button{font-size:14px;padding:0 1px}}
+@media(max-height:480px){.cover{min-width:0}.cover i,.cover em{font-size:14px;padding:0;overflow-wrap:anywhere}}
+@media(max-height:480px) and (max-width:760px){.cover b{font-size:14px!important}.cover i,.cover em{font-size:12.5px}}
+@media(max-width:400px) and (max-height:620px){.all button{padding:.06em 0}#top{gap:12px;font-size:16px}#shelf>p{display:none}#row{gap:8px}.cover{padding-top:8px;padding-bottom:8px}.cover b{font-size:18px}.cover i{display:none}.cover em{font-size:14px;line-height:1.1}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -272,6 +275,106 @@ const TTC = {
       ['Lämna den klar för nästa', 'Tomt bord och klämmorna på plats. Ta med din bit och ditt spill. Är offerskivan slut säger du till läraren.', 'klamma']]
   }
 };
+const REDSAIL = {
+  id: 'rs800c', name: 'Redsail RS800C', sub: 'Skärplotter för vinyl och textilfolie, skär upp till 70 cm brett', c: '#4d2440', kind: 'Skärplotter, skär vinyl',
+  del: { kniv: 'Knivhållaren, med kniven längst ner', rullar: 'Tryckrullarna som håller vinylen', spak: 'Spakarna som lyfter tryckrullarna', panel: 'Skärmen och knapparna', vinyl: 'Vinylen, med rätsidan mot dig', rulle: 'Vinylrullen på stativet', sida: 'På högra sidan: strömknapp, USB och seriell port' },
+  kapitel: {
+    'Säkerhet': [
+      ['Kniven är liten men vass', 'Spetsen syns knappt, men den skär djupt. Ta aldrig på den. Bryt strömmen innan du tar ut knivhållaren eller byter kniv.', 'kniv', 'Ett löst knivblad läggs i sitt fodral direkt, aldrig på bordet.'],
+      ['Händerna borta', 'Knivhållaren far snabbt i sidled och vinylen åker fram och tillbaka. Håll fingrar, hår, halsband och ärmar borta när den arbetar.', 'kniv'],
+      ['Fritt framför och bakom', 'Vinylen behöver plats att röra sig. Lägg inget på maskinen och luta dig inte mot den. Den ska stå stadigt och i ett jordat uttag.', 'vinyl'],
+      ['Om något går fel', 'Tryck på Online, så pausar den. Vill du avbryta helt: stäng av strömmen på högra sidan. Hämta läraren eller en annan kunnig elev om du är osäker.', 'sida', 'Dra inte i vinylen medan maskinen går.']],
+    'Material': [
+      ['Vad kan den skära?', 'Tunna material på ett skyddspapper eller en bärfilm. Kniven skär bara det översta lagret.', 'vinyl', '', [['Material', 'Till', 'Tänk på'], ['Självhäftande vinyl', 'Dekaler, skyltar', 'Färgen uppåt'], ['Textilfolie (HTV)', 'Tryck på tyg', 'Spegelvänd'], ['Tjock folie, flock', 'Tryck på tyg', '60-gradig kniv']]],
+      ['Textilfolie är tvärtom', 'Lägg den blanka bärfilmen nedåt och skär från baksidan. Därför måste motivet spegelvändas i programmet. Annars blir texten bakvänd på tröjan.', 'vinyl', 'Några mönstrade folier läggs med mönstret upp. Läs på förpackningen.'],
+      ['Det här går inte', 'Trä, hårdplast, tyg och kartong. Kniven går sönder eller materialet fastnar. Vet du inte vad det är frågar du först.', 'kniv'],
+      ['Aldrig vinyl i lasern', 'Vinyl skärs här, inte i lasern. Där blir röken frätande och farlig att andas in.', '', '', till('Vad får läggas i lasern?', 'f1-ultra/material/alla')],
+      ['Hur stor bit?', 'Den tar vinyl som är upp till 80 cm bred och skär 70 cm. Räkna med några centimeter extra runt motivet, för rullarna måste ha något att hålla i.', 'rullar']],
+    'Kniv': [
+      ['Vilken kniv?', 'Den 45-gradiga räcker till nästan allt. Färgen på skyddshatten brukar visa vinkeln.', 'kniv', 'Färgerna kan skilja mellan märken. Läs på asken.', [['Kniv', 'Hatt', 'Bra till'], ['45 grader', 'Röd', 'Vanlig vinyl, textilfolie'], ['60 grader', 'Blå', 'Tjock folie, flock'], ['30 grader', 'Gul', 'Tunn folie, små detaljer']]],
+      ['Ta ut hållaren', 'Stäng av strömmen. Lossa ratten på vagnen och lyft ut knivhållaren.', 'kniv', 'Första gången gör du det här tillsammans med läraren eller en annan kunnig elev.'],
+      ['Byt kniven', 'Tryck in stiftet på hållaren så lossnar kniven. Sätt i den nya med spetsen nedåt. Den ska snurra lätt, annars blir hörnen fula.', 'kniv', 'Ta i skaftet, aldrig i spetsen.'],
+      ['Hur långt ska den sticka ut?', 'Ungefär 0,4 mm. Spetsen ska precis synas. Skruva på hattens läge tills det stämmer och lås med mässingsringen.', 'kniv', 'För långt ute är det vanligaste felet. Då rispar den sönder vinylen och skär igenom pappret.'],
+      ['Sätt tillbaka den', 'Skjut ner hållaren i vagnen så långt den går och dra åt ratten. Gör alltid ett prov efteråt.', 'kniv']],
+    'Så gör du': [
+      ['Gör klart filen', 'Öppna motivet i Easy Cut Studio. Ska det på tyg: spegelvänd. Första gången? Läs om:', '', '', till('Kom igång med Easy Cut Studio', 'easy-cut/forsta-filen/alla')],
+      ['Slå på plottern först', 'Strömknappen sitter på högra sidan. Vagnen åker åt höger och skärmen visar hastighet och kraft. Starta programmet efter det, annars hittar det kanske inte maskinen.', 'sida'],
+      ['Mata in vinylen', 'Fäll upp spakarna. Dra fram vinylen från rullen, under tryckrullarna. En lös bit går att mata in framifrån.', 'spak'],
+      ['Ställ rullarna', 'En tryckrulle vid varje kant, 1 till 4 cm in på vinylen. De ska stå över de räfflade matarrullarna, inte i glappet emellan. Fäll ner spakarna.', 'rullar', 'Hamnar en rulle i glappet glider vinylen snett.'],
+      ['Ligger den rakt?', 'Mata fram en halvmeter med pilarna och titta mot linjalen. Drar den åt sidan: fäll upp spakarna, räta till och prova igen. Mata tillbaka.', 'vinyl'],
+      ['Välj startpunkt', 'Kör kniven med pilarna till nedre högra hörnet av din bit, en bit innanför rullen. Tryck på OK. Motivet skärs åt vänster och bakåt därifrån.', 'panel', 'Rör sig inget? Tryck på Online en gång och försök igen.'],
+      ['Ställ kraft och hastighet', 'Börja med 90 till 100 gram och 25 mm per sekund för vanlig vinyl. Använd plus och minus vid kraft och hastighet.', 'panel', 'Ändras inte siffran på skärmen? Tryck på Online en gång och försök igen.'],
+      ['Gör ett prov', 'Ställ maskinen i Online och tryck på Test. Den skär en liten figur. Dra loss den: vinylen ska lossna lätt och pappret under ska vara helt.', 'panel', 'Gör om provet varje gång du byter material eller kniv.'],
+      ['Rätta till', 'Sitter vinylen fast: öka kraften med 10 gram. Är pappret genomskuret: minska med 10 gram. Prova igen på ett nytt ställe.', 'panel', 'Ändra kraften före knivens längd.'],
+      ['Skär', 'Kör tillbaka till startpunkten och tryck på OK. Kolla att det står Online och tryck på Cut i programmet. Stå kvar och titta.', 'kniv', 'Veckar den sig: tryck på Online så pausar den.'],
+      ['Ta ut den', 'Vänta tills vagnen står still. Mata fram vinylen, klipp av den rakt och fäll upp spakarna. Sedan är det dags för det roliga.', 'vinyl', '', 'Rensa']],
+    'Rensa': [
+      ['Ta bort det som inte ska vara kvar', 'Börja i ett hörn och dra bort bakgrunden långsamt, i låg vinkel. Peta ut mitten i bokstäver som A och O med en rensnål.', 'vinyl', 'Rensnålen är vass. Peta bort från dig själv.'],
+      ['Lägg på överföringstejp', 'Gäller dekaler. Lägg tejpen över motivet och gnid med en plastskrapa från mitten och utåt. Dra sedan bort skyddspappret.', '', 'Följer vinylen inte med? Lägg tillbaka pappret och gnid en gång till.'],
+      ['Sätt upp dekalen', 'Ytan ska vara ren, torr och fri från fett. Fäst ena kanten först och gnid fast resten. Dra av tejpen långsamt, vikt bakåt.', ''],
+      ['Textilfolie pressas', 'Den behöver ingen tejp, bärfilmen gör samma jobb. Nu är det värmepressens tur:', '', '', till('Så gör du vid värmepressen', 'tc5/sa-gor-du/alla')]],
+    'Strul': [
+      ['Den skär inte igenom', 'Öka kraften med 10 gram i taget. Hjälper inte det är kniven slö eller sticker ut för lite.', 'panel'],
+      ['Den skär genom pappret', 'Minska kraften. Hjälper inte det sticker kniven ut för långt.', 'kniv', '', 'Kniv'],
+      ['Hackiga kanter', 'Kniven är slö, smutsig eller snurrar trögt. Ta ut den och titta efter vinylrester i hållaren. Sänk hastigheten för små detaljer.', 'kniv'],
+      ['Hörnen blir runda', 'Kolla att knivens offset är 0,25 mm i programmet. Det är avståndet mellan knivens mitt och spets.', '', '', till('Inställningar i Easy Cut Studio', 'easy-cut/skara/alla')],
+      ['Vinylen glider snett', 'Rullarna sitter ojämnt eller i ett glapp. Fäll upp spakarna, räta till och prova med pilarna igen.', 'rullar'],
+      ['Inget händer', 'Står det Online på skärmen? Sitter kabeln i? Slå på plottern först och starta om programmet efteråt.', 'sida', '', till('Hitta rätt port', 'easy-cut/anslut/alla')],
+      ['Den stannar mitt i', 'Ofta är det USB-kabeln. Prova ett annat uttag på datorn. Håller det i sig: hämta läraren eller en annan kunnig elev.', 'sida']],
+    'Städa': [
+      ['Ta ur vinylen', 'Fäll upp spakarna och ta ut den. Rulla ihop den med färgen utåt och tejpa änden. Spara bitar som är större än ett A4.', 'spak'],
+      ['Plocka upp spillet', 'Små klisterbitar fastnar i rullarna. Kolla golvet, rullarna och under vagnen.', 'rullar'],
+      ['Skydda kniven', 'Lämna den inte nedtryckt mot bordet. Är den slö säger du till läraren.', 'kniv'],
+      ['Stäng av och täck över', 'Stäng av på högra sidan. Lägg på skyddet, för damm är det som sliter mest på elektroniken.', 'sida']]
+  }
+};
+const SECABO = {
+  id: 'tc5', name: 'Secabo TC5', sub: 'Värmepress för tyg, pressar 38 × 38 cm', c: '#5c3a16', kind: 'Värmepress, tryck på tyg',
+  del: { varm: 'Värmeplattan, upp till 220 grader', platta: 'Bottenplattan', spak: 'Spaken som stänger pressen', ratt: 'Ratten som ställer in trycket', styr: 'Styrlådan: strömknapp, temperatur och tid', plagg: 'Plagget, slätt och rakt' },
+  kapitel: {
+    'Säkerhet': [
+      ['Läraren ska ha sagt ja', 'Du ska ha fått en genomgång innan du pressar själv. Bara en person i taget sköter pressen.', ''],
+      ['Plattan är brännhet', 'Den blir upp till 220 grader. Rör aldrig undersidan och håll händer och ärmar borta. Den är het länge efter att du har stängt av.', 'varm', 'Bränner du dig: kyl med ljummet vatten direkt och hämta läraren.'],
+      ['Den slår upp av sig själv', 'När tiden är slut öppnas pressen med kraft. Ju högre tryck, desto snabbare. Stå bredvid, inte lutad över den.', 'spak', 'Håll ansiktet borta från spaken. Lita inte på att den piper först.'],
+      ['Klämrisk', 'Ha inga fingrar mellan plattorna när du stänger. Stäng alltid själv, låt ingen annan dra i spaken medan du rättar till plagget.', 'platta'],
+      ['Gå inte därifrån', 'Stå kvar tills den har öppnat sig. Tyg och papper som blir kvar för länge kan börja ryka.', 'varm'],
+      ['Om något går fel', 'Tryck på knappen som öppnar pressen för hand. Ryker det: stäng av strömmen om det går utan risk, varna de andra och hämta läraren.', 'styr']],
+    'Värden': [
+      ['Förpackningen bestämmer', 'Varje folie har sin egen temperatur och tid. Leta upp dem på förpackningen eller på tillverkarens sida innan du börjar.', '', 'Gissa aldrig. För varmt förstör både folien och plagget.'],
+      ['Om du inte hittar dem', 'Det här är Secabos egna riktvärden. Många moderna folier vill ha lägre värme och kortare tid, till exempel 150 grader i 10 till 15 sekunder.', '', 'Börja lågt och gör ett prov.', [['Folie', 'Grader', 'Tid', 'Tryck'], ['Flex (slät)', '160–170', '25 s', 'Medel till högt'], ['Flock (sammet)', '170–185', '25 s', 'Lågt till medel']]],
+      ['Vilket tyg?', 'Läs tvättlappen. Tål plagget inte strykning tål det inte pressen heller.', 'plagg', '', [['Tyg', 'Tänk på'], ['Bomull', 'Lättast att lyckas med'], ['Bomull och polyester', 'Går oftast bra'], ['Polyester', 'Lägre värme, kan bli blankt'], ['Nylon, regnkläder', 'Bara med särskild folie']]],
+      ['Gör ett prov', 'Pressa en liten bit på ett gammalt plagg av samma sort. Dra i kanten när det har svalnat. Sitter den fast är värdena rätt.', 'plagg']],
+    'Ställ in': [
+      ['Vilken TC5 har du?', 'Det finns flera versioner. Titta på styrlådan.', 'styr', '', [['Styrlådan har', 'Det är en'], ['Knapparna UP, DOWN, OK', 'TC5 eller TC5 Lite'], ['En ratt att vrida på', 'TC5 Smart']]],
+      ['Med knapparna', 'Tryck på OK. Välj °C med UP eller DOWN och tryck på OK. Ställ in temperaturen, OK. Ställ in tiden i sekunder, OK.', 'styr', 'Kolla att det står C och inte F.'],
+      ['Med ratten', 'Tryck kort på knappen för temperatur, vrid till rätt värde och tryck in ratten. Gör likadant med tiden.', 'styr', 'Vänta inte mer än fem sekunder, då går den tillbaka.'],
+      ['Ställ in trycket', 'Vrid på den stora ratten ovanpå. Medeltryck är när spaken tar emot tydligt men går att stänga med en hand.', 'ratt', 'Åt vilket håll det blir hårdare skiljer sig mellan versionerna. Prova ett halvt varv i taget.'],
+      ['Tjockt plagg?', 'En luvtröja behöver mindre tryck än en t-shirt, eftersom den tar mer plats. Ställ alltid in trycket med plagget på plats.', 'ratt']],
+    'Så gör du': [
+      ['Gör klart motivet', 'Folien ska vara skuren spegelvänd och rensad. Håll upp den med bärfilmen mot dig: då ska texten gå att läsa.', '', '', till('Skära och rensa folie', 'rs800c/rensa/alla')],
+      ['Slå på', 'Kolla att inget ligger i pressen. Fäll upp spaken helt och tryck på den röda strömknappen.', 'styr'],
+      ['Ställ in värme och tid', 'Ta värdena från foliens förpackning. Första gången? Läs om:', 'styr', '', 'Ställ in'],
+      ['Vänta tills den är varm', 'Det tar några minuter. Den säger till med en signal när temperaturen är rätt.', 'varm'],
+      ['Lägg på plagget', 'Dra det slätt. Sömmar, knappar och dragkedjor ska hamna utanför plattan, annars blir trycket ojämnt.', 'plagg', 'Metall och hårda knappar kan skada plattan.'],
+      ['Förpressa', 'Stäng pressen i 3 till 5 sekunder utan folie och öppna för hand. Då försvinner fukt och veck.', 'spak'],
+      ['Lägg på motivet', 'Klistersidan nedåt, den blanka bärfilmen uppåt. Mät från kragen och sidorna så att det sitter rakt. Lägg bakplåtspapper eller teflonduk över.', 'plagg', 'Plagget är varmt. Ta i kanterna.'],
+      ['Stäng', 'Dra ner spaken tills den låser. Tiden börjar räknas av sig själv. Ställ dig bredvid och vänta.', 'spak', 'Luta dig inte över pressen. Den slår upp när tiden är slut.'],
+      ['Dra av bärfilmen', 'På förpackningen står om den ska dras av varm eller kall. Dra långsamt och platt bakåt. Följer folien med: lägg tillbaka den och pressa några sekunder till.', 'plagg', 'Står det inget: vänta tills det har svalnat.'],
+      ['Pressa en gång till', 'Lägg på papperet och pressa i några sekunder. Det gör att folien sitter bättre i tvätten.', 'varm', 'Tvätta plagget ut och in, tidigast efter ett dygn.']],
+    'Strul': [
+      ['Folien släpper', 'För lite värme, tid eller tryck. Ändra en sak i taget och prova igen. Kolla också att det är rätt folie för tyget.', 'ratt'],
+      ['Bara en del fastnar', 'En söm eller dragkedja lyfter plattan. Flytta plagget eller lägg en pressdyna under motivet.', 'plagg'],
+      ['Tyget blev blankt eller gult', 'För varmt eller för länge. Sänk med 10 grader. Märken efter plattan försvinner ofta i tvätten.', 'varm'],
+      ['Texten är bakvänd', 'Folien skars utan att spegelvändas. Det går inte att rädda, skär en ny.', '', '', till('Spegelvänd i Easy Cut Studio', 'easy-cut/skara/alla')],
+      ['Pressen går inte att stänga', 'Trycket är för högt för plagget. Vrid på ratten så att det blir lättare. Ta inte i med kroppsvikten.', 'ratt'],
+      ['Den öppnar sig inte', 'Tryck på knappen som öppnar för hand. Händer det igen är trycket för lågt inställt. Hämta läraren eller en annan kunnig elev.', 'spak'],
+      ['Den blir inte varm', 'Kolla att strömmen är på och att det står C och inte F på skärmen. Annars hämtar du läraren.', 'styr', 'Öppna aldrig styrlådan eller kåpan.']],
+    'Städa': [
+      ['Stäng av och lämna öppen', 'Tryck på strömknappen och fäll upp spaken. Låt den svalna öppen, aldrig stängd.', 'styr', 'Sätt upp en lapp om att den är het, om du går innan den har svalnat.'],
+      ['Torka av plattan', 'När den är kall och kontakten är utdragen: mjuk trasa och milt rengöringsmedel. Aldrig skursvamp, lösningsmedel eller bensin.', 'varm'],
+      ['Plocka undan', 'Bärfilm och spill i papperskorgen. Lägg tillbaka teflonduken och pressdynan. Skriv gärna upp värdena som fungerade.', 'platta']]
+  }
+};
 // Programmen: två hyllor, #cad och #cam. Femte fältet kan också vara [text, adress] via till() för en länk till en annan bok.
 const BAMBU = {
   id: 'bambu-studio', avd: 'cam', lic: 'Gratis från tillverkaren', name: 'Bambu Studio', sub: 'Programmet till Bambu Lab X1 Carbon', c: '#5a2318', kind: 'Till X1 Carbon',
@@ -356,7 +459,7 @@ const XTOOL = {
 };
 const GRONT = { lage: 'Menyn där du byter arbetsbänk', band: 'Verktygsraden', trad: 'Listan med allt du har gjort', yta: 'Modellen' };
 const FREECAD = {
-  id: 'freecad', avd: 'cad', lic: 'Öppen källkod', name: 'FreeCAD', sub: 'Rita 3D-delar med exakta mått', c: '#5a2318', kind: '3D-delar till skrivare och fräs', del: GRONT,
+  id: 'freecad', avd: 'cad', lic: 'Öppen källkod', name: 'FreeCAD', sub: 'Rita 3D-delar med exakta mått', c: '#5a2318', kind: 'Rita 3D-delar', del: GRONT,
   kapitel: {
     'Installera': [
       ['Ladda ner', 'Hämta FreeCAD på freecad.org. Det är öppen källkod, helt gratis och kräver inget konto. Det finns till Windows, Mac och Linux.', ''],
@@ -379,7 +482,7 @@ const FREECAD = {
   }
 };
 const INKSCAPE = {
-  id: 'inkscape', avd: 'cad', lic: 'Öppen källkod', name: 'Inkscape', sub: 'Rita platta motiv till lasern', c: '#28324a', kind: 'Platta motiv till lasern',
+  id: 'inkscape', avd: 'cad', lic: 'Öppen källkod', name: 'Inkscape', sub: 'Rita platta motiv till laser och skärplotter', c: '#28324a', kind: 'Platta motiv till laser och plotter',
   del: { matt: 'Raden med läge och mått', ritverktyg: 'Verktygen för former, linjer och text', yta: 'Ritytan', panel: 'Färger, linjer och inställningar' },
   kapitel: {
     'Installera': [
@@ -393,6 +496,7 @@ const INKSCAPE = {
       ['Gör text till former', 'Markera texten och välj Path och Object to Path. Då ser den likadan ut i alla datorer.', 'yta', 'Spara en kopia först. Efteråt går texten inte att skriva om.']],
     'Exportera': [
       ['Spara som SVG', 'Välj File, Save As och Plain SVG. Den går att öppna direkt i xTool Studio.', '', '', till('Vidare i xTool Studio', 'xtool-studio/forsta-filen/alla')],
+      ['Till skärplottern', 'Spara som Plain SVG och hämta filen med Import i Easy Cut Studio.', '', '', till('Vidare i Easy Cut Studio', 'easy-cut/forsta-filen/alla')],
       ['Till fräsen: DXF', 'Välj File, Save As och Desktop Cutting Plotter (DXF). Välj mm. Filen kan du öppna i FreeCAD eller Fusion.', '']],
     'Strul': [
       ['Fel storlek', 'Mät en sak i xTool Studio. Stämmer den inte är dokumentet i pixlar. Byt till mm i Document Properties och spara igen.', 'panel'],
@@ -401,7 +505,7 @@ const INKSCAPE = {
   }
 };
 const FUSIONCAD = {
-  id: 'fusion', avd: 'cad', lic: 'Gratis för skolan', name: 'Fusion', sub: 'Rita 3D-delar, från Autodesk', c: '#4a3a1e', kind: '3D-delar, rita och fräs i samma program', del: { ...GRONT, lage: 'Menyn där du byter mellan Design och Manufacture' },
+  id: 'fusion', avd: 'cad', lic: 'Gratis för skolan', name: 'Fusion', sub: 'Rita 3D-delar, från Autodesk', c: '#4a3a1e', kind: 'Rita 3D-delar', del: { ...GRONT, lage: 'Menyn där du byter mellan Design och Manufacture' },
   kapitel: {
     'Installera': [
       ['Skaffa licensen', 'Logga in på autodesk.com/education med skolans Autodesk-konto. Fusion är gratis för elever och lärare, men inte öppen källkod.', '', 'Du måste ha ett konto och internet. Vill du slippa det: välj FreeCAD.'],
@@ -462,7 +566,7 @@ const FUSIONCAM = {
   }
 };
 const CANDLE = {
-  id: 'candle', avd: 'cam', lic: 'Öppen källkod', name: 'Candle', sub: 'Kör TwoTrees TTC450 från datorn', c: '#24483a', kind: 'Kör TTC450 via USB',
+  id: 'candle', avd: 'cam', lic: 'Öppen källkod', name: 'Candle', sub: 'Kör TwoTrees TTC450 från datorn', c: '#24483a', kind: 'Kör TTC450',
   del: { yta: 'Banan i 3D', kod: 'G-koden, rad för rad', knappar: 'Knappar för att flytta och nolla', kor: 'Open och Send' },
   kapitel: {
     'Installera': [
@@ -510,9 +614,55 @@ const TINKER = {
       ['Fel storlek', 'Rutnätet är i millimeter. En vanlig nyckelring är ungefär 50 mm lång. Jämför med en linjal.', 'yta']]
   }
 };
-const BOOKS = [X1, K1, F1, TTC,
-  { name: 'Skärplotter', kind: 'Skär vinyl och papper', c: '#4d2440' }, { name: 'Värmepress', kind: 'Tryck på tyg', c: '#5c3a16' },
-  TINKER, FREECAD, INKSCAPE, FUSIONCAD, BAMBU, CREALITY, XTOOL, FREECAM, FUSIONCAM, CANDLE];
+const EASYCUT = {
+  id: 'easy-cut', avd: 'cam', lic: 'Kostar, gratis att prova', name: 'Easy Cut Studio', sub: 'Programmet till Redsail RS800C', c: '#4d2440', kind: 'Till Redsail RS800C',
+  del: { cutter: 'Ikonen Cutter öppnar Cut Settings', ritverktyg: 'Verktygen för former, text och noder', yta: 'Mattan, här ligger motivet', panel: 'Mått, text och stil' },
+  kapitel: {
+    'Installera': [
+      ['Ladda ner', 'Hämta Easy Cut Studio på easycutstudio.com. Det finns till Windows och Mac.', '', 'Hämta alltid program från tillverkaren, inte från sidor som dyker upp i sökningen.'],
+      ['Prova eller köpa?', 'Provversionen skär extra linjer rakt genom motivet och kan inte spara. Till riktiga jobb behövs en licens. Den gäller en dator. Fråga läraren vilken dator den sitter på.', '', 'Licensen kan flyttas: välj Deactivate under Help på den gamla datorn först.'],
+      ['Ställ in millimeter', 'Välj mm under Units i fliken Document. Då stämmer måtten med linjalen på plottern.', 'panel']],
+    'Anslut': [
+      ['Koppla in', 'Slå på plottern först. Koppla in USB-kabeln på plotterns högra sida och starta sedan programmet.', ''],
+      ['Hitta porten', 'Öppna Enhetshanteraren i Windows och titta under Portar. Skriv upp numret, till exempel COM3.', ''],
+      ['Saknas plottern?', 'Då behövs en drivrutin. På skolans datorer installerar läraren den.', '', '', [['Windows visar', 'Drivrutin'], ['FT232R USB UART', 'FTDI'], ['USB2.0-Serial', 'CH341SER']]],
+      ['Lägg till plottern', 'Välj Cutter, My Cutter och Manage Cutters. Välj Redsail som märke och RS som modell. Klicka på Add to list. Det gör du bara en gång.', 'cutter'],
+      ['Välj port', 'Klicka på Cutter i verktygsraden. I Cut Settings väljer du anslutning och den COM-port du skrev upp. Låt resten vara.', 'cutter']],
+    'Första filen': [
+      ['Ställ in mattan', 'Välj Cutter och Mat Size. Välj Custom och skriv in måtten på din vinylbit. Bredden får vara högst 700 mm.', 'yta'],
+      ['Skriv text', 'Välj textverktyget och skriv. Typsnitt och storlek ändrar du i panelen. Börja med en tjock stil, tunna streck är svåra att rensa.', 'ritverktyg'],
+      ['Hämta ett motiv', 'Välj File och Import för SVG, PDF, EPS eller AI. SVG fungerar bäst. Rita gärna i Inkscape:', 'yta', '', till('Rita i Inkscape', 'inkscape/rita/alla')],
+      ['Gör linjer av en bild', 'Välj File och Trace Image för PNG och JPG. Dra i Contrast och klicka på Update Preview tills formen är ren. Tydliga svartvita bilder fungerar bäst.', 'yta', 'Använd egna bilder eller sådana du får använda.'],
+      ['Sätt ihop det som går in i varandra', 'Markera formerna och välj Path och Union. Annars skär kniven linjerna där de korsas, till exempel i skrivstil.', 'yta'],
+      ['Sätt måtten', 'Markera motivet och skriv in bredd eller höjd i panelen. Mät på det du ska klistra på, gissa inte.', 'panel'],
+      ['Rita en ram runt', 'Lägg en rektangel en centimeter utanför motivet. Då blir det lättare att rensa och du sparar vinyl. Färdiga rensramar finns bara i Pro-versionen.', 'ritverktyg'],
+      ['Spara', 'Välj File och Save Project. Då kan du ändra motivet nästa gång.', '']],
+    'Skära': [
+      ['Gör klart plottern', 'Vinylen ska ligga rakt, startpunkten ska vara vald och provet godkänt innan du går vidare.', '', '', till('Så gör du vid plottern', 'rs800c/sa-gor-du/alla')],
+      ['Öppna Cut Settings', 'Klicka på Cutter i verktygsraden.', 'cutter'],
+      ['Välj Origin Point', 'Det står under Cut Mode. Då börjar motivet där du satte startpunkten, var det än ligger på mattan. WYSIWYG följer i stället platsen på mattan.', 'yta'],
+      ['Spegelvänd till tyg', 'Kryssa i Mirror H när du skär textilfolie. Till vanliga dekaler ska den vara av.', 'cutter', 'Kolla en gång till. Det här är det vanligaste sättet att slösa bort folie.'],
+      ['Kraft och hastighet', 'Ställ in dem på plottern. Låt Use software speed & pressure vara av, annars kan programmets värden ta över.', 'cutter', 'Finns Blade Offset i listan ska det stå 0,25 mm.'],
+      ['Cut', 'Kolla att plottern står i Online. Tryck på Cut och gå till maskinen.', 'cutter', 'Datorn får inte somna medan plottern skär.']],
+    'Strul': [
+      ['Plottern hittas inte', 'Kolla i tur och ordning: är plottern på, står den i Online och är rätt COM-port vald? Dra ur kabeln, sätt i den igen och se vilken port som dyker upp.', 'cutter'],
+      ['Den skär konstigt', 'Öppna porten i Enhetshanteraren, Portinställningar, och sätt Flödeskontroll till Maskinvara. Starta om både plottern och programmet.', ''],
+      ['Extra linjer i motivet', 'Du kör provversionen. Byt till datorn som har licensen.', ''],
+      ['Fel storlek', 'Mät en skuren ruta på 100 mm. Stämmer den inte: öppna Settings i Cut Settings och justera X och Y. Det gör läraren eller en annan kunnig elev.', 'cutter'],
+      ['Dubbla snitt', 'Två former ligger ovanpå varandra. Klicka på en, flytta den och se om det finns en till under.', 'yta'],
+      ['Texten blev bakvänd', 'Mirror H var fel. På till textilfolie, av till dekaler.', 'cutter']]
+  }
+};
+const BOOKS = [X1, K1, F1, TTC, REDSAIL, SECABO,
+  TINKER, FREECAD, INKSCAPE, FUSIONCAD, BAMBU, CREALITY, XTOOL, EASYCUT, FREECAM, FUSIONCAM, CANDLE];
+
+// Programmen som hör till varje maskin, det viktigaste först. Samma bok får stå på flera hyllor.
+X1.prog = ['bambu-studio', 'tinkercad', 'freecad', 'fusion'];
+K1.prog = ['creality-print', 'tinkercad', 'freecad', 'fusion'];
+F1.prog = ['xtool-studio', 'inkscape', 'tinkercad', 'freecad', 'fusion'];
+TTC.prog = ['freecad-cam', 'freecad', 'fusion-cam', 'fusion', 'candle', 'inkscape'];
+REDSAIL.prog = ['easy-cut', 'inkscape'];
+SECABO.prog = ['easy-cut', 'inkscape'];
 
 const DEFS = `<defs><radialGradient id="brass" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#f2d394"/><stop offset="1" stop-color="#b27c34"/></radialGradient><pattern id="h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><path d="M0 0V5" stroke="#2b1b0e" stroke-width=".9" opacity=".45"/></pattern></defs>`;
 const pins = (l) => l.map(([p, x, y], i) => `<g class="pin" data-p="${p}" tabindex="0" role="button" transform="translate(${x} ${y})"><circle r="14"/><text y="1">${i + 1}</text></g>`).join('');
@@ -592,10 +742,35 @@ TTC.fig = `<svg viewBox="0 0 420 470" role="img" aria-label="Förenklad ritning 
 <g class="part" data-p="nod"><path class="l d" d="M62 334H88V342H62z"/><ellipse class="l s" cx="75" cy="328" rx="17" ry="10"/><path class="l t" d="M66 328H84"/></g>
 <g class="part" data-p="skarm"><path class="l d" d="M44 382L122 376L130 432L50 440z"/><path d="M54 389L114 384L120 425L58 431z" fill="#d9c79e"/><path class="l t" d="M62 398L86 396M62 408L82 406M94 396L108 395L110 414L96 415z"/></g>
 ${pins([['spindel', 278, 88], ['fras', 256, 282], ['balk', 346, 104], ['bit', 296, 330], ['klamma', 330, 284], ['nod', 100, 318], ['skarm', 134, 392], ['lada', 26, 306]])}</svg>`;
+REDSAIL.fig = `<svg viewBox="0 0 420 470" role="img" aria-label="Förenklad ritning av skärplottern framifrån">${DEFS}
+<ellipse cx="210" cy="446" rx="186" ry="9" fill="#2b1b0e" opacity=".28"/>
+<path class="l d" d="M64 212H84V428H64zM336 212H356V428H336zM40 428H108V442H40zM312 428H380V442H312z"/><path class="l t" d="M84 404H336"/>
+<g class="part" data-p="rulle"><path class="l s" d="M104 352H316V400H104z"/><ellipse class="l w" cx="104" cy="376" rx="11" ry="24"/><ellipse class="l d" cx="104" cy="376" rx="4" ry="9"/><path class="l s" d="M316 352C330 352 330 400 316 400"/><path class="l t" d="M120 364H308M120 388H308"/><path class="l d" d="M84 372H94V380H84zM326 372H336V380H326z"/></g>
+<path class="l s" d="M72 112H322V212H72z"/><path d="M72 112H322V212H72z" fill="url(#h)" opacity=".6"/><path class="l d" d="M72 128H322V140H72z"/><path class="l t" d="M72 134H322"/>
+<path class="l d" d="M72 184H322V192H72z"/><path class="l t" d="M84 184V192M132 184V192M170 184V192M208 184V192M246 184V192M310 184V192"/>
+<g class="part" data-p="vinyl"><path class="l w" d="M98 150H302V332L290 326L274 334L256 327L238 334L220 327L202 334L184 327L166 334L148 327L130 334L112 327L98 333z"/><path class="l" d="M200 226L211 252L239 254L217 272L224 299L200 284L176 299L183 272L161 254L189 252z"/><path class="l t" d="M138 214H262V312H138z" stroke-dasharray="4 4"/></g>
+<g class="part" data-p="rullar"><path class="l d" d="M106 146H134V160H106zM266 146H294V160H266z"/><rect class="l w" x="108" y="160" width="24" height="22" rx="5"/><rect class="l w" x="268" y="160" width="24" height="22" rx="5"/><path class="l t" d="M114 161V181M120 161V181M126 161V181M274 161V181M280 161V181M286 161V181"/></g>
+<g class="part" data-p="spak"><path class="l d" d="M114 112V92H126V112zM274 112V92H286V112z"/><circle class="l s" cx="120" cy="86" r="9"/><circle class="l s" cx="280" cy="86" r="9"/></g>
+<g class="part" data-p="kniv"><path class="l w" d="M176 116H226V166H176z"/><circle class="l s" cx="217" cy="130" r="6"/><path class="l s" d="M190 108H208V176H190z"/><path class="l t" d="M190 122H208M190 128H208"/><path class="l d" d="M192 176H206L201 190L199 196L197 190z"/></g>
+<path class="l w" d="M34 102Q34 92 44 92H72V220H44Q34 220 34 210z"/><path class="l w" d="M322 92H378Q390 92 390 104V208Q390 220 378 220H322z"/><path d="M380 94Q390 96 390 104V208Q390 218 380 220z" fill="url(#h)"/>
+<g class="part" data-p="panel"><path class="l d" d="M330 104H376V128H330z"/><path d="M334 108H372V124H334z" fill="#d9c79e"/><path class="l t" d="M338 113H360M338 119H352"/><g class="l s"><rect x="346" y="136" width="14" height="12" rx="3"/><rect x="330" y="152" width="14" height="12" rx="3"/><rect x="346" y="152" width="14" height="12" rx="3"/><rect x="362" y="152" width="14" height="12" rx="3"/><rect x="346" y="168" width="14" height="12" rx="3"/><rect x="330" y="190" width="20" height="12" rx="3"/><rect x="356" y="190" width="20" height="12" rx="3"/></g></g>
+<g class="part" data-p="sida"><path class="l s" d="M390 132H402V200H390z"/><path class="l d" d="M393 140H399V156H393zM393 166H399V174H393zM393 182H399V192H393z"/></g>
+${pins([['spak', 120, 62], ['kniv', 199, 88], ['rullar', 252, 170], ['panel', 350, 76], ['vinyl', 118, 304], ['rulle', 300, 376], ['sida', 398, 222]])}</svg>`;
+SECABO.fig = `<svg viewBox="0 0 420 470" role="img" aria-label="Förenklad ritning av värmepressen från sidan, öppen">${DEFS}
+<ellipse cx="216" cy="430" rx="186" ry="10" fill="#2b1b0e" opacity=".28"/>
+<path class="l d" d="M62 404H384V422H62z"/><path class="l s" d="M136 352H196V404H136z"/><path d="M136 352H196V404H136z" fill="url(#h)"/>
+<path class="l s" d="M284 262H352V404H284z"/><path d="M322 262H352V404H322z" fill="url(#h)"/><circle class="l d" cx="300" cy="306" r="11"/>
+<g class="part" data-p="platta"><path class="l d" d="M52 336H274V352H52z"/></g>
+<g class="part" data-p="plagg"><path class="l w" d="M44 322H262V334H62L54 378L34 374z"/><path class="l t" d="M52 332L44 372"/><path class="l s" d="M118 314H204V322H118z"/></g>
+<g class="part" data-p="spak"><path class="l s" d="M293 300L282 78H298L311 300z"/><path class="l d" d="M262 58H318V80H262z"/><path class="l t" d="M272 59V79M282 59V79M298 59V79M308 59V79"/></g>
+<g transform="rotate(33 300 306)"><path class="l d" d="M262 290H300V312H262z"/><g class="part" data-p="varm"><path class="l w" d="M66 262H272V292H66z"/><path class="l d" d="M58 292H278V306H58z"/><path class="l t" d="M84 272H252"/></g><g class="part" data-p="ratt"><path class="l s" d="M158 240H176V262H158z"/><path class="l d" d="M134 224H200V240H134z"/><path class="l t" d="M146 225V239M158 225V239M170 225V239M182 225V239"/></g></g>
+<path class="l t" d="M100 300C92 290 108 282 100 272M130 300C122 290 138 282 130 272M160 304C152 294 168 286 160 276" opacity=".6"/>
+<g class="part" data-p="styr"><path class="l w" d="M322 176H402V262H322z"/><path class="l d" d="M331 185H393V215H331z"/><path d="M335 189H389V211H335z" fill="#d9c79e"/><path class="l t" d="M341 196H372M341 204H360"/><g class="l s"><rect x="331" y="223" width="17" height="12" rx="3"/><rect x="354" y="223" width="17" height="12" rx="3"/><rect x="377" y="223" width="17" height="12" rx="3"/></g><rect class="l d" x="331" y="242" width="26" height="13" rx="3"/></g>
+${pins([['spak', 244, 70], ['ratt', 196, 122], ['varm', 92, 168], ['styr', 386, 160], ['plagg', 30, 318], ['platta', 250, 368]])}</svg>`;
 TTC.lank = { Filen: 'Djup, flikar och nollpunkt' };
 [X1, K1].forEach((b) => { b.extra = { Filen: { fig: FILFIG, del: FILDEL } }; });
-const TITEL = { Filament: 'Byta filament', Filen: 'Förbered filen', Material: 'Välj material', Axel: 'Runda saker med rotationsaxeln', Band: 'Många likadana med bandet', Anslut: 'Anslut till maskinen', 'Fräs': 'Välj och byt fräs' };
-const LANK = { Filen: 'Stöd, infill och brim', Filament: 'Byta filament', Material: 'Välj material', 'Fräs': 'Välj och byt fräs' };
+const TITEL = { Filament: 'Byta filament', Filen: 'Förbered filen', Material: 'Välj material', Axel: 'Runda saker med rotationsaxeln', Band: 'Många likadana med bandet', Anslut: 'Anslut till maskinen', 'Fräs': 'Välj och byt fräs', Kniv: 'Välj, byt och ställ in kniven', Rensa: 'Rensa och sätt upp', 'Värden': 'Temperatur och tid', 'Ställ in': 'Ställ in värme, tid och tryck' };
+const LANK = { Filen: 'Stöd, infill och brim', Filament: 'Byta filament', Material: 'Välj material', 'Fräs': 'Välj och byt fräs', Kniv: 'Välj, byt och ställ in kniven', Rensa: 'Rensa och sätt upp', 'Värden': 'Temperatur och tid', 'Ställ in': 'Ställ in värme, tid och tryck' };
 // Programfönstren är förenklade ritningar, inte bilder av programmen
 const fonster = (namn, sak, siffror) => `<svg viewBox="0 0 420 470" role="img" aria-label="Förenklad ritning av fönstret i ${namn}">${DEFS}
 <ellipse cx="210" cy="430" rx="130" ry="9" fill="#2b1b0e" opacity=".28"/><path class="l d" d="M184 372H236L246 418H174z"/><path class="l s" d="M140 416H280V428H140z"/>
@@ -618,6 +793,8 @@ TINKER.fig = fonster('Tinkercad', `<g class="part" data-p="band">${knapp(28, 90,
 FREECAD.fig = cad('FreeCAD', DEL3D); FUSIONCAD.fig = cad('Fusion', DEL3D); FREECAM.fig = cad('FreeCAD', BANA); FUSIONCAM.fig = cad('Fusion', BANA);
 INKSCAPE.fig = fonster('Inkscape', `<g class="part" data-p="matt">${knapp(28, 90, 364, 20, 's')}${[36, 104, 172, 240].map((x) => knapp(x, 93, 56, 14)).join('')}</g><g class="part" data-p="ritverktyg">${knapp(26, 124, 34, 232, 's')}<path class="l w" d="M36 134L52 148L44 150L48 160L43 162L40 152L34 156z"/><rect class="l w" x="34" y="174" width="18" height="18"/><circle class="l w" cx="43" cy="212" r="9"/><path class="l" d="M34 252Q38 232 52 236M35 270H51M43 270V288"/></g><g class="part" data-p="yta"><path class="l w" d="M84 150H268V326H84z"/><path class="l s" d="M176 176C214 176 236 204 236 238C236 274 210 300 176 300C142 300 116 274 116 238C116 204 138 176 176 176z"/><path class="l" d="M150 262V214L176 244L202 214V262"/><path class="l t" d="M108 168H244V308H108z" stroke-dasharray="4 4"/></g><g class="part" data-p="panel">${knapp(286, 124, 108, 232, 's')}${falt(294, 134, 92, 8)}</g>`,
   [['matt', 330, 122], ['ritverktyg', 66, 132], ['yta', 84, 334], ['panel', 280, 200]]);
+EASYCUT.fig = fonster('Easy Cut Studio', `<g class="part" data-p="cutter">${knapp(28, 90, 364, 20, 's')}${[36, 62, 88].map((x) => knapp(x, 93, 20, 14)).join('')}${knapp(150, 92, 60, 16, 'd')}<path d="M162 100H198" stroke="#dccaa2" stroke-width="2"/></g><g class="part" data-p="ritverktyg">${knapp(26, 124, 34, 232, 's')}<path class="l w" d="M36 134L52 148L44 150L48 160L43 162L40 152L34 156z"/><path class="l" d="M34 178H52M43 178V196"/><rect class="l w" x="34" y="210" width="18" height="18"/><circle class="l w" cx="43" cy="250" r="9"/><path class="l" d="M34 290Q38 270 52 274"/></g><g class="part" data-p="yta"><path class="l w" d="M84 142H268V334H84z"/><path class="l t" d="M107 142V334M130 142V334M153 142V334M176 142V334M199 142V334M222 142V334M245 142V334M84 166H268M84 190H268M84 214H268M84 238H268M84 262H268M84 286H268M84 310H268" opacity=".45"/><path class="l s" d="M176 180L192 217L232 221L202 247L211 286L176 265L141 286L150 247L120 221L160 217z"/><path class="l" d="M108 168H244V298H108z" stroke-dasharray="5 4"/></g><g class="part" data-p="panel">${knapp(286, 124, 108, 232, 's')}${falt(294, 134, 92, 8)}</g>`,
+  [['cutter', 230, 124], ['ritverktyg', 66, 132], ['yta', 84, 344], ['panel', 280, 200]]);
 CANDLE.fig = fonster('Candle', `<g class="part" data-p="yta">${knapp(28, 92, 240, 176, 's')}<path class="l t" d="M60 230L150 256L244 214L150 188z"/><path class="l" d="M96 222L150 238L206 212L150 198zM118 220L150 229L182 213L150 206z"/></g><g class="part" data-p="kod">${knapp(28, 276, 240, 80)}<path class="l t" d="M40 290H150M40 304H190M40 318H132M40 332H176M40 346H120"/></g><g class="part" data-p="knappar">${knapp(278, 92, 114, 190, 's')}${knapp(286, 102, 46, 22)}${knapp(338, 102, 46, 22)}${knapp(320, 146, 30, 30)}${knapp(286, 180, 30, 30)}${knapp(320, 180, 30, 30, 'd')}${knapp(354, 180, 30, 30)}${knapp(320, 214, 30, 30)}</g><g class="part" data-p="kor">${knapp(278, 294, 114, 26, 'd')}${knapp(278, 328, 114, 26, 'd')}</g>`,
   [['yta', 262, 104], ['kod', 262, 290], ['knappar', 284, 262], ['kor', 284, 342]]);
 
@@ -625,12 +802,23 @@ const $ = (s) => document.querySelector(s), el = (t, c, x) => { const e = docume
 const slug = (s) => s.toLowerCase().replace(/å|ä/g, 'a').replace(/ö/g, 'o').replace(/ /g, '-');
 let book = null, tab = '', at = 0, shown = ''; // at = -1 är listan med alla steg
 const AVD = { cad: ['CAD, rita', 'Här ritar du saken. Filen tar du sedan med till CAM.'], cam: ['CAM, kör', 'Här gör du om ritningen till något som maskinen kan följa.'] };
-const hylla = (p) => { $('#sh').textContent = p ? 'Programmen' : 'Maskinparken'; $('#sp').textContent = p ? AVD[p][1] : 'En handbok per maskin. Ta ner den du behöver.'; $('#avd').hidden = !p; $('#avd').replaceChildren(...Object.keys(AVD).map((k) => { const b = el('button', '', AVD[k][0]); b.setAttribute('aria-pressed', k === p); b.onclick = () => { location.hash = k; }; return b; })); $('#row').replaceChildren(); BOOKS.filter((b) => (b.avd || '') === p).forEach((b) => { const e = el(b.kapitel ? 'button' : 'div', 'cover'); e.style.setProperty('--c', b.c); const t = el('span'); t.append(el('b', '', b.name)); e.append(t, el('i', '', b.kind), el('em', '', b.lic || (b.kapitel ? 'Öppna' : 'Under tryckning'))); if (b.kapitel) e.onclick = () => go(b.id); $('#row').append(e); }); };
+let maskin = null; // maskinen vars hylla man kom ifrån
+const hylla = (p, m) => {
+  $('#sh').textContent = m ? m.name : p ? 'Programmen' : 'Maskinparken'; $('#sp').textContent = m ? 'Handboken, och programmen du använder till maskinen.' : p ? AVD[p][1] : 'Välj maskin, så får du handboken och programmen som hör till.'; $('#avd').hidden = !p;
+  $('#avd').replaceChildren(...Object.keys(AVD).map((k) => { const b = el('button', '', AVD[k][0]); b.setAttribute('aria-pressed', k === p); b.onclick = () => { location.hash = k; }; return b; }));
+  const L = m ? [m, ...m.prog.map((id) => BOOKS.find((b) => b.id === id))] : BOOKS.filter((b) => (b.avd || '') === p);
+  $('#row').replaceChildren(...L.map((b) => { const e = el('button', 'cover'), t = el('span'); e.style.setProperty('--c', b.c); t.append(el('b', '', b === m ? 'Handboken' : b.name)); e.append(t, el('i', '', b.kind), el('em', '', b.lic || (m ? 'Börja här' : b.prog.length + 1 + ' böcker'))); e.onclick = () => { if (m || p) { maskin = m; go(b.id); } else location.hash = 'maskin/' + b.id; }; return e; })); namn(); };
+// Namnet på ryggen krymper hellre än bryts mitt i ett ord
+const namn = () => document.querySelectorAll('.cover b').forEach((b) => { b.style.removeProperty('font-size'); let f = parseFloat(getComputedStyle(b).fontSize); while (b.scrollWidth > b.clientWidth && f > 11) b.style.setProperty('font-size', (f -= .5) + 'px', 'important'); });
 const go = (id, t, n) => { location.hash = id ? [id, t && slug(t), t && (n < 0 ? 'alla' : n + 1)].filter(Boolean).join('/') : ''; if (!id) route(); };
 function route() {
   const [id, t, n] = location.hash.slice(1).split('/'), was = book; book = BOOKS.find((b) => b.id && b.id === id) || null;
-  $('#shelf').hidden = !!book; $('#book').hidden = $('#tabs').hidden = $('#toShelf').hidden = !book; const p = book ? book.avd || '' : AVD[id] ? id : id === 'program' ? 'cad' : ''; $('#toShelf').textContent = p ? p.toUpperCase() + '-hyllan' : 'Alla handböcker'; $('#toShelf').onclick = () => { location.hash = p; }; $('#other').hidden = !!book; $('#other').textContent = p ? 'Handböckerna' : 'Programmen'; $('#other').onclick = () => { location.hash = p ? '' : 'cad'; };
-  if (!book) { hylla(p); document.title = (p ? 'Programmen, ' + p.toUpperCase() : 'Maskinparken') + ' · AFTN'; return; }
+  const m = id === 'maskin' ? BOOKS.find((b) => b.id === t && b.prog) : null, p = book ? book.avd || '' : AVD[id] ? id : id === 'program' ? 'cad' : '';
+  if (book?.prog) maskin = book; else if (book && !maskin?.prog.includes(book.id)) maskin = null;
+  $('#shelf').hidden = !!book; $('#book').hidden = $('#tabs').hidden = !book; $('#toShelf').hidden = !book && !m;
+  $('#toShelf').textContent = m ? 'Alla maskiner' : maskin ? 'Maskinens böcker' : p.toUpperCase() + '-hyllan'; $('#toShelf').onclick = () => { location.hash = m ? '' : maskin ? 'maskin/' + maskin.id : p; };
+  $('#other').hidden = !!book || !!m; $('#other').textContent = p ? 'Maskinerna' : 'Alla program'; $('#other').onclick = () => { location.hash = p ? '' : 'cad'; };
+  if (!book) { maskin = m; hylla(p, m); document.title = (m ? m.name : p ? 'Programmen, ' + p.toUpperCase() : 'Maskinparken') + ' · AFTN'; return; }
   const K = Object.keys(book.kapitel); tab = K.find((k) => slug(k) === t) || K[0]; const L = book.kapitel[tab]; at = parseInt(n) ? Math.max(0, Math.min(L.length - 1, parseInt(n) - 1)) : -1;
   document.title = book.name + ' · AFTN';
   if (was !== book) { $('#name').textContent = book.name; $('#sub').textContent = book.sub;  }
@@ -648,7 +836,7 @@ function route() {
 function find(p) { const L = book.kapitel[tab], n = L.length, i = [...Array(n).keys()].map((k) => (at + 1 + k) % n).find((k) => L[k][2] === p); if (i != null) return go(book.id, tab, i); for (const k in book.kapitel) { const j = book.kapitel[k].findIndex((s) => s[2] === p); if (j >= 0) return go(book.id, k, j); } }
 // Texten blir så stor som sidan tillåter, så inget behöver scrollas
 function fit() { if (!book) return; const B = $('#body'); let f = Math.min(27, Math.max(20, innerWidth * .021)); do { B.style.setProperty('--f', f + 'px'); f -= .5; } while (B.scrollHeight > B.clientHeight && f > 13); }
-addEventListener('hashchange', route); addEventListener('resize', fit); document.fonts?.ready.then(fit);
+addEventListener('hashchange', route); addEventListener('resize', () => { fit(); namn(); }); document.fonts?.ready.then(() => { fit(); namn(); });
 addEventListener('keydown', (e) => { if (!book) return; if (e.key === 'ArrowRight') $('#next').click(); if (e.key === 'ArrowLeft') $('#prev').click(); });
 let sx = null; $('#book').addEventListener('pointerdown', (e) => { sx = [e.clientX, e.clientY]; }); $('#book').addEventListener('pointerup', (e) => { if (!sx) return; const dx = e.clientX - sx[0], dy = e.clientY - sx[1]; sx = null; if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy)) $(dx < 0 ? '#next' : '#prev').click(); });
 route();
