@@ -78,12 +78,12 @@ body{background:radial-gradient(1200px 600px at 10% -10%,var(--bg-2),transparent
 .iconbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:7px 11px;font:600 13px var(--body);cursor:pointer}
 .iconbtn:hover{border-color:var(--muted)}
 .iconbtn:disabled{opacity:.5;cursor:default}
-@media (max-width:360px){.brand{gap:8px}.brand .hem{font-size:12px}header,.top,.bar{flex-wrap:wrap}}
+@media (max-width:360px){#bpm{width:96px!important;min-width:0;flex:0 1 96px}.brand{gap:8px}.brand .hem{font-size:12px}header,.top,.bar{flex-wrap:wrap}}
 @media (max-width:640px){.iconbtn .lbl{display:none}.brand h1{font-size:19px}.seg-focus{order:5;width:100%}.seg-focus button{flex:1}}
 .wrap{max-width:1240px;margin:0 auto;padding-inline:16px;padding-block:14px 48px;display:grid;gap:16px}
 .sub{margin:0;color:var(--muted);font-size:14px}
 .grid{display:grid;grid-template-columns:280px minmax(0,1fr);gap:16px;align-items:start}
-@media (max-width:860px){.grid{grid-template-columns:1fr}}
+@media (max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow)}
 h2{font:700 18px/1.2 var(--display);margin:0 0 12px;text-wrap:balance}
 h3{font:600 11.5px/1 var(--body);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:16px 4px 8px}
