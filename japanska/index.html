@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<title>Japansk hjälp för YouTube · AFTN</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Chrome-tillägg som visar japanska undertexter ord för ord, med svensk ljudskrift och översättning.">
+<meta name="theme-color" content="#15100c">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&display=swap">
+<style>
+/* Panelen: samma stil som i själva tillägget */
+.jh-panel {
+  
+  
+  background: rgba(12, 12, 16, 0.88); color: #fff;
+  border-radius: 10px; padding: 8px 10px;
+  font: 14px/1.35 "Segoe UI", system-ui, sans-serif;
+  box-shadow: 0 4px 16px rgba(0,0,0,.4);
+}
+.jh-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.jh-title { font-weight: 600; flex: 1; font-size: 13px; opacity: .85; }
+.jh-opt { font-size: 12px; opacity: .85; cursor: pointer; user-select: none; }
+.jh-btn {
+  background: rgba(255,255,255,.12); color: #fff; border: 0; border-radius: 6px;
+  min-width: 26px; height: 26px; cursor: pointer; font-size: 14px;
+}
+.jh-btn:hover { background: rgba(255,255,255,.25); }
+.jh-words { display: flex; flex-wrap: wrap; gap: 6px; }
+.jh-chip {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  background: rgba(255,255,255,.08); color: #fff; border: 1px solid rgba(255,255,255,.12);
+  border-radius: 8px; padding: 5px 8px; cursor: pointer; text-align: left; font: inherit;
+}
+.jh-chip:hover { background: rgba(255,255,255,.18); }
+.jh-ja { font-size: 20px; line-height: 1.2; }
+.jh-ro { font-size: 12px; opacity: .7; }
+.jh-sv-sound { font-size: 14px; font-weight: 600; color: #ffd54a; }
+.jh-tr { font-size: 13px; color: #8fd3ff; }
+.jh-line { display: flex; align-items: center; gap: 8px; margin-top: 8px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,.12); }
+.jh-line:empty { display: none; }
+.jh-full { font-size: 14px; }
+.jh-hint { font-size: 13px; opacity: .7; }
+.jh-min .jh-words, .jh-min .jh-line, .jh-min .jh-opt { display: none; }
+.jh-min { padding: 4px 8px; }
+.jh-min .jh-head { margin: 0; }
+.jh-base { font-size: 11px; opacity: .6; }
+.jh-cols { display: flex; gap: 2px; align-items: flex-start; }
+.jh-col { display: flex; flex-direction: column; align-items: center; padding: 0 3px; border-radius: 4px; }
+.jh-col + .jh-col { border-left: 1px dotted rgba(255,255,255,.18); }
+.jh-tr { text-align: center; margin-top: 2px; }
+:root{color-scheme:dark;--dark:#15100c;--tan:#cbb08a;--pale:#ecd9b4;--ink:#21160d;--red:#6b2115;--brass:#c8944a}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+body{position:fixed;inset:0;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1.3fr) minmax(0,1fr);gap:0 clamp(12px,2.6vw,40px);padding:6px clamp(14px,3.4vw,48px) clamp(14px,3vh,34px);background:var(--dark) radial-gradient(circle at 36% 46%,#3d2b1b,#1b130d 60%,#0e0a07);color:var(--tan);font:18px/1.3 "IM Fell English",Georgia,serif;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+a{color:inherit}h1,h2,p,ul,ol{margin:0;padding:0;font-weight:400}
+:focus-visible{outline:2px solid #ffd54a;outline-offset:2px}#page :focus-visible{outline-color:var(--red)}
+#top{grid-column:1/3;min-height:46px;display:flex;align-items:center}#top a{min-height:44px;display:flex;align-items:center;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+#scene{display:flex;flex-direction:column;min-height:0}
+#scene h1{font-size:clamp(27px,min(3.7vw,7.4vh),54px);line-height:1;color:var(--pale)}#scene>p{margin-top:.3em;max-width:36em}
+/* Apparaten */
+#set{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;margin-top:12px}
+#tv{position:relative;flex:0 1 470px;min-height:0;display:flex;padding:14px 14px 14px;border-radius:16px;background:#4a2f19 linear-gradient(170deg,#6a4526,#372211);box-shadow:inset 0 0 0 2px #8a6134,0 18px 44px rgba(0,0,0,.6)}
+#screen{position:relative;flex:1;min-width:0;overflow:hidden;border-radius:10px;background:#16253a;box-shadow:inset 0 0 0 2px #120b06}
+#screen>svg{position:absolute;inset:0;width:100%;height:100%}
+.jh-panel{position:absolute;left:10px;top:10px;width:max-content;max-width:calc(100% - 20px);transform-origin:0 0}
+.jh-panel button{cursor:pointer}.jh-words{max-width:620px}
+#sub{position:absolute;left:0;right:0;bottom:5%;text-align:center;pointer-events:none}#sub span{background:rgba(8,8,8,.75);color:#fff;font:clamp(17px,2.6vw,27px)/1.5 "Hiragino Sans","Yu Gothic","Noto Sans JP","Noto Sans CJK JP",sans-serif;padding:.1em .45em}
+#under{display:flex;gap:22px;align-items:center;min-height:46px}#under button{white-space:nowrap;min-height:44px;color:var(--brass);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}#under span{font-style:italic}
+/* Papperet */
+#page{align-self:center;height:min(100%,590px);display:flex;flex-direction:column;padding:clamp(12px,2.6vh,26px) clamp(16px,2.2vw,30px) 14px;background:#c9b088 linear-gradient(100deg,rgba(255,236,190,.42),rgba(90,58,24,.2));color:var(--ink);clip-path:polygon(0 .5%,24% 0,61% .7%,100% 0,99.5% 48%,100% 99.5%,69% 100%,31% 99.3%,.5% 100%,0 57%)}
+#tabs{display:flex;gap:1.2em;font-size:19px}#tabs button{white-space:nowrap;min-height:42px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}#tabs button[aria-pressed=true]{color:var(--red);text-decoration:none}
+#body{flex:1;min-height:0;overflow:hidden;font-size:var(--f,20px);line-height:1.25}
+#body p{margin-top:.45em}#body ul{list-style:none;margin-top:.5em}#body li{padding:.26em 0;border-top:1px dotted #7d5f35;line-height:1.2}
+#body ol{list-style:none;margin-top:.3em}#body ol button{display:grid;grid-template-columns:1.3em 1fr;width:100%;padding:.25em .3em}#body ol .on{background:#f3c873}
+#body .warn{margin-top:.6em;padding:.4em .6em;border:1.5px solid var(--red);color:var(--red)}
+#get{display:block;margin-top:10px;padding:11px 14px;background:var(--red);color:#f4e2bd;text-align:center;text-decoration:none;font-size:20px}#get:hover{background:#7d2a1b}
+#note{margin-top:6px;font-size:16px;font-style:italic;text-align:center}
+[hidden]{display:none!important}
+/* Installationsbilden */
+.w{fill:#f3f1ec}.g{fill:none;stroke:#5c636b;stroke-width:2}.tx{font:17px system-ui,sans-serif;fill:#23282d}.hit{fill:none;stroke:#e0452b;stroke-width:5}
+@media(max-width:760px) and (orientation:portrait){
+  body{grid-template:auto minmax(0,1fr) minmax(0,1.08fr)/minmax(0,1fr);gap:0;padding:0 10px 10px}#top{grid-column:1;min-height:40px;padding:0 4px;font-size:17px}#top a{min-height:40px}
+  #scene h1{font-size:25px;padding:0 4px}#scene>p{display:none}#set{margin-top:6px}#tv{flex:1;padding:8px;border-radius:12px}#under{padding:0 4px;min-height:42px;font-size:17px}#under button{min-height:42px}
+  #page{align-self:stretch;height:auto;padding:8px 16px 10px}#get{padding:9px;margin-top:6px}#note{font-size:15px;margin-top:4px}
+}
+@media(max-height:480px){body{padding-top:0;padding-bottom:6px}#top{min-height:36px}#top a{min-height:36px}#scene h1{font-size:22px}#scene>p,#note{display:none}#set{margin-top:4px}#tv{padding:7px}#under{min-height:36px}#under button{min-height:36px}#page{height:100%;padding:4px 16px 8px}#tabs{font-size:17px;gap:.9em}#tabs button{min-height:32px}#body{line-height:1.14}#get{font-size:18px}#get{padding:6px;margin-top:4px}#body li{padding:.12em 0}#body p,#body ul{margin-top:.25em}}
+@media(max-width:400px) and (max-height:620px){body{grid-template-rows:auto minmax(0,1fr) minmax(0,1.25fr)}#scene h1{font-size:21px}#note{display:none}#under{font-size:15.5px;gap:12px}#body{line-height:1.15}#body li{padding:.08em 0}#body p,#body ul{margin-top:.25em}#tabs{font-size:17px}#get{font-size:18px;padding:7px}}
+</style>
+</head>
+<body>
+<nav id="top"><a href="/#verktyg">Tillbaka till Diverse verktyg</a></nav>
+<main id="scene"><h1>Japansk hjälp för YouTube</h1><p>Ett Chrome-tillägg som delar upp japanska undertexter ord för ord och skriver ljuden som en svensk läser dem.</p>
+<div id="set"><div id="tv"><div id="screen"></div></div><div id="under"><button id="nxt">Nästa mening</button><span id="hint"></span></div></div></main>
+<section id="page"><div id="tabs" role="group" aria-label="Kapitel"></div><div id="body" aria-live="polite"></div><a id="get" href="japansk-hjalp.zip" download>Ladda ner tillägget, 15 MB</a><p id="note">Version 1.2.0, för Chrome på dator</p></section>
+<script>
+{
+const FRASER = [["今日はいい天気ですね","Det är fint väder idag, eller hur?",[["今日",[["今日","kyou","kjåå"]],"","idag"],["は",[["は","wa","wa"]],"","(ämnesmarkör)"],["いい",[["い","i","i"],["い","i","i"]],"","bra"],["天気です",[["天気","tenki","tenki"],["で","de","de"],["す","su","so"]],"","det är väder"],["ね",[["ね","ne","ne"]],"","eller hur"]]],["ちょっと待ってください","Vänta lite, tack.",[["ちょっと",[["ちょ","cho","tjå"],["っと","tto","ttå"]],"","lite"],["待ってください",[["待","ma","ma"],["って","tte","tte"],["く","ku","ko"],["だ","da","da"],["さ","sa","sa"],["い","i","i"]],"待つ","vänta, tack"]]],["猫が窓から見ています","Katten tittar från fönstret.",[["猫",[["猫","neko","nekå"]],"","katt"],["が",[["が","ga","ga"]],"","(subjektsmarkör)"],["窓",[["窓","mado","madå"]],"","fönster"],["から",[["から","kara","kara"]],"","från / eftersom"],["見ています",[["見","mi","mi"],["て","te","te"],["い","i","i"],["ま","ma","ma"],["す","su","so"]],"見る","tittar"]]],["もう一度お願いします","En gång till, tack.",[["もう一度",[["もう","mou","måå"],["一度","ichido","itjidå"]],"","en gång till"],["お願いします",[["お","o","å"],["願","nega","nega"],["い","i","i"],["し","shi","sji"],["ま","ma","ma"],["す","su","so"]],"","tack, snälla"]]],["このラーメンはとても美味しい","Den här ramenen är jättegod.",[["この",[["こ","ko","kå"],["の","no","nå"]],"","den här"],["ラーメン",[["ラー","raa","raa"],["メ","me","me"],["ン","n","n"]],"","ramen"],["は",[["は","wa","wa"]],"","(ämnesmarkör)"],["とても",[["と","to","tå"],["て","te","te"],["も","mo","må"]],"","mycket"],["美味しい",[["美味","oi","åi"],["し","shi","sji"],["い","i","i"]],"","god"]]]];
+const KAP = {
+  'Vad är det?': [['p', 'Slå på japanska undertexter i ett klipp, så visas varje ord i en ruta:'], ['ul', ['Överst japanskan, tecken för tecken', 'Under varje tecken rōmaji i grått', 'I gult svensk ljudskrift, så att du kan läsa rakt av', 'Längst ner vad ordet betyder']], ['p', 'Klicka på ett ord för att höra det. Videon kan pausa vid varje ny rad. Prova i rutan, den fungerar på samma sätt.']],
+  'Installera': 'steg',
+  'Bra att veta': [['ul', ['Undertexterna skickas till Google Översätt. Inget sparas hos AFTN.', 'Lita mer på översättningen av hela raden än på enstaka ord.', 'Text som är inbränd i bilden går inte att läsa.', 'Siffror, som 6時, får ingen riktig läsning än.', 'o skrivs å och u skrivs o, för så låter de på svenska.', 'På en skoldator kan egna tillägg vara spärrade.']], ['lic']]
+};
+const STEG = [
+  ['Packa upp filen', 'Högerklicka på zip-filen och välj Extrahera alla. Lägg mappen där den får ligga kvar. Flyttar du den slutar tillägget att fungera.'],
+  ['Öppna tilläggssidan', 'Skriv chrome://extensions i adressfältet. Slå på Utvecklarläge uppe till höger. På engelska heter det Developer mode.'],
+  ['Läs in mappen', 'Klicka på Läs in okomprimerat tillägg, på engelska Load unpacked. Inte på Pack extension, det är till för något annat.'],
+  ['Välj rätt mapp', 'Välj mappen japansk-hjalp, den där manifest.json ligger.'],
+  ['Öppna YouTube', 'Ladda om sidan om den redan var öppen. Välj ett klipp med japanskt tal och slå på japanska undertexter.']
+];
+const $ = (s) => document.querySelector(s), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+let tab = Object.keys(KAP)[0], nr = 0, steg = 0;
+
+// ---- Rutan med provversionen
+const NATT = '<svg viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#1b2f49" d="M0 0h800v450H0z"/><circle cx="650" cy="120" r="46" fill="#e9d9ae"/><path fill="#2b4666" d="M110 360L330 150Q360 136 392 150L640 360z"/><path fill="#dfe6ea" d="M330 150Q360 136 392 150L432 184L408 202L388 184L366 206L344 184L318 200L296 183z"/><path fill="#14233a" d="M0 330Q120 300 240 336T480 330T800 322V450H0z"/><g fill="none" stroke="#4c6b8c" stroke-width="2" opacity=".6"><path d="M40 384Q80 372 120 384T200 384M300 404Q340 392 380 404T460 404M560 380Q600 368 640 380T720 380"/></g></svg>';
+function tala(t) {
+  if (!('speechSynthesis' in window)) return $('#hint').textContent = 'Den här webbläsaren kan inte läsa upp.';
+  const r = speechSynthesis.getVoices().find((v) => v.lang.startsWith('ja')); if (!r && speechSynthesis.getVoices().length) return $('#hint').textContent = 'Ingen japansk röst hittades på datorn.';
+  speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'ja-JP'; u.rate = .8; if (r) u.voice = r; speechSynthesis.speak(u);
+}
+function panel() {
+  const [text, hel, ord] = FRASER[nr], p = el('div', 'jh-panel'), h = el('div', 'jh-head'), w = el('div', 'jh-words'), l = el('div', 'jh-line'); h.append(el('span', 'jh-title', '日本語 → svenska'));
+  ord.forEach(([s, kol, grund, sv]) => { const c = el('button', 'jh-chip'), r = el('span', 'jh-cols'); c.title = 'Lyssna'; c.lang = 'ja'; kol.forEach(([a, b, d]) => { const k = el('span', 'jh-col'); k.append(el('span', 'jh-ja', a), el('span', 'jh-ro', b), el('span', 'jh-sv-sound', d)); r.append(k); }); c.append(r, el('span', 'jh-tr', sv)); if (grund) c.append(el('span', 'jh-base', 'grundform: ' + grund)); c.onclick = () => tala(s); w.append(c); });
+  const b = el('button', 'jh-btn jh-play', '▶'); b.title = 'Lyssna på hela raden'; b.onclick = () => tala(text); l.append(b, el('span', 'jh-full', hel)); p.append(h, w, l);
+  const u = el('div'); u.id = 'sub'; u.append(el('span', '', text)); u.lang = 'ja'; $('#screen').innerHTML = NATT; $('#screen').append(p, u); skala();
+}
+function skala() { const p = $('.jh-panel'); if (!p) return; const S = $('#screen'); p.style.transform = ''; p.style.maxWidth = ''; const plats = S.clientHeight - 16 - $('#sub').offsetHeight - S.clientHeight * .05; let k = 1; while (p.offsetHeight * k > plats && k > .3) { k -= .03; p.style.maxWidth = (S.clientWidth - 20) / k + 'px'; } p.style.transform = `scale(${k})`; }
+
+// ---- Bilder till installationen, förenklade
+const chrome = (sak) => `<svg viewBox="0 0 800 450" role="img" aria-label="Förenklad bild av Chromes tilläggssida"><path class="w" d="M0 0h800v450H0z"/><path fill="#dfe3e8" d="M0 0h800v56H0z"/><rect x="110" y="12" width="560" height="32" rx="16" fill="#fff"/><text class="tx" x="130" y="34">chrome://extensions</text><text class="tx" x="30" y="98" font-weight="600">Extensions</text><text class="tx" x="560" y="98">Developer mode</text><rect x="708" y="82" width="46" height="24" rx="12" fill="#2f66c9"/><circle cx="742" cy="94" r="9" fill="#fff"/><path fill="#e8eaee" d="M0 122h800v66H0z"/><rect class="g" x="30" y="136" width="150" height="38" rx="19"/><text class="tx" x="52" y="161">Load unpacked</text><rect class="g" x="200" y="136" width="160" height="38" rx="19"/><text class="tx" x="224" y="161">Pack extension</text><rect class="g" x="380" y="136" width="110" height="38" rx="19"/><text class="tx" x="406" y="161">Update</text>${sak}</svg>`;
+const mapp = (x, y, t) => `<path fill="#d9a441" d="M${x} ${y}h44l12 12h74v76H${x}z"/><path fill="#efc067" d="M${x} ${y + 24}h130v64H${x}z"/><text class="tx" x="${x + 65}" y="${y + 114}" text-anchor="middle">${t}</text>`, fil = (x, y, t) => `<path fill="#fff" stroke="#8b929a" stroke-width="2" d="M${x} ${y}h46l18 18v62H${x}z"/><text class="tx" x="${x + 32}" y="${y + 104}" text-anchor="middle">${t}</text>`;
+const BILD = [
+  `<svg viewBox="0 0 800 450" role="img" aria-label="Zip-filen packas upp till en mapp"><path class="w" d="M0 0h800v450H0z"/>${fil(170, 160, 'japansk-hjalp.zip')}<path class="hit" d="M330 205H450M426 183L452 205L426 227"/>${mapp(530, 150, 'japansk-hjalp')}</svg>`,
+  chrome('<rect class="hit" x="546" y="70" width="222" height="48" rx="10"/><rect class="hit" x="106" y="6" width="220" height="44" rx="22"/>'),
+  chrome('<rect class="hit" x="22" y="128" width="166" height="54" rx="27"/><path d="M206 140L354 170M354 140L206 170" stroke="#5c636b" stroke-width="4"/>'),
+  `<svg viewBox="0 0 800 450" role="img" aria-label="Mappen med manifest.json"><path class="w" d="M0 0h800v450H0z"/><path fill="#e8eaee" d="M0 0h800v56H0z"/><text class="tx" x="30" y="35">Desktop  ›  japansk-hjalp</text>${mapp(70, 130, 'dict')}${fil(290, 140, 'background.js')}${fil(470, 140, 'manifest.json')}${fil(650, 140, 'content.js')}<rect class="hit" x="430" y="122" width="146" height="140" rx="12"/><rect x="600" y="368" width="160" height="44" rx="6" fill="#2f66c9"/><text x="680" y="396" text-anchor="middle" class="tx" style="fill:#fff">Select Folder</text></svg>`
+];
+function visa() {
+  $('#tabs').replaceChildren(...Object.keys(KAP).map((k) => { const b = el('button', '', k); b.setAttribute('aria-pressed', k === tab); b.onclick = () => { tab = k; steg = 0; visa(); }; return b; }));
+  const B = $('#body'), inst = KAP[tab] === 'steg'; B.replaceChildren();
+  if (inst) { const o = el('ol'); STEG.forEach(([r, t], i) => { const b = el('button', i === steg ? 'on' : ''); const d = el('span'); d.append(el('span', '', r)); if (i === steg) { const p = el('p', '', t); p.style.fontSize = '.92em'; p.style.marginTop = '.15em'; d.append(p); } b.append(el('span', '', i + 1), d); b.onclick = () => { steg = i; visa(); }; const l = el('li'); l.style.padding = '0'; l.append(b); o.append(l); }); B.append(o); }
+  else KAP[tab].forEach(([t, x]) => { if (t === 'p') B.append(el('p', '', x)); else if (t === 'ul') { const u = el('ul'); x.forEach((r) => u.append(el('li', '', r))); B.append(u); } else { const p = el('p', '', 'Ordboken heter kuromoji. '), a = el('a', '', 'Licenser'); a.href = 'LICENSER.txt'; p.append(a); B.append(p); } });
+  if (inst && steg < 4) $('#screen').innerHTML = BILD[steg]; else panel();
+  $('#nxt').textContent = inst && steg < 4 ? 'Nästa steg' : 'Nästa mening'; $('#nxt').onclick = () => { if (inst && steg < 4) steg++; else nr = (nr + 1) % FRASER.length; $('#hint').textContent = ''; visa(); }; $('#hint').textContent = inst && steg < 4 ? '' : 'Klicka på ett ord för att höra det.'; fit(); skala();
+}
+function fit() { const B = $('#body'); let f = Math.min(23, Math.max(19, innerWidth * .0165)); for (; f >= 13; f -= .5) { B.style.setProperty('--f', f + 'px'); if (B.scrollHeight <= B.clientHeight) break; } }
+addEventListener('resize', () => { fit(); skala(); }); document.fonts?.ready.then(() => { fit(); skala(); }); window.speechSynthesis?.getVoices();
+visa();
+}
+</script>
+</body>
+</html>
