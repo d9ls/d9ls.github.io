@@ -1,0 +1,27 @@
+.skylt{width:25%}.skylt.borta>.blad{background:#85714f linear-gradient(100deg,rgba(255,236,190,.12),rgba(60,38,16,.25))}.skylt .po{font-size:1.05em}.skylt small{white-space:nowrap;overflow:hidden}
+.skylt .giv{background:#ecd9b4;color:#21160d;border-radius:50%;width:1.7em;height:1.7em;padding:0;display:grid;place-items:center;right:-.5em;top:-.7em;rotate:none;box-shadow:0 0 0 2px #6b2115}
+.hål{position:absolute;width:26%;translate:-50% -50%;display:flex;justify-content:center;align-items:center;gap:.6em;height:11.5%}
+.hål .korten{display:flex}.hål .kortet{width:clamp(2rem,4.1vw,4.3rem);transition:filter .3s}.hål .kortet+.kortet{margin-left:-.55em}.hål.fem .kortet+.kortet{margin-left:-1.35em}.hål.öppen .kortet{width:clamp(2.3rem,4.9vw,5.2rem)}.hål.öppen.fem .kortet+.kortet{margin-left:-1.5em}
+.hål .insats{display:grid;justify-items:center;line-height:1;font-size:clamp(1rem,1.6vw,1.5rem);font-family:Baskerville,"Times New Roman",Tinos,serif;text-shadow:0 1px 5px #000;min-width:0}
+.marker{display:block;height:clamp(1.7rem,3.3vw,3.2rem);width:auto;max-width:100%}
+.hål.vinner .kortet{box-shadow:0 0 0 2px #ffd98c,0 0 22px #ffc261}
+.brädan{position:absolute;left:50%;top:49%;translate:-50% -50%;width:42.5%;display:grid;grid-template-columns:repeat(5,1fr);gap:2.4%}
+.brädan>div{aspect-ratio:5/7;border:1.5px dashed rgba(224,184,120,.3);border-radius:6px;position:relative}.brädan .kortet{position:absolute;inset:-1px;animation:läggut .42s cubic-bezier(.2,.7,.3,1) both}
+@keyframes läggut{from{transform:translate(60%,-160%) rotate(50deg) scale(.6);opacity:0}}
+.brädan.still .kortet{animation:none}.brädan .kortet.ja{box-shadow:0 0 0 3px #ffd98c,0 0 20px #ffc261}.brädan .kortet.nej{filter:brightness(.6)}
+.potten{position:absolute;left:50%;top:33.5%;translate:-50% 0;display:flex;align-items:center;gap:.5em;font-size:clamp(1.2rem,2.1vw,2rem);white-space:nowrap;text-shadow:0 2px 6px #000}.potten b{font-family:Baskerville,"Times New Roman",Tinos,serif}
+.byt .potten{top:39%}.byt .potten .marker{height:clamp(2.6rem,5vw,4.6rem)}
+.mitten{top:61.5%;width:46%;z-index:5;font-size:clamp(1.1rem,2vw,1.9rem)}.byt .mitten{top:55%}
+.flyg{position:absolute;translate:-50% -50%;z-index:6;transition:left .5s cubic-bezier(.3,.6,.3,1),top .5s cubic-bezier(.3,.6,.3,1),opacity .2s .4s}
+.stallning li.ute{opacity:.55}.mörk{font-size:clamp(1.1rem,1.7vw,1.5rem)}
+.diplom{z-index:8}.diplom ol{list-style:none;padding:0;font-size:.95em}
+/* Mobilen */
+#minakort{display:flex;justify-content:center;gap:.7rem}#minakort button{border:0;background:none;padding:0;min-height:0;width:min(34vw,8.6rem);transition:translate .16s,rotate .16s}#minakort.fem{display:grid;grid-template-columns:repeat(5,minmax(0,5.6rem));gap:.35rem}#minakort.fem button{width:100%}#minakort button:disabled{opacity:1;cursor:default}#minakort.lagd .kortet{filter:brightness(.5)}
+#minakort button.vald{translate:0 -.8rem}#minakort button.vald .kortet{box-shadow:0 0 0 3px #ffd98c}
+#minhand{text-align:center;font-size:1.25rem}
+#gemen{display:grid;grid-template-columns:repeat(5,min(15vw,4.2rem));gap:.35rem;justify-content:center}#gemen>div{aspect-ratio:5/7;border:1px dashed rgba(224,184,120,.4);border-radius:5px}
+.läge{display:flex;justify-content:space-between;font-size:1.2rem;border-block:1px solid rgba(200,148,74,.35);padding:.35rem .2rem .45rem}.läge em,#mval em{font-style:normal;font-family:Baskerville,"Times New Roman",Tinos,serif}
+.tvåval{display:grid;grid-template-columns:1fr 1.5fr;gap:.6rem}.tvåval.ett{grid-template-columns:1fr}
+.höj{display:grid;gap:.5rem}.höj .snabb{display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem}.höj .snabb button{padding:.2rem .1rem .35rem;font-size:1.02rem;background:var(--paper);color:var(--ink);border-color:var(--paper)}
+.höj input{width:100%;height:2.75rem;margin:0;accent-color:#c8944a}
+.lista{padding:.8rem 1rem 1rem;display:grid;gap:.3rem;font-size:1.12rem}.lista div{display:grid;grid-template-columns:1fr auto 4.4rem;gap:.6rem}.lista div>:last-child{text-align:right}.lista .nu{text-decoration:underline;text-underline-offset:4px}.lista i{opacity:.8}
