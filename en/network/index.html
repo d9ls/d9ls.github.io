@@ -2,9 +2,27 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Ways into networking · AFTN</title>
+<!-- seo: ändra i seo/sidor.txt -->
+<title>The OSI model explained: follow a letter through a network</title>
+<meta name="description" content="The seven layers of the OSI model as floors in a house. Send a ping, watch the TCP handshake, DNS and ARP step by step, and see what happens when it fails.">
+<link rel="canonical" href="https://aftn.se/en/network/">
+<link rel="alternate" hreflang="sv" href="https://aftn.se/natverk/">
+<link rel="alternate" hreflang="en" href="https://aftn.se/en/network/">
+<link rel="alternate" hreflang="x-default" href="https://aftn.se/en/network/">
+<meta property="og:title" content="The OSI model explained: follow a letter through a network">
+<meta property="og:description" content="The seven layers of the OSI model as floors in a house. Send a ping, watch the TCP handshake, DNS and ARP step by step, and see what happens when it fails.">
+<meta property="og:url" content="https://aftn.se/en/network/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Academy for Thoughtful Nonsense">
+<meta property="og:locale" content="en_GB">
+<meta property="og:image" content="https://aftn.se/delning/en-network.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/ikon.png" type="image/png">
+<link rel="apple-touch-icon" href="/ikon.png">
+<!-- /seo -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Follow a letter through the seven floors of the OSI model, down into the cable and up the other side.">
 <meta name="theme-color" content="#15100c">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&display=swap">
 <style>
@@ -255,7 +273,7 @@ function route() {
   if (m === 'lager') { const [n, u] = RESA[at]; $('#wrap').innerHTML = omslag(n, u); resa(plats(n, u)); }
   const N = m === 'bygg' ? 5 : 14; $('#where').textContent = m === 'bygg' ? `Step ${at + 1} of 5` : RESA[at][1] ? 'At the recipient' : 'At the sender';
   $('#prev').disabled = !at; $('#prev').onclick = () => go(mode, at - 1); $('#next').textContent = at === N - 1 ? 'Start over' : m === 'lager' && at === 6 ? 'Out into the cable' : 'Next'; $('#next').onclick = () => go(mode, (at + 1) % N);
-  document.title = (m === 'bygg' ? BYGG[at].namn : LAGER[RESA[at][0]].namn) + ' · Ways into networking'; text();
+  window.TITEL ??= document.title; document.title = location.hash ? (m === 'bygg' ? BYGG[at].namn : LAGER[RESA[at][0]].namn) + ' · Ways into networking' : window.TITEL; text();
 }
 function text() {
   if (mode === 'samtal') return samtalstext(); const B = $('#body'); B.replaceChildren();

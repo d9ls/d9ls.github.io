@@ -10,8 +10,6 @@
 + area / 3.1 - tag
 - lang="sv"
 + lang="en"
-- /<meta name="claude:search"[^>]*>/
-+ <meta name="description" content="Games, lessons, music and tools from a one-person academy. Passion projects, built with AI for the fun of it.">
 - 'https://aftn.se/'
 + 'https://aftn.se/en/'
 - '-' + k + '.webp'
@@ -44,3 +42,5 @@
 + Code
 - <a id="lang" href="/en/" lang="en" hreflang="en">In English</a>
 + <a id="lang" href="/" lang="sv" hreflang="sv">På svenska</a>
+- 'Alla projekt'
++ 'All projects'

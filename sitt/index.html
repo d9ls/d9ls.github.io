@@ -2,8 +2,24 @@
 <html lang="sv">
 <head>
 <meta charset="UTF-8" />
+<!-- seo: ändra i seo/sidor.txt -->
+<title>Klassrumsplacering: slumpa vem som sitter var</title>
+<meta name="description" content="Gratis verktyg för klassrumsplacering. Dra, lås och slumpa elevernas platser direkt i webbläsaren.">
+<link rel="canonical" href="https://aftn.se/sitt/">
+<meta property="og:title" content="Klassrumsplacering: slumpa vem som sitter var">
+<meta property="og:description" content="Gratis verktyg för klassrumsplacering. Dra, lås och slumpa elevernas platser direkt i webbläsaren.">
+<meta property="og:url" content="https://aftn.se/sitt/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Akademin för tillämpad nyfikenhet">
+<meta property="og:locale" content="sv_SE">
+<meta property="og:image" content="https://aftn.se/delning/sitt.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/ikon.png" type="image/png">
+<link rel="apple-touch-icon" href="/ikon.png">
+<!-- /seo -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Sitt — Klassrumsplacering</title>
 
 <!-- Tailwind: precompiled from the classes actually used in this file.
      Replaces the Play CDN, which shipped ~400 KB and is not meant for production. -->
@@ -192,7 +208,7 @@ const LS_LIB = "seatmaster.library"; // saved rooms, classes and seating plans
 /* ------------------------------ Texts ------------------------------- */
 /* Every text in the interface lives here, so wording can be changed in one place. */
 const T = {
-  title: "Sitt — Klassrumsplacering",
+  title: document.title,
   tagline: "Klassrumsplacering",
   views: ["🪑 Möblera", "👥 Placera", "🎓 Presentera"],
   viewHints: ["Ställ upp bänkarna och rummet", "Placera eleverna", "Visa klassen var alla sitter"],

@@ -7,3 +7,7 @@ Projekten står i listan `AREAS` i `index.html`. En rad per projekt: namn, en me
 Länkarna för att stötta står i `GIFTS`, högst upp i skriptet: kaffekoppen för privatpersoner och kistan för skolor och företag.
 
 Repot ska heta `d9ls.github.io`. Då hamnar andra repon med GitHub Pages påslaget på `https://aftn.se/reponamn/`.
+
+## Efter varje ändring
+
+Kör `python3 seo/bygg.py`. Det skriver rubriker, beskrivningar och delningstaggar i alla sidor (tabellen finns i `seo/sidor.txt`), bygger de engelska sidorna i `en/` och gör `sitemap.xml`. Nya sidor som saknas i tabellen skrivs ut som en påminnelse.

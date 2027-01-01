@@ -1,9 +1,5 @@
 - lang="sv"
 + lang="en"
-- Den skyldige
-+ The Culprit
-- Daniel erkänner att han ligger bakom Akademin för tillämpad nyfikenhet.
-+ Daniel confesses to being behind the Academy for Thoughtful Nonsense.
 - href="https://aftn.se/"
 + href="https://aftn.se/en/"
 - Tillbaka till skrivbordet

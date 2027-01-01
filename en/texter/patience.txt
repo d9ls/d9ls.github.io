@@ -6,8 +6,6 @@
 + href="../../patiens/apple-touch-icon.png"
 - Patiens
 + Patience
-- Klondike och Spindel som blir svårare efter hand.
-+ Klondike and Spider solitaire that get harder as you go.
 - Meny
 + Menu
 - Nivå
@@ -136,8 +134,6 @@
 + (locked)
 - Räknas som förlust. Nästa giv blir lite lättare.
 + This counts as a loss. The next deal will be a little easier.
-- /<meta name="claude:search"[^>]*>/
-+ <meta name="description" content="Klondike and Spider solitaire that get harder as you win. Free, no ads, works offline.">
 - spader
 + spades
 - ruter

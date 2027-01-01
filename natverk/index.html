@@ -2,9 +2,27 @@
 <html lang="sv">
 <head>
 <meta charset="utf-8">
-<title>Ingångar till nätverk · AFTN</title>
+<!-- seo: ändra i seo/sidor.txt -->
+<title>OSI-modellen förklarad: följ ett brev genom nätverket</title>
+<meta name="description" content="OSI-modellens sju lager som våningar i ett hus. Skicka ett ping, se TCP-handslaget, DNS och ARP steg för steg, och vad som händer när det går fel.">
+<link rel="canonical" href="https://aftn.se/natverk/">
+<link rel="alternate" hreflang="sv" href="https://aftn.se/natverk/">
+<link rel="alternate" hreflang="en" href="https://aftn.se/en/network/">
+<link rel="alternate" hreflang="x-default" href="https://aftn.se/en/network/">
+<meta property="og:title" content="OSI-modellen förklarad: följ ett brev genom nätverket">
+<meta property="og:description" content="OSI-modellens sju lager som våningar i ett hus. Skicka ett ping, se TCP-handslaget, DNS och ARP steg för steg, och vad som händer när det går fel.">
+<meta property="og:url" content="https://aftn.se/natverk/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Akademin för tillämpad nyfikenhet">
+<meta property="og:locale" content="sv_SE">
+<meta property="og:image" content="https://aftn.se/delning/natverk.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/ikon.png" type="image/png">
+<link rel="apple-touch-icon" href="/ikon.png">
+<!-- /seo -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Följ ett brev genom OSI-modellens sju våningar, ner i kabeln och upp på andra sidan.">
 <meta name="theme-color" content="#15100c">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&display=swap">
 <style>
@@ -255,7 +273,7 @@ function route() {
   if (m === 'lager') { const [n, u] = RESA[at]; $('#wrap').innerHTML = omslag(n, u); resa(plats(n, u)); }
   const N = m === 'bygg' ? 5 : 14; $('#where').textContent = m === 'bygg' ? `Steg ${at + 1} av 5` : RESA[at][1] ? 'Hos mottagaren' : 'Hos avsändaren';
   $('#prev').disabled = !at; $('#prev').onclick = () => go(mode, at - 1); $('#next').textContent = at === N - 1 ? 'Börja om' : m === 'lager' && at === 6 ? 'Ut i kabeln' : 'Nästa'; $('#next').onclick = () => go(mode, (at + 1) % N);
-  document.title = (m === 'bygg' ? BYGG[at].namn : LAGER[RESA[at][0]].namn) + ' · Ingångar till nätverk'; text();
+  window.TITEL ??= document.title; document.title = location.hash ? (m === 'bygg' ? BYGG[at].namn : LAGER[RESA[at][0]].namn) + ' · Ingångar till nätverk' : window.TITEL; text();
 }
 function text() {
   if (mode === 'samtal') return samtalstext(); const B = $('#body'); B.replaceChildren();

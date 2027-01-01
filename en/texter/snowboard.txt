@@ -2,14 +2,6 @@
 + lang="en"
 - Snowboardspelet
 + The Snowboard Game
-- Lottar fram snowboardtrick till dig och laget. Fem liv var. Fungerar utan täckning.
-+ Draws snowboard tricks for you and your crew. Five lives each. Works without signal.
-- Lottar fram snowboardtrick till dig och laget. Fem liv var.
-+ Draws snowboard tricks for you and your crew. Five lives each.
-- https://aftn.se/snowboard/delning.png
-+ https://aftn.se/snowboard/delning.png
-- https://aftn.se/snowboard/
-+ https://aftn.se/en/snowboard/
 - href="icon-192.png"
 + href="../../snowboard/icon-192.png"
 - 600.woff2

@@ -58,6 +58,7 @@ def rester(t, html):
 fel = 0
 for kalla, mal, lista in SIDOR:
     text = (ROT / kalla).read_text('utf8'); par = las(lista)
+    text = re.sub(r'(?s)<!-- seo.*?<!-- /seo -->\n?', '', text)  # seo/bygg.py skriver det engelska
     # Rader med /.../ är mönster för hela block, resten är vanlig text
     for sv, en in [p for p in par if p[0].startswith('/') and p[0].endswith('/') and len(p[0]) > 2]:
         text, n = re.subn(sv[1:-1], lambda m: en.replace('\\n', '\n'), text, flags=re.S)

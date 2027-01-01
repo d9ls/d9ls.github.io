@@ -2,8 +2,27 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Academy for Thoughtful Nonsense</title>
-<meta name="description" content="Games, lessons, music and tools from a one-person academy. Passion projects, built with AI for the fun of it.">
+<!-- seo: ändra i seo/sidor.txt -->
+<title>Academy for Thoughtful Nonsense: games, lessons and tools</title>
+<meta name="description" content="Games, lessons, music and tools from a one-person academy. Passion projects, built with AI for fun and free to use.">
+<link rel="canonical" href="https://aftn.se/en/">
+<link rel="alternate" hreflang="sv" href="https://aftn.se/">
+<link rel="alternate" hreflang="en" href="https://aftn.se/en/">
+<link rel="alternate" hreflang="x-default" href="https://aftn.se/en/">
+<meta property="og:title" content="Academy for Thoughtful Nonsense: games, lessons and tools">
+<meta property="og:description" content="Games, lessons, music and tools from a one-person academy. Passion projects, built with AI for fun and free to use.">
+<meta property="og:url" content="https://aftn.se/en/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Academy for Thoughtful Nonsense">
+<meta property="og:locale" content="en_GB">
+<meta property="og:image" content="https://aftn.se/delning/en.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/ikon.png" type="image/png">
+<link rel="apple-touch-icon" href="/ikon.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Academy for Thoughtful Nonsense","alternateName":"AFTN","url":"https://aftn.se/en/","inLanguage":"en"}</script>
+<!-- /seo -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&display=swap">
 <style>
@@ -43,6 +62,9 @@ header p{margin:.35em 0 0;max-width:34em;font-size:clamp(16px,2.6vh,20px)}
 #since{position:absolute;left:50%;bottom:16px;margin:0;transform:translateX(-50%);font-size:16px;font-style:italic;white-space:nowrap;transition:opacity .4s}
 #lang{position:absolute;right:clamp(14px,3vw,40px);bottom:4px;min-height:40px;display:flex;align-items:center;font-size:16px;text-underline-offset:4px;text-decoration-thickness:1px}
 .sub #lang{visibility:hidden}
+#alla{position:absolute;z-index:9;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,92vw);max-height:92vh;overflow:auto;padding:16px 26px;background:#c9b088;color:var(--ink);font-size:17px}
+#alla:not(:focus-within){width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}
+#alla a{text-underline-offset:3px}#alla p{margin:.15em 0}
 .sub #since{opacity:0}
 @media(max-width:760px){#since{display:none}}
 .stamp{display:inline-block;margin-right:.7em;padding:.05em .5em .15em;border:1.5px solid #6b2115;border-radius:3px;color:#6b2115;font-style:normal;transform:rotate(-2deg)}
@@ -221,7 +243,7 @@ function route() {
     $('#name').textContent = a.name;
     a.items.forEach(([n, t, st, path, code], i) => { const e = el('article', 'slip'), url = /^https:/.test(path) ? path : SITE + path + '/', link = (text, href) => { const l = el('a', '', text); l.href = href; l.target = '_blank'; l.rel = 'noopener'; return l; }, h = el('h2'); h.append(st === 'Byggt' ? link(n, url) : el('span', '', n), el('i', '', 'no. ' + (AREAS.flatMap((x) => x.items).findIndex((x) => x[0] === n) + 1))); e.append(h, el('p', '', t)); const s = el('small'); s.append(el('span', 'stamp', STAMPS[st] || st)); if (st === 'Byggt') s.append(link(url.replace(/^https:\/\/|\/$/g, ''), url)); if (code) s.append(' · ', link('Code', code)); e.append(s); room.append(e); e.addEventListener('dragstart', (v) => v.preventDefault()); const b = { e, w: 1, h: 1, x: 0, y: 0, gx: 0, gy: 0, r: 0, tag: 0, fresh: 1, tilt: [-1.1, .8, .6, -1.3, 1][i % 5] }; grab(b); slips.push(b); setTimeout(() => e.classList.add('in'), 180 + i * 90); });
   }
-  touched = 0; layout(false); document.title = a ? a.name + ' · Academy for Thoughtful Nonsense' : 'Academy for Thoughtful Nonsense';
+  touched = 0; layout(false); window.TITEL ??= document.title; document.title = a ? a.name + ' · Academy for Thoughtful Nonsense' : window.TITEL;
 }
 addEventListener('hashchange', route); addEventListener('resize', () => layout(false));
 $('#back').addEventListener('click', () => { const id = open && open.id; location.hash = ''; route(); const t = things.find((b) => b.a.id === id); if (t) t.e.focus({ preventScroll: true }); });
@@ -235,6 +257,8 @@ function note(text, by, pay) { const n = $('#note'); if (text) { $('#pay').hidde
 GIFTS.forEach((a) => { const l = el('a', '', a.name); l.href = a.link || '#' + a.id; if (/^https:/.test(a.link)) { l.target = '_blank'; l.rel = 'noopener'; } l.addEventListener('click', (e) => { if (!a.link) { e.preventDefault(); note(a.soon, l, a.pay && a); } }); $('#give').append(l); });
 $('#shut').addEventListener('click', () => note(''));
 addEventListener('pointerdown', (e) => { if (!$('#note').hidden && !e.target.closest('#note')) { from = null; note(''); } }, true);
+// Alla projekt som vanliga länkar: för skärmläsare, tangentbord och sökmotorer. Syns när man tabbar dit
+{ const n = el('nav'); n.id = 'alla'; n.setAttribute('aria-label', 'All projects'); AREAS.forEach((a) => a.items.filter((r) => r[2] === 'Byggt').forEach(([namn, t, , path]) => { const p = el('p'), l = el('a', '', namn); l.href = /^https:/.test(path) ? path : SITE + path + (path.includes('#') ? '' : '/'); p.append(l, '. ' + t); n.append(p); })); document.body.append(n); }
 layout(true); route();
 document.fonts?.ready.then(() => layout(false));
 }

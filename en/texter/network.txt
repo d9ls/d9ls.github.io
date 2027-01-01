@@ -4,8 +4,6 @@
 + href="/en/#teaching"
 - Ingångar till nätverk
 + Ways into networking
-- Följ ett brev genom OSI-modellens sju våningar, ner i kabeln och upp på andra sidan.
-+ Follow a letter through the seven floors of the OSI model, down into the cable and up the other side.
 - Tillbaka till Undervisning
 + Back to Teaching
 - Delar
