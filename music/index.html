@@ -555,7 +555,12 @@
   #a-lista{flex:1 1 0;min-height:130px;overflow:auto;margin:0 -4px;padding:0 4px;touch-action:pan-y}#a-lista>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;align-items:center;padding:5px 0;border-bottom:1px dotted #7d5f35}#a-lista .del{border:0;background:none;text-align:left;padding:4px 8px;min-height:46px;overflow:hidden}#a-lista .del b{display:block;font-weight:400;font-size:1.12em;line-height:1.1}#a-lista .del i{display:block;font-size:.86em;overflow:hidden;text-overflow:ellipsis}#a-lista .vald .del{background:#e2cfa4;box-shadow:inset 0 0 0 2px var(--red)}#a-lista .gar .del{background:var(--lit)}#a-lista span{display:flex;gap:5px}#a-lista span button{min-width:36px;padding:0 6px}
   #a-takter{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}#a-takter button{min-height:clamp(44px,8vh,74px);padding:0 2px;font-size:clamp(18px,5.4vw,28px);overflow:hidden}#a-blad #a-takter button[aria-pressed=true]{background:#e2cfa4;color:var(--ink);box-shadow:inset 0 0 0 3px var(--red);border-color:var(--red)}#a-blad #a-takter button.spelar{background:var(--lit)}
   .a-val{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.a-val.sju{grid-template-columns:repeat(7,minmax(0,1fr))}#a-blad .a-val button{padding:0 2px;overflow:hidden}
-  #a-mel{flex:1;min-height:190px;display:grid;grid-template:repeat(8,minmax(0,1fr))/2.1em repeat(8,minmax(0,1fr));gap:3px}#a-mel span{display:grid;place-items:center;font-size:.85em}#a-blad #a-mel button{min-height:0;padding:0;border-radius:3px;border-color:#a98d5e;background:#b99c6c}#a-blad #a-mel button.passar{background:#e2cfa4}#a-blad #a-mel button.slag{border-left:2px solid #6e5130}#a-blad #a-mel button.pa{background:var(--red);border-color:var(--red)}
+  #a-mel{flex:1;min-height:190px;display:grid;grid-template:repeat(8,minmax(0,1fr))/2.1em repeat(var(--s,16),minmax(0,1fr));gap:3px 0}#a-mel span{display:grid;place-items:center;font-size:.85em}#a-blad #a-mel button{min-height:0;min-width:0;padding:0;border-radius:3px;border-color:#a98d5e;background:#b99c6c;margin-right:2px}#a-blad #a-mel button.passar{background:#e2cfa4}#a-blad #a-mel button.slag{border-left:2px solid #6e5130}#a-blad #a-mel button.ton{z-index:1;background:var(--red);border-color:#2c0d07}
+  #m-streck{grid-row:1/-1;z-index:2;pointer-events:none;background:rgba(243,200,115,.45);box-shadow:inset 2px 0 0 var(--red)}#a-blad [hidden]{display:none}
+  #a-langd{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}#a-blad #a-langd button{display:flex;align-items:center;justify-content:center;gap:8px;padding:0 2px}#a-langd b{display:none;font-weight:400}#a-langd svg{display:block;height:27px;width:20px}@media(min-width:700px){#a-langd b{display:inline}}
+  #a-blad #a-melrad>.vax{flex:1 1 96px}
+  @media(max-width:360px){#a-blad:has(#a-mel){gap:6px}#a-blad #a-melrad{gap:6px}#a-blad #a-melrad button{font-size:17px;min-height:36px}#a-blad #a-mel{min-height:168px}}
+  @media(max-height:480px) and (min-width:640px){body.av #a-blad:has(#a-mel){display:grid;grid-template:auto auto minmax(0,1fr)/minmax(0,1fr) auto}#a-blad:has(#a-mel) #a-mel{grid-area:3/1/4/3;min-height:130px}#a-blad:has(#a-mel) #a-melrad{grid-area:2/2;flex-wrap:nowrap}#a-langd b{display:none}#a-blad #a-melrad>.vax{flex-basis:auto}}
   #a-trum{flex:1;min-height:170px;max-height:360px;display:grid;grid-template:repeat(5,minmax(0,1fr))/auto repeat(16,minmax(0,1fr));gap:4px 2px}#a-trum span{display:flex;align-items:center;padding-right:6px;font-size:.9em}#a-blad #a-trum button{min-height:0;padding:0;border-radius:3px;border-color:#a98d5e;background:#b99c6c}#a-blad #a-trum button.slag{margin-left:3px;background:#d3bb8b}#a-blad #a-trum button.v1{background:#9a4a35;border-color:#9a4a35}#a-blad #a-trum button.v2{background:var(--red);border-color:#2c0d07;box-shadow:inset 0 0 0 2px var(--lit)}
   #a-midi{display:block}#a-midi .midi-out-box{background:#33241a;color:var(--tan)}
   #e-ruta{--ink:#21160d}#e-ruta div{max-height:96vh;overflow:auto}#e-ruta input[type=text]{font:inherit;width:100%;min-height:42px;padding:0 10px;background:#e2cfa4;color:#21160d;border:1px solid #8b6a3c;border-radius:6px;margin:6px 0}
@@ -1926,7 +1931,7 @@ function midiSchedule() {
     const barsPerChord = seg.chords.length > 0 ? Math.max(1, Math.floor(seg.bars / seg.chords.length)) : seg.bars;
     const chordIdx = seg.chords.length > 0 ? Math.min(Math.floor(barIdx / barsPerChord), seg.chords.length - 1) : -1;
 
-    if (isHit && chordIdx >= 0 && seg.chords[chordIdx]) {
+    if (!seg.solo && isHit && chordIdx >= 0 && seg.chords[chordIdx]) {
       const beatsPerBar = parseInt((seg.timeSig || '4/4').split('/')[0]) || 4;
       const barDur = stepDur * STEPS_PER_BEAT * beatsPerBar;
       const noteDur = rhythm.id === 'whole' ? barDur :
@@ -1943,7 +1948,7 @@ function midiSchedule() {
 
     // ── Drums ──
     const drumsEl = document.getElementById('chk-drums');
-    if (drumsEl && drumsEl.checked) {
+    if (!seg.solo && drumsEl && drumsEl.checked) {
       const localStep = (beatIdx * STEPS_PER_BEAT + stepIdx) % DRUM_STEPS;
       Object.keys(drumPattern).forEach(track => {
         const val = drumPattern[track][localStep];
@@ -1959,7 +1964,7 @@ function midiSchedule() {
 
     // ── Bass ──
     const bassEl = document.getElementById('chk-bass');
-    if (bassEl && bassEl.checked && bassStyle !== 'off') {
+    if (!seg.solo && bassEl && bassEl.checked && bassStyle !== 'off') {
       if (chordIdx >= 0 && seg.chords[chordIdx]) {
         const beatsPerBar = parseInt((seg.timeSig || '4/4').split('/')[0]) || 4;
         const localStep = beatIdx * STEPS_PER_BEAT + stepIdx;
@@ -1970,9 +1975,9 @@ function midiSchedule() {
     }
 
     // UI update (schedule via timeout)
-    const snapPart = partIdx, snapBar = barIdx, snapBeat = beatIdx;
+    const snapPart = partIdx, snapBar = barIdx, snapBeat = beatIdx, snapStep = stepIdx;
     const delay = Math.max(0, (midiNextTime - ctx.currentTime) * 1000);
-    setTimeout(() => updatePlayUI(snapPart, snapBar, snapBeat), delay);
+    setTimeout(() => updatePlayUI(snapPart, snapBar, snapBeat, snapStep), delay);
 
     // Advance
     midiNextTime += stepDur;
@@ -2004,10 +2009,10 @@ function midiSchedule() {
 
 let currentActivePart = -1;
 
-function updatePlayUI(partIdx, barIdx, beatIdx) {
+function updatePlayUI(partIdx, barIdx, beatIdx, stepIdx) {
   const seg = playSeq[partIdx];
   if (!seg) return;
-  enkelSlag(seg, barIdx, beatIdx);
+  enkelSlag(seg, barIdx, beatIdx, stepIdx);
   const tpart = document.getElementById('t-part');
   const tbar = document.getElementById('t-bar');
   const tbeat = document.getElementById('t-beat');
@@ -3034,7 +3039,7 @@ function exportMIDI() {
       for (let b = 0; b < seg.bars; b++) {
         if (on('chk-drums')) Object.entries(drumPattern).forEach(([t, st]) => st.forEach((v, i) => { if (v && i < slag * 4) { const at = tick + b * slag * ppq + i * q; events.push([at, [0x99, DRUM_NOTES[t] || 36, v === 2 ? 110 : 80]], [at + q / 2, [0x89, DRUM_NOTES[t] || 36, 0]]); } }));
         if (on('chk-bass')) { const r = chordRootMidi(seg.chords[Math.min(Math.floor(b / barsPerChord), seg.chords.length - 1)], bassOct); events.push([tick + b * slag * ppq, [0x91, r, 90]], [tick + b * slag * ppq + ppq * (slag - .25), [0x81, r, 0]]); }
-        const rad = E.mel && seg.mel?.[Math.min(Math.floor(b / barsPerChord), seg.chords.length - 1)]; rad?.forEach((g, i) => { if (g >= 0 && i < slag * 2) { const at = tick + b * slag * ppq + i * ppq / 2, t = melodiTon(g, seg.key, seg.mode); events.push([at, [0x92, t, 96]], [at + ppq / 2 - 20, [0x82, t, 0]]); } });
+        const rad = E.mel && seg.mel?.[Math.min(Math.floor(b / barsPerChord), seg.chords.length - 1)]; melNoter(rad).forEach(([i, l, g]) => { if (i < slag * 4) { const at = tick + b * slag * ppq + i * q, t = melodiTon(g, seg.key, seg.mode); events.push([at, [0x92, t, 96]], [at + Math.min(l, slag * 4 - i) * q - 20, [0x82, t, 0]]); } });
       }
     }
     // Metronome clicks
@@ -3990,15 +3995,18 @@ function enkelByt(k) { // ny tonart: skalans ackord räknas om, egna ackord flyt
   const d = (ni(k) - ni(gKey) + 12) % 12; progs.forEach((q) => q.nums.forEach((n, i) => { if (grad(n) < 0) q.chords[i] = q.chords[i].replace(/^[A-G][b#]?/, (r) => NDISP[(chordRootMidi(r, 0) + d) % 12]); })); setGlobalKey(k); enkelTon();
 }
 function enkelBytMode(m) { const g = progs.map((q) => q.nums.map(grad)); setGlobalMode(m); progs.forEach((q, i) => { q.nums = g[i].map((x, j) => (x < 0 ? q.nums[j] : GRAD[m][x])); }); enkelTon(); enkelNySeq(); }
-// Melodin: en rad per takt med åtta åttondelar. Talet är steget i skalan, -1 är paus
+// Melodin: en lista per takt med noter [start, längd, steg i skalan], start och längd i sextondelar. Äldre låtar har i stället åtta tal, ett per åttondel
+const melNoter = (rad) => (!rad ? [] : typeof rad[0] === 'number' ? rad.flatMap((g, i) => (g >= 0 ? [[i * 2, 2, g]] : [])) : rad);
+const LANGD = { 16: 'Helnot', 8: 'Halvnot', 4: 'Fjärdedel', 2: 'Åttondel', 1: 'Sextondel' };
 const melodiTon = (g, key, mode) => { const r = ni(key); return 72 + (r > 6 ? r - 12 : r) + (mode === 'minor' ? MINI : MAJI)[g % 7] + (g > 6 ? 12 : 0); };
 function melodiSteg(seg, takt, slag, steg, tid, langd) {
-  const g = steg % 2 || !E.mel || takt < 0 ? -1 : seg.mel?.[takt]?.[slag * 2 + steg / 2] ?? -1; if (g < 0) return; spelaTon(melodiTon(g, seg.key, seg.mode), tid, langd * 1.9);
+  if (takt < 0 || !(E.mel || seg.solo)) return; const n = melNoter(seg.mel?.[takt]).find((x) => x[0] === slag * 4 + steg); if (!n) return;
+  const kvar = (parseInt(seg.timeSig) || 4) * 4 - n[0]; spelaTon(melodiTon(n[2], seg.key, seg.mode), tid, langd * Math.min(n[1], kvar) * .95);
 }
 function spelaTon(n, tid, langd) {
   const c = getAudioCtx(); if (!c) return;
   if (playMode !== 'internal' && midiOutPort) { const d = Math.max(0, (tid - c.currentTime) * 1000); setTimeout(() => { sendMidiNoteOn(n, E.melVol, 3); setTimeout(() => sendMidiNoteOff(n, 3), langd * 900); }, d); } if (playMode === 'midi') return;
-  const p = instrParams(E.melInstr), o = c.createOscillator(), v = c.createGain(), f = c.createBiquadFilter(), m = E.melVol / 127 * .55, slut = tid + langd + .18; f.type = 'lowpass'; f.frequency.value = 3200; o.type = p.type; o.frequency.value = midiNoteToFreq(n);
+  const p = instrParams(E.melInstr), o = c.createOscillator(), v = c.createGain(), f = c.createBiquadFilter(), m = E.melVol / 127 * .55, slut = tid + langd + Math.min(.18, langd); f.type = 'lowpass'; f.frequency.value = 3200; o.type = p.type; o.frequency.value = midiNoteToFreq(n);
   v.gain.setValueAtTime(0, tid); v.gain.linearRampToValueAtTime(m, tid + Math.min(p.attack, .04)); v.gain.linearRampToValueAtTime(m * Math.max(.45, p.sustain), tid + langd); v.gain.linearRampToValueAtTime(0, slut); o.connect(f); f.connect(v); v.connect(midiGainNode); o.start(tid); o.stop(slut + .01);
 }
 function enkelTon() { progs.forEach((q) => { q.nums.forEach((n, i) => { const g = grad(n); if (g >= 0) q.chords[i] = enkelNamn(g); }); q.key = gKey; q.mode = gMode; }); }
@@ -4009,25 +4017,29 @@ function enkelStil(k) {
   const s = STILAR[k]; E.stil = k; E.sju = !!s.sju; Object.keys(drumPattern).forEach((t) => { drumPattern[t] = [...(DRUM_PRESETS[s.trum][t] || new Array(DRUM_STEPS).fill(0))]; });
   bassStyle = s.bas; midiRhythm = s.rytm; midiInstr = s.instr; gBPM = s.bpm; midiSetBPM(s.bpm); enkelTon();
 }
-const enkelDel = () => { if (E.avancerat && parts[A.i]) return { ...buildPlaySeq()[A.i], nr: A.i }; const q = enkelProg(E.sek); return { label: SEK[E.sek], type: E.sek, bars: q.chords.length, chords: q.chords, nums: q.nums, mel: q.mel, key: gKey, mode: gMode, timeSig: gTS, color: TCOLS[E.sek] }; };
+const enkelDel = () => { if (E.avancerat && parts[A.i]) { const d = { ...buildPlaySeq()[A.i], nr: A.i }; if (!A.solo) return d; d.solo = true; if (A.solo === 'takt' && d.chords.length) { const k = Math.min(A.takt, d.chords.length - 1); Object.assign(d, { takt: k, chords: [d.chords[k]], mel: [d.mel?.[k]], bars: 1 }); } return d; } const q = enkelProg(E.sek); return { label: SEK[E.sek], type: E.sek, bars: q.chords.length, chords: q.chords, nums: q.nums, mel: q.mel, key: gKey, mode: gMode, timeSig: gTS, color: TCOLS[E.sek] }; };
 // Efter en ändring av låtens form: fortsätt spela, men från det nya
 function enkelNySeq() { if (!midiPlaying) return; if (enkelSeq) { enkelSeq = playSeq = [enkelDel()]; schedState.partIdx = 0; } else { playSeq = buildPlaySeq(); if (!playSeq.length) return midiStop(); schedState.partIdx = Math.min(schedState.partIdx, playSeq.length - 1); } if (schedState.barIdx >= playSeq[schedState.partIdx].bars) schedState.barIdx = 0; }
-function enkelSpela(hela) {
-  const samma = midiPlaying && !enkelSeq === !!hela; if (midiPlaying) midiStop(); if (samma) return;
-  enkelSeq = hela ? null : [enkelDel()]; e$('chk-loop').checked = !hela; midiBPM = gBPM; midiPlay(); enkelKnappar(); window.matare?.(hela ? 'Komposit: hela låten' : 'Komposit: spelade');
+// solo: 'takt' eller 'del' loopar bara melodin i den takten eller delen
+function enkelSpela(hela, solo = null) {
+  const samma = midiPlaying && !enkelSeq === !!hela && (A.solo || null) === solo; if (midiPlaying) midiStop(); A.solo = solo; if (samma) { A.solo = null; return; }
+  enkelSeq = hela ? null : [enkelDel()]; e$('chk-loop').checked = !hela; midiBPM = gBPM; midiPlay(); enkelKnappar(); window.matare?.(hela ? 'Komposit: hela låten' : solo ? 'Komposit: melodin' : 'Komposit: spelade');
 }
-function enkelKnappar() { e$('e-play').textContent = midiPlaying && enkelSeq ? 'Stopp' : E.avancerat ? 'Spela delen' : 'Spela'; e$('e-hela').textContent = midiPlaying && !enkelSeq ? 'Stopp' : 'Hela låten'; }
-function enkelSlag(seg, takt, slag) {
+function enkelKnappar() {
+  const nu = !midiPlaying ? '' : !enkelSeq ? 'hela' : A.solo || 'allt'; e$('e-play').textContent = nu === 'allt' ? 'Stopp' : E.avancerat ? 'Spela delen' : 'Spela'; e$('e-hela').textContent = nu === 'hela' ? 'Stopp' : 'Hela låten';
+  for (const [id, k, t] of [['m-takt', 'takt', 'Loopa takten'], ['m-del', 'del', 'Loopa delen']]) { const b = e$(id); if (b) { b.textContent = nu === k ? 'Stopp' : t; b.setAttribute('aria-pressed', nu === k); } }
+}
+function enkelSlag(seg, takt, slag, steg = 0) {
   if (!midiPlaying || !document.body.classList.contains('enkel')) return;
   if (seg.type !== E.sek && SEK[seg.type] && !enkelSeq) { E.sek = seg.type; E.ruta = 0; enkelRita(); }
-  const n = !seg.chords.length ? -1 : Math.min(seg.chords.length - 1, Math.floor(takt / Math.max(1, Math.floor(seg.bars / seg.chords.length))));
+  const n = seg.takt ?? (!seg.chords.length ? -1 : Math.min(seg.chords.length - 1, Math.floor(takt / Math.max(1, Math.floor(seg.bars / seg.chords.length)))));
   if (E.avancerat) {
     const nr = enkelSeq ? seg.nr : schedState.partIdx; document.querySelectorAll('#a-lista>div').forEach((d, i) => d.classList.toggle('gar', i === nr));
-    if (!enkelSeq && nr !== A.i && A.flik !== 'laten' && parts[nr]) { A.i = nr; A.takt = 0; avRita(); } document.querySelectorAll('#a-takter button').forEach((b, i) => b.classList.toggle('spelar', i === n && nr === A.i)); return;
+    if (!enkelSeq && nr !== A.i && A.flik !== 'laten' && parts[nr]) { A.i = nr; A.takt = 0; avRita(); } document.querySelectorAll('#a-takter button').forEach((b, i) => b.classList.toggle('spelar', i === n && nr === A.i)); const st = e$('m-streck'); if (st) { st.hidden = !(n === A.takt && nr === A.i); st.style.gridColumn = slag * 4 + steg + 2; } return;
   }
   document.querySelectorAll('#e-takter button').forEach((b, i) => { b.classList.toggle('spelar', i === n); b.querySelectorAll('u').forEach((u, j) => u.classList.toggle('pa', i === n && j <= slag)); });
 }
-function enkelStopp() { setTimeout(() => { if (midiPlaying) return; document.querySelectorAll('#enkel .spelar,#enkel .gar').forEach((b) => b.classList.remove('spelar', 'gar')); enkelKnappar(); }, 0); }
+function enkelStopp() { setTimeout(() => { if (midiPlaying) return; document.querySelectorAll('#enkel .spelar,#enkel .gar').forEach((b) => b.classList.remove('spelar', 'gar')); if (e$('m-streck')) e$('m-streck').hidden = true; enkelKnappar(); }, 0); }
 // Hör ackordet när man väljer det, om inget spelar
 function enkelHor(namn) { if (midiPlaying || !namn) return; getAudioCtx(); midiCtx?.resume(); playChordAtTime(namn, midiCtx.currentTime + .03, .9, 85, midiOct, midiInstr, 0); }
 function enkelRita() {
@@ -4039,7 +4051,7 @@ function enkelRita() {
   e$('e-ackord').replaceChildren(...scaleChords(gKey, gMode).map((c, g) => knapp(enkelNamn(g), null, () => { q.chords[E.ruta] = enkelNamn(g); q.nums[E.ruta] = GRAD[gMode][g]; if (q.doms) q.doms[E.ruta] = null; enkelHor(q.chords[E.ruta]); E.ruta = (E.ruta + 1) % q.chords.length; enkelRita(); }, q.chords[E.ruta] === enkelNamn(g) ? 'har' : '')));
   const sl = knapp('Slumpa', null, () => { const L = FOLJD[gMode].filter((f) => f.map(enkelNamn).join() !== q.chords.join()), f = L[Math.floor(Math.random() * L.length)]; q.chords.splice(0, q.chords.length, ...f.map(enkelNamn)); q.nums.splice(0, q.nums.length, ...f.map((g) => GRAD[gMode][g])); q.doms = f.map(() => null); if (midiPlaying && enkelSeq) playSeq[0].bars = f.length; enkelHor(q.chords[0]); enkelRita(); }); sl.id = 'e-slump'; e$('e-ackord').append(sl);
   e$('e-stil').replaceChildren(...Object.entries(STILAR).map(([k, s]) => knapp(s.namn, k === E.stil, () => { enkelStil(k); enkelRita(); })));
-  document.querySelectorAll('#e-spar [data-chk]').forEach((b) => b.setAttribute('aria-pressed', e$(b.dataset.chk).checked)); e$('e-komp').setAttribute('aria-pressed', E.komp); { const har = progs.some((q) => q.mel?.some((r) => r?.some((g) => g >= 0))); e$('e-mel').hidden = !har; e$('e-mel').setAttribute('aria-pressed', E.mel); e$('e-spar').classList.toggle('fyra', har); }
+  document.querySelectorAll('#e-spar [data-chk]').forEach((b) => b.setAttribute('aria-pressed', e$(b.dataset.chk).checked)); e$('e-komp').setAttribute('aria-pressed', E.komp); { const har = progs.some((q) => q.mel?.some((r) => melNoter(r).length)); e$('e-mel').hidden = !har; e$('e-mel').setAttribute('aria-pressed', E.mel); e$('e-spar').classList.toggle('fyra', har); }
   e$('e-ton').value = gKey; e$('e-mode').value = gMode; e$('e-instr').value = midiInstr; e$('e-tempo').value = e$('e-tal').textContent = gBPM; enkelKnappar(); enkelSpara();
 }
 let sparTid = 0;
@@ -4052,6 +4064,7 @@ function enkelHamta() {
 }
 // Samma låt i båda lägena. Spelar den fortsätter den spela
 function enkelLage(av) {
+  if (A.solo && midiPlaying) midiStop(); A.solo = null;
   const t = parts[A.i]?.type; E.avancerat = av; document.body.classList.toggle('av', av); document.querySelector('#lage input').checked = av;
   if (av) { const i = parts.findIndex((p) => p.type === E.sek); if (t !== E.sek && i >= 0) A.i = i; A.takt = E.ruta; } else if (SEK[t] && parts[A.i].progId === parts.find((p) => p.type === t)?.progId) { E.sek = t; E.ruta = A.takt; }
   if (midiPlaying && enkelSeq) enkelNySeq(); enkelRita();
@@ -4069,14 +4082,14 @@ function avTakter(q, fore) { parts.filter((p) => p.progId === q.id).forEach((p) 
 function avNyProg(p) { const q = { id: Date.now() + Math.floor(Math.random() * 1e6), name: p.label, chords: [0, 3, 4, 0].map(enkelNamn), nums: [0, 3, 4, 0].map((g) => GRAD[gMode][g]), doms: [null, null, null, null], key: gKey, mode: gMode }; progs.push(q); p.progId = q.id; p.bars = 4; return q; }
 function avRita() {
   A.i = Math.max(0, Math.min(A.i, parts.length - 1)); const rull = e$('a-lista')?.scrollTop || 0;
-  e$('a-flik').replaceChildren(...Object.entries(FLIKAR).map(([k, t]) => nod('button', { pa: k === A.flik, onclick: () => { A.flik = k; avRita(); } }, t)));
+  e$('a-flik').replaceChildren(...Object.entries(FLIKAR).map(([k, t]) => nod('button', { pa: k === A.flik, onclick: () => { if (A.solo && midiPlaying && k !== 'melodi') midiStop(); A.flik = k; avRita(); } }, t)));
   const mb = document.querySelector('.midi-out-box'); if (mb?.closest('#a-blad')) document.querySelector('.midi-right').append(mb); // flyttas ut innan bladet töms
   e$('a-blad').replaceChildren(...{ laten: avLaten, ackord: avAckord, melodi: avMelodi, trummor: avTrummor, ljud: avLjud }[A.flik]()); if (e$('a-lista')) e$('a-lista').scrollTop = rull;
 }
 const avOm = () => { enkelNySeq(); enkelRita(); };
 // Vilken del man arbetar med, överst på Ackord och Melodi
 function avDel() { const n = parts.length, g = (d) => () => { A.i = (A.i + d + n) % n; A.takt = 0; if (enkelSeq) enkelNySeq(); enkelRita(); }; return nod('div', { className: 'rad' }, nod('button', { namn: 'Förra delen', onclick: g(-1) }, '‹'), (() => { const e = valj(parts.map((p, i) => [i, `${i + 1}. ${p.label}`]), A.i, (v) => { A.i = +v; A.takt = 0; if (enkelSeq) enkelNySeq(); enkelRita(); }, 'Del av låten'); e.className = 'vax'; return e; })(), nod('button', { namn: 'Nästa delen', onclick: g(1) }, '›')); }
-function avTaktrad(q) { return nod('div', { id: 'a-takter', className: (A.flik === 'ackord' ? 'stor' : '') + (q.chords.length <= 4 ? ' fa' : '') }, ...q.chords.map((c, i) => nod('button', { pa: i === A.takt, namn: `Takt ${i + 1}: ${c}`, onclick: () => { A.takt = i; if (A.flik === 'ackord') enkelHor(q.chords[i]); enkelRita(); } }, c))); }
+function avTaktrad(q) { return nod('div', { id: 'a-takter', className: (A.flik === 'ackord' ? 'stor' : '') + (q.chords.length <= 4 ? ' fa' : '') }, ...q.chords.map((c, i) => nod('button', { pa: i === A.takt, namn: `Takt ${i + 1}: ${c}`, onclick: () => { A.takt = i; if (A.flik === 'ackord') enkelHor(q.chords[i]); if (A.solo === 'takt') enkelNySeq(); enkelRita(); } }, c))); }
 function avLaten() {
   const flytta = (i, d) => () => { const j = i + d; if (j < 0 || j >= parts.length) return; [parts[i], parts[j]] = [parts[j], parts[i]]; if (A.i === i) A.i = j; else if (A.i === j) A.i = i; avOm(); };
   const typer = Object.entries(TLABS).filter(([k]) => k !== 'custom');
@@ -4099,12 +4112,26 @@ function avAckord() {
     nod('div', { className: 'rad' }, valj(NDISP.map((x) => [x, x]), NDISP[chordRootMidi(rot, 0) % 12], (v) => egen(v + art), 'Grundton'), fardiga),
     nod('div', { className: 'a-val' }, ...ART.map(([t, a]) => nod('button', { pa: art === a, onclick: () => egen(rot + a) }, t)))];
 }
+const notbild = (l) => { const e = nod('span', { className: 'not' }); e.innerHTML = `<svg viewBox="0 0 22 30" aria-hidden="true"><ellipse cx="9" cy="24" rx="5.6" ry="4" transform="rotate(-20 9 24)" fill="${l > 4 ? 'none' : 'currentColor'}" stroke="currentColor" stroke-width="2"/>${l < 16 ? '<path d="M14.3 22V3" stroke="currentColor" stroke-width="2"/>' : ''}${l < 4 ? '<path d="M14.3 3c1 5 6 5 4.6 11" fill="none" stroke="currentColor" stroke-width="2.2"/>' : ''}${l < 2 ? '<path d="M14.3 9c1 5 6 5 4.6 11" fill="none" stroke="currentColor" stroke-width="2.2"/>' : ''}</svg>`; return e; };
 function avMelodi() {
-  const q = avProg(); if (!q) return avAckord(); A.takt = Math.min(A.takt, q.chords.length - 1); q.mel ??= []; const rad = q.mel[A.takt] || (q.mel[A.takt] = Array(8).fill(-1)), sk = scaleChords(gKey, gMode), toner = chordNameToMidi(q.chords[A.takt], 4).map((t) => t % 12), G = [];
-  for (let g = 7; g >= 0; g--) { const t = melodiTon(g, gKey, gMode); G.push(nod('span', {}, NDISP[t % 12])); for (let i = 0; i < 8; i++) G.push(nod('button', { className: [toner.includes(t % 12) ? 'passar' : '', i % 2 ? '' : 'slag', rad[i] === g ? 'pa' : ''].join(' '), namn: `${NDISP[t % 12]}, åttondel ${i + 1}`, pa: rad[i] === g, onclick: () => { rad[i] = rad[i] === g ? -1 : g; E.mel = true; if (rad[i] === g && !midiPlaying) { getAudioCtx(); midiCtx.resume(); spelaTon(t, midiCtx.currentTime + .03, .35); } const mel = q.mel; playSeq.forEach((s) => { if (s.chords === q.chords) s.mel = mel; }); enkelRita(); } })); }
-  // Förslag: ackordets toner på slagen, steg emellan
-  const forslag = () => { let nu = [0, 2, 4][Math.floor(Math.random() * 3)]; q.chords.forEach((c, k) => { const ok = chordNameToMidi(c, 4).map((t) => t % 12), T = [...Array(8).keys()].filter((g) => ok.includes(melodiTon(g, gKey, gMode) % 12)); q.mel[k] = [...Array(8).keys()].map((i) => { if (Math.random() < (i % 4 === 0 ? .08 : i % 2 ? .55 : .25)) return -1; if (i % 4 === 0 && T.length) nu = T.reduce((a, b) => (Math.abs(b - nu) + Math.random() < Math.abs(a - nu) ? b : a)); else nu = Math.max(0, Math.min(7, nu + [-1, 1, 1, -1, 2, -2][Math.floor(Math.random() * 6)])); return nu; }); }); E.mel = true; avOm(); };
-  return [avDel(), avTaktrad(q), nod('div', { id: 'a-mel' }, ...G), nod('div', { className: 'rad' }, nod('button', { className: 'vax', onclick: forslag }, 'Föreslå'), nod('button', { onclick: () => { q.mel = []; avOm(); } }, 'Rensa'), nod('button', { pa: E.mel, onclick: () => { E.mel = !E.mel; enkelRita(); } }, E.mel ? 'På' : 'Av'))];
+  const q = avProg(); if (!q) return avAckord(); A.takt = Math.min(A.takt, q.chords.length - 1); q.mel ??= []; A.langd ??= 2;
+  const S = (parseInt(eTS(parts[A.i])) || 4) * 4, rad = q.mel[A.takt] = melNoter(q.mel[A.takt]), toner = chordNameToMidi(q.chords[A.takt], 4).map((t) => t % 12), G = [], ruta = A.langd === 1 ? 1 : 2, tid = (l) => l * 15 / gBPM;
+  const klar = () => { E.mel = true; enkelNySeq(); enkelRita(); };
+  // En ton i taget: en ny not kortar den som redan klingar och ersätter dem som börjar under den
+  const satt = (i, g) => { const l = Math.min(A.langd, S - i); rad.forEach((n) => { if (n[0] < i && n[0] + n[1] > i) n[1] = i - n[0]; }); const kvar = rad.filter((n) => n[0] < i || n[0] >= i + l); rad.splice(0, rad.length, ...kvar, [i, l, g]); rad.sort((a, b) => a[0] - b[0]); if (!midiPlaying) { getAudioCtx(); midiCtx.resume(); spelaTon(melodiTon(g, gKey, gMode), midiCtx.currentTime + .03, Math.min(1.5, tid(l))); } klar(); };
+  for (let g = 7; g >= 0; g--) {
+    const t = melodiTon(g, gKey, gMode), y = 8 - g, plats = (x, l) => `grid-area:${y}/${x + 2}/auto/span ${l}`; G.push(nod('span', { style: `grid-area:${y}/1` }, NDISP[t % 12]));
+    for (let i = 0; i < S; i += ruta) G.push(nod('button', { style: plats(i, ruta), className: [toner.includes(t % 12) ? 'passar' : '', i % 4 ? '' : 'slag'].join(' '), namn: `${NDISP[t % 12]}, slag ${Math.floor(i / 4) + 1}${['', ' e', ' och', ' a'][i % 4]}`, onclick: () => satt(i, g) }));
+    rad.forEach((n) => { if (n[2] === g && n[0] < S) G.push(nod('button', { style: plats(n[0], Math.min(n[1], S - n[0])), className: 'ton', namn: `Ta bort ${NDISP[t % 12]}, slag ${Math.floor(n[0] / 4) + 1}`, onclick: () => { rad.splice(rad.indexOf(n), 1); klar(); } })); });
+  }
+  G.push(nod('i', { id: 'm-streck', hidden: true }));
+  // Förslag i den notlängd som är vald: ackordets toner på de tunga slagen, steg emellan
+  const forslag = () => { let nu = [0, 2, 4][Math.floor(Math.random() * 3)]; q.chords.forEach((c, k) => { const ok = chordNameToMidi(c, 4).map((t) => t % 12), T = [...Array(8).keys()].filter((g) => ok.includes(melodiTon(g, gKey, gMode) % 12)), ut = []; for (let i = 0; i < S; i += A.langd) { if (A.langd < 16 && Math.random() < (i % 8 === 0 ? .08 : i % 4 === 0 ? .2 : .5)) continue; if (i % 8 === 0 && T.length) nu = T.reduce((a, b) => (Math.abs(b - nu) + Math.random() * 2 < Math.abs(a - nu) ? b : a)); else nu = Math.max(0, Math.min(7, nu + [-1, 1, 1, -1, 2, -2][Math.floor(Math.random() * 6)])); ut.push([i, Math.min(A.langd, S - i), nu]); } q.mel[k] = ut; }); klar(); };
+  setTimeout(enkelKnappar);
+  return [avDel(), avTaktrad(q), nod('div', { id: 'a-langd', role: 'group', ariaLabel: 'Notlängd' }, ...[16, 8, 4, 2, 1].map((l) => nod('button', { pa: A.langd === l, title: LANGD[l], namn: LANGD[l], onclick: () => { A.langd = l; avRita(); } }, notbild(l), nod('b', {}, LANGD[l])))),
+    nod('div', { id: 'a-mel', style: `--s:${S}` }, ...G),
+    nod('div', { className: 'rad', id: 'a-melrad' }, nod('button', { id: 'm-takt', className: 'vax', title: 'Spelar bara melodin i den valda takten, om och om igen', onclick: () => enkelSpela(false, 'takt') }, 'Loopa takten'), nod('button', { id: 'm-del', className: 'vax', title: 'Spelar bara melodin i hela delen, om och om igen', onclick: () => enkelSpela(false, 'del') }, 'Loopa delen'),
+      nod('button', { onclick: forslag }, 'Föreslå'), nod('button', { title: 'Tömmer melodin i hela delen', onclick: () => { q.mel = []; klar(); } }, 'Rensa'), nod('button', { pa: E.mel, title: 'Om melodin ska höras i låten', onclick: () => { E.mel = !E.mel; enkelRita(); } }, 'Med i låten'))];
 }
 function avTrummor() {
   const pa = e$('chk-drums').checked, G = Object.entries(TRUMNAMN).flatMap(([k, t]) => [nod('span', {}, t), ...drumPattern[k].map((v, i) => nod('button', { className: `${i % 4 ? '' : 'slag '}v${v}`, namn: `${t}, steg ${i + 1}: ${['av', 'på', 'stark'][v]}`, onclick: () => { drumPattern[k][i] = (v + 1) % 3; if (!midiPlaying && drumPattern[k][i]) { getAudioCtx(); midiCtx.resume(); playDrumHit(k, midiCtx.currentTime + .02, drumPattern[k][i] === 2 ? 110 : 80); } enkelRita(); } }))]);
