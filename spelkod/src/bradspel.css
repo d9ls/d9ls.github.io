@@ -1,0 +1,6 @@
+.plan,#mplan{aspect-ratio:var(--form,1)}
+#mplan>svg{overflow:hidden;border-radius:4px;user-select:none;-webkit-user-select:none}
+.mrad{min-height:4.6rem;align-items:start;padding-top:.3rem}.mrad p{min-height:1.3em}
+#mzoom{font-size:1rem;min-height:44px;padding:.2rem .8rem .3rem;white-space:nowrap}
+#gor{width:100%}
+@media (orientation:landscape) and (max-height:560px){.med .hand .fot{grid-column:2}}

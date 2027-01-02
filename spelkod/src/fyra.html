@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<!-- seo: ändra i seo/sidor.txt -->
+<title>Fyra i rad för två på mobilen eller mot datorn</title>
+<meta name="description" content="Fyra i rad för två spelare, på varsin mobil eller på en stor skärm. Spela mot en vän eller mot datorn. Gratis, utan konto.">
+<link rel="canonical" href="https://aftn.se/fyra-i-rad/">
+<meta property="og:title" content="Fyra i rad för två på mobilen eller mot datorn">
+<meta property="og:description" content="Fyra i rad för två spelare, på varsin mobil eller på en stor skärm. Spela mot en vän eller mot datorn. Gratis, utan konto.">
+<meta property="og:url" content="https://aftn.se/fyra-i-rad/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Akademin för tillämpad nyfikenhet">
+<meta property="og:locale" content="sv_SE">
+<meta property="og:image" content="https://aftn.se/delning/fyra-i-rad.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script defer src="/matare.js"></script>
+<link rel="icon" href="/ikon.png" type="image/png">
+<link rel="apple-touch-icon" href="/ikon.png">
+<!-- /seo -->
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+/*BASE*/
+/*FIACSS*/
+/*GASCSS*/
+/*BRADCSS*/
+.plan,#mplan{--form:7.6/7.3}
+</style>
+</head>
+<body>
+<main id="val" class="mitt">
+  <p><a href="../sallskapsspel/">Alla sällskapsspel</a></p>
+  <div class="stapel"><h1>Fyra i rad <span class="beta">Beta</span></h1><p>Släpp brickorna uppifrån och bygg en rad på fyra, innan den andra hinner stoppa dig.</p></div>
+/*VAL*/
+  <section class="stapel"><h2>Regler</h2>
+    <p>Ni släpper en bricka var, turvis. Den faller till den lägsta lediga platsen i kolumnen.</p>
+    <p>Den som först får fyra egna i rad vinner, vågrätt, lodrätt eller snett. Blir brädet fullt är det oavgjort.</p></section>
+  <p class="dov"><a href="../fia/guide/">Så spelar ni tillsammans</a>. Det fungerar likadant som i fia.<br>Krånglar anslutningen? <a href="../fia/test/">Testa dina enheter</a>.</p>
+</main>
+
+/*SKAL*/
+/*BRADHAND*/
+<script>/*LIBS*/</script>
+<script>
+/*NET*/
+/*GRUND*/
+/*FYRA*/
+/*RUM*/
+/*BORD*/
+/*SKRIVBORD*/
+/*BRADSPEL*/
+const bricka = s => `<circle r=".44" fill="var(--s${s})" stroke="${INK}" stroke-width=".05"/><circle r=".33" fill="none" stroke="${INK}" stroke-width=".035" opacity=".6"/><g transform="translate(0 .4) scale(.7)" fill="${INK}" opacity=".5">${head(s)}</g><circle r=".44" fill="url(#ljus)"/>`;
+class Ställ {
+  constructor(box, inst) {
+    let hål = ''; for (let y = 0; y < 6; y++) for (let x = 0; x < 7; x++) hål += `M${x + .1} ${y + .5}a.4.4 0 1 0 .8 0a.4.4 0 1 0-.8 0Z`;
+    box.innerHTML = `<svg viewBox="-.3 -1.05 7.6 7.3" role="img" aria-label="Fyra i rad, sju kolumner"><rect x="0" y="0" width="7" height="6" fill="#150c06"/><g class="b"></g><path d="M-.2-.12H7.200V6.150H-.2Z${hål}" fill-rule="evenodd" fill="url(#ram)" stroke="${INK}" stroke-width=".05"/><path d="M-.2-.12H7.200V6.150H-.2Z${hål}" fill-rule="evenodd" fill="url(#adring)"/><path d="${hål}" fill="none" stroke="#d09a50" stroke-width=".045"/><g class="v"></g><g class="pil"></g></svg>`;
+    this.svg = box.firstChild; this.b = this.svg.querySelector('.b'); this.z = new Zoom(this.svg, { tap() {}, ...inst, zoom: false });
+  }
+  ställ(v, val = null, aktiv = false) {
+    this.b.innerHTML = v.b.map((s, i) => s === null ? '' : `<g transform="translate(${i % 7 + .5} ${(i / 7 | 0) + .5})">${bricka(s)}</g>`).join(''); const e = v.ev, R = e?.rad || [];
+    this.svg.querySelector('.v').innerHTML = (R.length ? R : e?.i !== undefined ? [e.i] : []).map(i => `<circle cx="${i % 7 + .5}" cy="${(i / 7 | 0) + .5}" r=".43" fill="none" stroke="#fff0c0" stroke-width="${R.length ? .1 : .05}" ${R.length ? '' : 'stroke-dasharray=".1 .08"'}/>`).join('');
+    this.svg.querySelector('.pil').innerHTML = aktiv ? [0, 1, 2, 3, 4, 5, 6].filter(k => v.b[k] === null).map(k => `<path d="M${k + .24}-.78H${k + .76}L${k + .5}-.34Z" fill="var(--s${v.me.seat})" stroke="${INK}" stroke-width=".04"/>`).join('') : '';
+  }
+  async spela(v) { const e = v.ev, x = e.i % 7 + .5, y = (e.i / 7 | 0) + .5, g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); this.svg.querySelector('.pil').innerHTML = this.svg.querySelector('.v').innerHTML = ''; g.innerHTML = bricka(e.seat); this.b.append(g); const h = y + .6; await tween(180 + h * 45, t => g.setAttribute('transform', `translate(${x} ${-.6 + h * t * t})`)); Snd.step(9 - y); await tween(150, t => g.setAttribute('transform', `translate(${x} ${y - .5 * t * (1 - t)})`)); if (e.rad.length) { this.ställ(v); Snd.goal(); } }
+}
+Bradspel({
+  id: 'fyra', G: Fyra, bots: ['Ada', 'Linné'], Bräde: Ställ, zoom: false,
+  drag: (v, e) => `släppte i kolumn ${e.i % 7 + 1}`,
+  tryck: (v, val, x) => { const k = Math.floor(x); return k >= 0 && k < 7 && v.b[k] === null ? { go: { do: 'släpp', k, n: v.drag } } : null; },
+  tips: () => 'Tryck på den kolumn där du vill släppa.', läge: p => p.vinster ? gånger(p.vinster, 'vinst', 'vinster') : '',
+  vann: v => `fick fyra i rad efter ${v.drag} drag`,
+});
+</script>
+</body>
+</html>

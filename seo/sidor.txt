@@ -28,6 +28,10 @@
 /poker/ | Poker på stor skärm: Texas Hold'em och femkortspoker | Poker på stor skärm, med korten i mobilen. Texas Hold'em eller femkortspoker med låtsasmarker. Gratis, utan konto.
 /skitgubbe/ | Skitgubbe: kortspelet på stor skärm och mobil | Kortspelet Skitgubbe på stor skärm, med handen i mobilen. Samla kort i dueller och bli sedan av med dem. Gratis, utan konto.
 /gasspelet/ | Gåsspelet: brädspelet på bara mobiler eller stor skärm | Det gamla Gåsspelet för 2 till 5 spelare. Spela på bara mobiler eller med en stor skärm. Gratis, utan konto eller app.
+/vandatta/ | Vändåtta: kortspelet för 2 till 5 på era mobiler | Kortspelet Vändåtta för 2 till 5 spelare. Spela på bara mobiler eller med en stor skärm. Gratis, utan konto eller app.
+/kinaschack/ | Kinaschack online för 2, 3, 4 eller 6 spelare | Kinaschack för 2, 3, 4 eller 6 spelare, på bara mobiler eller stor skärm. Spela mot varandra eller mot datorn. Gratis.
+/luffarschack/ | Luffarschack: fem i rad eller tre i rad på mobilen | Luffarschack på rutat papper för två. Fem i rad eller tre i rad, mot en vän eller mot datorn. Gratis, utan konto eller app.
+/fyra-i-rad/ | Fyra i rad för två på mobilen eller mot datorn | Fyra i rad för två spelare, på varsin mobil eller på en stor skärm. Spela mot en vän eller mot datorn. Gratis, utan konto.
 */fia/test/ | Anslutningstest | Testar om enheterna kan nå varandra.
 /en/ | Academy for Thoughtful Nonsense: games, lessons and tools | Games, lessons, music and tools from a one-person academy. Passion projects, built with AI for fun and free to use.
 /en/network/ | The OSI model explained: follow a letter through a network | The seven layers of the OSI model as floors in a house. Send a ping, watch the TCP handshake, DNS and ARP step by step, and see what happens when it fails.

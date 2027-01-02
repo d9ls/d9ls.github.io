@@ -1,0 +1,26 @@
+// Kinaschack: 121 hål i en stjärna. Hålen har kubkoordinater [x, y, z] där summan är noll
+const Kina = (B => {
+  const HÅL = [], NR = new Map(), nyckel = (x, y) => x * 100 + y; for (let y = -8; y <= 8; y++) for (let x = -8; x <= 8; x++) { const z = -x - y; if ((x <= 4 && y <= 4 && z <= 4) || (x >= -4 && y >= -4 && z >= -4)) { NR.set(nyckel(x, y), HÅL.length); HÅL.push([x, y, z]); } }
+  const RIKT = [[1, -1], [1, 0], [0, 1], [-1, 1], [-1, 0], [0, -1]], GRANNE = HÅL.map(([x, y]) => RIKT.map(([a, b]) => NR.get(nyckel(x + a, y + b)) ?? -1));
+  // Uddarna i ordning runt stjärnan. Udden mitt emot är tre steg bort
+  const UDD = [[4, 4, -8], [-4, 8, -4], [-8, 4, 4], [-4, -4, 8], [4, -8, 4], [8, -4, -4]], avst = (a, b) => Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1]), Math.abs(a[2] - b[2]));
+  const TILL = UDD.map(u => HÅL.map(h => avst(h, u))), BO = TILL.map(T => T.map((d, i) => d < 4 ? i : -1).filter(i => i >= 0)), PLATSER = { 2: [0, 3], 3: [0, 2, 4], 4: [0, 1, 3, 4], 6: [0, 1, 2, 3, 4, 5] }, LÅS = 40;
+  function start(S) { const L = PLATSER[S.players.length]; if (!L) return false; S.b = Array(121).fill(null); S.players.forEach((p, i) => { p.bo = L[i]; p.gjort = 0; for (const h of BO[p.bo]) S.b[h] = p.seat; }); B.börja(S); return B.mark(S, { do: 'start' }); }
+  // Alla hål en kula kan nå, med vägen dit: ett steg, eller en kedja av hopp
+  function når(b, från) { const ut = new Map(), kö = [från], sedd = new Map([[från, null]]); while (kö.length) { const i = kö.shift(); for (let r = 0; r < 6; r++) { const g = GRANNE[i][r]; if (g < 0 || b[g] === null || g === från) continue; const h = GRANNE[g][r]; if (h < 0 || b[h] !== null || sedd.has(h)) continue; sedd.set(h, i); kö.push(h); } } for (const g of GRANNE[från]) if (g >= 0 && b[g] === null) ut.set(g, [från, g]); for (const h of sedd.keys()) if (h !== från) { const v = []; for (let k = h; k !== null; k = sedd.get(k)) v.unshift(k); if (!ut.has(h)) ut.set(h, v); } return ut; }
+  // Hemma när boet mitt emot är fullt. Kulor som aldrig lämnat boet räknas bort efter 40 drag, så att ingen kan spärra vägen
+  const hemma = (S, p) => { const M = BO[(p.bo + 3) % 6]; if (M.some(h => S.b[h] === null)) return false; const egna = M.filter(h => S.b[h] === p.seat).length; return egna === 10 || (egna >= 5 && p.gjort >= LÅS); };
+  function act(S, seat, a) { if (S.phase !== 'play' || seat !== S.turn || a?.do !== 'gå' || !B.hel(a.från, 0, 120) || S.b[a.från] !== seat) return false; const väg = når(S.b, a.från).get(a.till); if (!väg) return false; const p = B.P(S, seat); S.b[a.från] = null; S.b[a.till] = seat; S.drag++; p.gjort++; p.sist = [a.från, a.till]; if (hemma(S, p)) B.vinn(S, seat); else S.turn = B.nästa(S); return B.mark(S, { do: 'gå', seat, väg }); }
+  function think(S, seat) {
+    const p = B.P(S, seat), b = S.b.slice(), m = (p.bo + 3) % 6, T = TILL[m], M = BO[m], kulor = b.map((s, i) => s === seat ? i : -1).filter(i => i >= 0), sid = HÅL.map(h => Math.abs(avst(h, UDD[(m + 1) % 6]) - avst(h, UDD[(m + 5) % 6])));
+    const mål = L => { const F = M.filter(h => b[h] === null); let s = 0; for (const i of L) s += T[i] < 4 ? T[i] * .05 : 6 + sid[i] * .1 + (F.length ? Math.min(...F.map(f => avst(HÅL[i], HÅL[f]))) : T[i]) ** 1.2; return s; };
+    const drag = L => L.flatMap((i, k) => [...når(b, i).keys()].filter(h => T[h] <= T[i] + 1 && (T[i] > 3 || T[h] < 4)).map(h => [i, h, k])), nu = mål(kulor); let bäst = null;
+    const K = drag(kulor).map(([i, h, k]) => { b[i] = null; b[h] = seat; const L = kulor.slice(); L[k] = h; const v = nu - mål(L); b[h] = null; b[i] = seat; return { i, h, L, v: v + (p.sist && p.sist[0] === h && p.sist[1] === i ? -4 : 0) }; }).sort((a, c) => c.v - a.v);
+    for (const d of K.slice(0, 14)) { b[d.i] = null; b[d.h] = seat; const e = mål(d.L); let n = 0; for (const [i, h, k] of drag(d.L)) { b[i] = null; b[h] = seat; const L = d.L.slice(); L[k] = h; n = Math.max(n, e - mål(L)); b[h] = null; b[i] = seat; } b[d.h] = null; b[d.i] = seat; const v = d.v + .8 * n + Math.random() * (S.drag > 400 ? 6 : .8); if (!bäst || v > bäst.v) bäst = { ...d, v }; }
+    if (!bäst) { const alla = kulor.flatMap(i => [...når(b, i).keys()].map(h => [i, h])); if (!alla.length) return null; const [i, h] = alla[B.rnd(alla.length)]; bäst = { i, h }; } return { do: 'gå', från: bäst.i, till: bäst.h };
+  }
+  const view = (S, seat = null) => B.view(S, seat, { b: S.b }, p => ({ bo: p.bo ?? 0, hemma: S.b ? BO[((p.bo ?? 0) + 3) % 6].filter(h => S.b[h] === p.seat).length : 0 }));
+  const giltig = v => { if (!B.giltig(v) || !v.players.every(p => B.hel(p.bo, 0, 5) && B.hel(p.hemma, 0, 10))) return false; if (!v.started) return true; const T = v.players.map(p => p.seat), e = v.ev; return Array.isArray(v.b) && v.b.length === 121 && v.b.every(x => x === null || T.includes(x)) && (e === null || e.do === 'start' || (e.do === 'gå' && T.includes(e.seat) && B.lista(e.väg, 121, 0, 120) && e.väg.length > 1)); };
+  const HOPP = 260; return { ...B, start, act, think, view, giltig, når, HÅL, BO, GRANNE, HOPP, antal: n => !!PLATSER[n], time: e => e?.do === 'gå' ? HOPP * Math.min(e.väg.length - 1, 12) + 250 : 300, keep: ['först'] };
+})((typeof require === 'function' ? require('./grund.js') : Grund)(6, { b: null }));
+if (typeof module !== 'undefined') module.exports = Kina;

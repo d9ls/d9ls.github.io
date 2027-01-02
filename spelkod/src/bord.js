@@ -15,7 +15,7 @@ document.body.insertAdjacentHTML('afterbegin', `<canvas id="grain" aria-hidden="
 <pattern id="adring" width="3" height=".17" patternUnits="userSpaceOnUse"><path d="M0 .08C.7 .02 1.3 .14 2 .07S2.7 .05 3 .08" fill="none" stroke="#150b05" stroke-width=".025" opacity=".6"/></pattern>
 </defs></svg>`);
 // Varje spelare har både färg och form på huvudet, så att de går att skilja åt utan färgseende
-const head = s => [`<circle cy="-.56" r=".25"/>`, `<rect x="-.225" y="-.785" width=".45" height=".45" rx=".05"/>`, `<path d="M0-.9L.33-.56L0-.22L-.33-.56Z"/>`, `<path d="M-.16-.8H.16L.31-.56L.16-.32H-.16L-.31-.56Z"/>`, `<path d="M0-.95L.31-.36H-.31Z"/>`][s];
+const head = s => [`<circle cy="-.56" r=".25"/>`, `<rect x="-.225" y="-.785" width=".45" height=".45" rx=".05"/>`, `<path d="M0-.9L.33-.56L0-.22L-.33-.56Z"/>`, `<path d="M-.16-.8H.16L.31-.56L.16-.32H-.16L-.31-.56Z"/>`, `<path d="M0-.95L.31-.36H-.31Z"/>`, `<path d="M0-.2L.31-.79H-.31Z"/>`][s];
 const figure = (s, n = '') => {
   const body = `<path d="M-.35.1V.17C-.35.34.35.34.35.17V.1C.35-.03-.35-.03-.35.1Z"/><path d="M-.21.1C-.12-.04-.1-.16-.085-.33H.085C.1-.16.12-.04.21.1C.1.17-.1.17-.21.1Z"/><ellipse cy="-.32" rx=".17" ry=".06"/>${head(s)}`;
   return `<g fill="var(--s${s})" stroke="${INK}" stroke-width=".04" stroke-linejoin="round">${body}</g><g fill="url(#ljus)">${body}</g><path d="M-.3.2C-.15.28.15.28.3.2" fill="none" stroke="${INK}" stroke-width=".02" opacity=".6"/>${n ? `<text y="-.445" text-anchor="middle" font-size=".36" fill="${INK}" stroke="#fff3d6" stroke-opacity=".45" stroke-width=".05" paint-order="stroke">${n}</text>` : ''}`;

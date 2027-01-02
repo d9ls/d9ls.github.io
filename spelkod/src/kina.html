@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<!-- seo: ändra i seo/sidor.txt -->
+<title>Kinaschack online för 2, 3, 4 eller 6 spelare</title>
+<meta name="description" content="Kinaschack för 2, 3, 4 eller 6 spelare, på bara mobiler eller stor skärm. Spela mot varandra eller mot datorn. Gratis.">
+<link rel="canonical" href="https://aftn.se/kinaschack/">
+<meta property="og:title" content="Kinaschack online för 2, 3, 4 eller 6 spelare">
+<meta property="og:description" content="Kinaschack för 2, 3, 4 eller 6 spelare, på bara mobiler eller stor skärm. Spela mot varandra eller mot datorn. Gratis.">
+<meta property="og:url" content="https://aftn.se/kinaschack/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Akademin för tillämpad nyfikenhet">
+<meta property="og:locale" content="sv_SE">
+<meta property="og:image" content="https://aftn.se/delning/kinaschack.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script defer src="/matare.js"></script>
+<link rel="icon" href="/ikon.png" type="image/png">
+<link rel="apple-touch-icon" href="/ikon.png">
+<!-- /seo -->
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+/*BASE*/
+/*FIACSS*/
+/*GASCSS*/
+/*BRADCSS*/
+.plan,#mplan{--form:13.6/15.4}
+</style>
+</head>
+<body>
+<main id="val" class="mitt">
+  <p><a href="../sallskapsspel/">Alla sällskapsspel</a></p>
+  <div class="stapel"><h1>Kinaschack <span class="beta">Beta</span></h1><p>Hoppa med kulorna tvärs över stjärnan. Spelet är varken kinesiskt eller schack, men det är inte vårt fel.</p></div>
+/*VAL*/
+  <section class="stapel"><h2>Regler</h2>
+    <p>Flytta dina tio kulor till udden mitt emot. Den som först har alla på plats vinner.</p>
+    <p>När det är din tur går du ett steg till ett tomt hål, eller hoppar över en kula till det tomma hålet bakom. Du får hoppa flera gånger i rad och över vems kulor som helst. Inga kulor slås ut.</p>
+    <p>Ingen får spärra vägen genom att stå kvar hemma. När du har gjort 40 drag räcker det att udden är full och att minst fem av kulorna är dina.</p></section>
+  <p class="dov"><a href="../fia/guide/">Så spelar ni tillsammans</a>. Det fungerar likadant som i fia.<br>Krånglar anslutningen? <a href="../fia/test/">Testa dina enheter</a>.</p>
+</main>
+
+/*SKAL*/
+/*BRADHAND*/
+<script>/*LIBS*/</script>
+<script>
+/*NET*/
+/*GRUND*/
+/*KINA*/
+/*RUM*/
+/*BORD*/
+/*SKRIVBORD*/
+/*BRADSPEL*/
+const kula = s => `<ellipse cx=".08" cy=".13" rx=".4" ry=".36" fill="#080402" opacity=".5"/><circle r=".4" fill="var(--s${s})" stroke="${INK}" stroke-width=".05"/><g transform="translate(0 .3) scale(.54)" fill="${INK}" opacity=".62">${head(s)}</g><circle r=".4" fill="url(#ljus)"/><ellipse cx="-.14" cy="-.2" rx=".12" ry=".07" fill="#fff" opacity=".55" transform="rotate(-30 -.14 -.2)"/>`;
+class Stjärna {
+  constructor(box, inst) { this.box = box; this.inst = inst; }
+  // Varje spelare har sin egen udde närmast sig
+  duk(v) {
+    const bo = v.me ? v.players.find(p => p.seat === v.me.seat).bo : 3; let n = (3 - bo + 6) % 6; this.XY = Kina.HÅL.map(h => { let [x, y, z] = h; for (let i = 0; i < n; i++) [x, y, z] = [-y, -z, -x]; return [(x - y) / 2, z * .866]; });
+    const hörn = k => { const L = Kina.BO[k].map(i => this.XY[i]), c = L.reduce((s, p) => [s[0] + p[0] / 10, s[1] + p[1] / 10], [0, 0]), T = L.slice().sort((a, b) => Math.hypot(b[0] - c[0], b[1] - c[1]) - Math.hypot(a[0] - c[0], a[1] - c[1])).slice(0, 3); return T.map(p => [c[0] + (p[0] - c[0]) * 1.32, c[1] + (p[1] - c[1]) * 1.32].map(n => n.toFixed(2)).join(' ')).join('L'); };
+    const ägare = k => v.players.find(p => p.bo === k), sex = Array.from({ length: 6 }, (_, i) => { const a = Math.PI / 3 * i; return (Math.cos(a) * 4.62).toFixed(2) + ' ' + (Math.sin(a) * 4.62).toFixed(2); }).join('L');
+    this.box.innerHTML = `<svg viewBox="-6.8 -7.7 13.6 15.4" role="img" aria-label="Kinaschack, en stjärna med 121 hål"><rect x="-6.75" y="-7.65" width="13.5" height="15.3" rx=".25" fill="url(#ram)" stroke="${INK}" stroke-width=".06"/><rect x="-6.5" y="-7.4" width="13" height="14.8" rx=".12" fill="#2c1b10" stroke="#d09a50" stroke-width=".05"/><rect x="-6.5" y="-7.4" width="13" height="14.8" fill="url(#adring)"/>
+    ${[0, 1, 2, 3, 4, 5].map(k => { const p = ägare(k); return `<path d="M${hörn(k)}Z" fill="${p ? `var(--s${p.seat})` : '#6e5230'}" fill-opacity="${p ? .55 : .5}" stroke="#d09a50" stroke-width=".05" stroke-linejoin="round"/>`; }).join('')}<path d="M${sex}Z" fill="#8a6a3f" stroke="#d09a50" stroke-width=".05"/><path d="M${sex}Z" fill="url(#gravyr)" opacity=".5"/>
+    ${this.XY.map(([x, y]) => `<circle cx="${(x + .02).toFixed(2)}" cy="${(y + .03).toFixed(2)}" r=".33" fill="#c9a76c"/><circle cx="${x}" cy="${y.toFixed(2)}" r=".3" fill="#1c1008"/>`).join('')}<g class="m"></g><g class="k"></g></svg>`.replace(/(\.\d)00\b/g, '$1');
+    this.svg = this.box.firstChild; this.g = this.svg.querySelector('.k'); this.z = new Zoom(this.svg, { tap() {}, ...this.inst }); this.nyckel = bo + v.players.map(p => p.seat + ':' + p.bo).join();
+  }
+  hål(x, y) { let b = -1, d = .62; this.XY.forEach(([a, c], i) => { const q = Math.hypot(a - x, c - y); if (q < d) { d = q; b = i; } }); return b; }
+  ställ(v, val = null, aktiv = false) {
+    if (!this.svg?.isConnected || this.nyckel !== (v.me ? v.players.find(p => p.seat === v.me.seat).bo : 3) + v.players.map(p => p.seat + ':' + p.bo).join()) this.duk(v);
+    const t = (i, h) => `<g transform="translate(${this.XY[i][0]} ${this.XY[i][1].toFixed(3)})">${h}</g>`, ring = (c, w) => `<circle r=".47" fill="none" stroke="${c}" stroke-width="${w}"/>`; this.g.innerHTML = v.b.map((s, i) => s === null ? '' : t(i, kula(s))).join('');
+    let m = ''; const e = v.ev; if (e?.do === 'gå' && val === null) m += `<path d="M${e.väg.map(i => this.XY[i].map(n => n.toFixed(2)).join(' ')).join('L')}" fill="none" stroke="#fff0c0" stroke-width=".1" stroke-dasharray=".16 .14" stroke-linejoin="round" opacity=".75"/>` + t(e.väg[0], ring('#fff0c0', .06));
+    if (val !== null) { m += t(val, `<circle r=".52" fill="#ffe3a6"/>`); for (const h of Kina.når(v.b, val).keys()) m += t(h, `<circle r=".38" fill="#ffcf7a" fill-opacity=".8" stroke="#fff0c0" stroke-width=".07"/>`); }
+    this.svg.querySelector('.m').innerHTML = m;
+  }
+  async spela(v) { const e = v.ev, W = e.väg; if (!this.svg?.isConnected) return; const b = v.b.slice(); b[W[W.length - 1]] = null; b[W[0]] = null; this.ställ({ ...v, b, ev: null }); const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.innerHTML = kula(e.seat); this.g.append(g); const ms = Kina.HOPP * Math.min(1, 12 / (W.length - 1)); for (let i = 1; i < W.length; i++) { const [a, c] = this.XY[W[i - 1]], [x, y] = this.XY[W[i]], h = Math.hypot(x - a, y - c) > 1.5 ? 2.4 : .6; await tween(ms, t => g.setAttribute('transform', `translate(${a + (x - a) * t} ${c + (y - c) * t - h * t * (1 - t)}) scale(${1 + h * .25 * t * (1 - t)})`)); Snd.step(i); } }
+  fokus(v, val) { const i = val ?? v.ev?.väg?.at(-1); return i === undefined || i === null ? [0, 3] : this.XY[i]; }
+}
+Bradspel({
+  id: 'kina', G: Kina, bots: ['Ada', 'Linné', 'Polhem', 'Celsius', 'Nobel', 'Scheele'], Bräde: Stjärna,
+  drag: (v, e) => { const [a, b] = e.väg.slice(-2), hopp = !Kina.GRANNE[a].includes(b); return hopp ? (e.väg.length > 2 ? `hoppade ${e.väg.length - 1} gånger` : 'hoppade') : 'gick ett steg'; },
+  tryck: (v, val, x, y, B) => { const i = B.hål(x, y); if (i < 0) return { val: null }; if (v.b[i] === v.me.seat) return { val: val === i ? null : i }; if (val !== null && Kina.når(v.b, val).has(i)) return { go: { do: 'gå', från: val, till: i } }; return { val: null }; },
+  tips: (v, val) => val === null ? 'Tryck på en av dina kulor.' : Kina.når(v.b, val).size ? 'Tryck på ett ljust hål.' : 'Den kulan kan inte flytta. Välj en annan.',
+  läge: p => `${p.hemma} av 10 framme`, vann: v => `fick alla sina kulor över stjärnan på ${Math.ceil(v.drag / v.players.length)} drag`,
+  lobby: S => { const n = S.players.length; if (n === 5) { $('starta').disabled = true; $('starthint').textContent = 'Kinaschack går inte att spela på fem. Lägg till en eller ta bort en.'; } },
+});
+</script>
+</body>
+</html>

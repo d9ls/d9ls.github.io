@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<!-- seo: ändra i seo/sidor.txt -->
+<title>Luffarschack: fem i rad eller tre i rad på mobilen</title>
+<meta name="description" content="Luffarschack på rutat papper för två. Fem i rad eller tre i rad, mot en vän eller mot datorn. Gratis, utan konto eller app.">
+<link rel="canonical" href="https://aftn.se/luffarschack/">
+<meta property="og:title" content="Luffarschack: fem i rad eller tre i rad på mobilen">
+<meta property="og:description" content="Luffarschack på rutat papper för två. Fem i rad eller tre i rad, mot en vän eller mot datorn. Gratis, utan konto eller app.">
+<meta property="og:url" content="https://aftn.se/luffarschack/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Akademin för tillämpad nyfikenhet">
+<meta property="og:locale" content="sv_SE">
+<meta property="og:image" content="https://aftn.se/delning/luffarschack.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script defer src="/matare.js"></script>
+<link rel="icon" href="/ikon.png" type="image/png">
+<link rel="apple-touch-icon" href="/ikon.png">
+<!-- /seo -->
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+/*BASE*/
+/*FIACSS*/
+/*GASCSS*/
+/*BRADCSS*/
+</style>
+</head>
+<body>
+<main id="val" class="mitt">
+  <p><a href="../sallskapsspel/">Alla sällskapsspel</a></p>
+  <div class="stapel"><h1>Luffarschack <span class="beta">Beta</span></h1><p>Kryss mot ringar på rutat papper. Först till fem i rad vinner.</p></div>
+/*VAL*/
+  <section class="stapel"><h2>Regler</h2>
+    <p>Ni sätter ut ett tecken var, turvis. Den som först får fem egna i rad vinner, vågrätt, lodrätt eller snett. Fler än fem räknas också.</p>
+    <p>Vill ni ha det snabbare kan ni välja tre i rad på nio rutor innan ni startar.</p></section>
+  <p class="dov"><a href="../fia/guide/">Så spelar ni tillsammans</a>. Det fungerar likadant som i fia.<br>Krånglar anslutningen? <a href="../fia/test/">Testa dina enheter</a>.</p>
+</main>
+
+/*SKAL*/
+/*BRADHAND*/
+<script>/*LIBS*/</script>
+<script>
+/*NET*/
+/*GRUND*/
+/*LUFFAR*/
+/*RUM*/
+/*BORD*/
+/*SKRIVBORD*/
+/*BRADSPEL*/
+const BLÄCK = ['#a33320', '#8a6010', '#25634b', '#2f5590', '#71448a', '#3d3d3d'];
+// Tecknen ritas lite olika varje gång, som för hand
+const tecken = (i, nr, seat) => { const r = k => ((i * 37 + k * 53) % 17 - 8) / 130, c = BLÄCK[seat]; return `<g fill="none" stroke="${c}" stroke-width=".115" stroke-linecap="round">${nr ? `<path pathLength="1" d="M${.12 + r(1)}-.31C${-.28 + r(2)}-.38-.37-.1-.33 ${.08 + r(3)}-.28.38.2.42.31 ${.1 + r(4)}.38-.16.2-.36${-.02 + r(5)}-.34"/>` : `<path pathLength="1" d="M${-.3 + r(1)} ${-.31 + r(2)}Q${r(5)} ${r(6)} ${.31 + r(3)} ${.3 + r(4)}"/><path pathLength="1" d="M${.3 + r(5)} ${-.3 + r(6)}Q${r(1)} ${r(2)} ${-.3 + r(7)} ${.32 + r(8)}"/>`}</g>`; };
+class Papper {
+  constructor(box, inst) { this.box = box; this.inst = inst; this.n = 0; }
+  duk(n) {
+    this.n = n; const m = n * .045, L = []; for (let i = 0; i <= n; i++) L.push(`M${i} 0V${n}M0 ${i}H${n}`);
+    this.box.innerHTML = `<svg viewBox="${-m} ${-m} ${n + 2 * m} ${n + 2 * m}" role="img" aria-label="Rutat papper, ${n} gånger ${n} rutor"><rect x="${-m}" y="${-m}" width="${n + 2 * m}" height="${n + 2 * m}" fill="#e7d8b2"/><path d="${L.join('')}" stroke="#6f8791" stroke-width="${n > 3 ? .035 : .014}" opacity=".75"/><g class="sist"></g><g class="t"></g><g class="v"></g></svg>`;
+    this.svg = this.box.firstChild; this.z = new Zoom(this.svg, { tap() {}, zoom: n > 3, ...this.inst });
+  }
+  xy(i) { return [i % this.n + .5, (i / this.n | 0) + .5]; }
+  ställ(v, val = null) {
+    if (this.n !== v.n) this.duk(v.n); const nr = s => v.players.findIndex(p => p.seat === s), g = (i, s, x = '') => { const [a, b] = this.xy(i); return `<g transform="translate(${a} ${b})" ${x}>${tecken(i, nr(s), s)}</g>`; };
+    this.svg.querySelector('.t').innerHTML = v.b.map((s, i) => s === null ? '' : g(i, s)).join('') + (val === null ? '' : `<rect x="${val % v.n + .04}" y="${(val / v.n | 0) + .04}" width=".92" height=".92" fill="#f3c873" opacity=".55"/>` + g(val, v.me.seat, 'opacity=".75"'));
+    const e = v.ev; this.svg.querySelector('.sist').innerHTML = e?.do === 'sätt' ? `<rect x="${e.i % v.n}" y="${e.i / v.n | 0}" width="1" height="1" fill="#c8944a" opacity=".38"/>` : ''; this.streck(e?.rad || []);
+  }
+  streck(R, ms = 0) { const h = this.svg.querySelector('.v'); if (!R.length) { h.innerHTML = ''; return; } const [a, b] = this.xy(R[0]), [c, d] = this.xy(R[R.length - 1]), l = Math.hypot(c - a, d - b), u = (c - a) / l * .4, w = (d - b) / l * .4; h.innerHTML = `<path pathLength="1" stroke-dasharray="1" d="M${a - u} ${b - w}L${c + u} ${d + w}" stroke="#21160d" stroke-width=".14" stroke-linecap="round" opacity=".8"/>`; if (ms) return tween(ms, t => h.firstChild.setAttribute('stroke-dashoffset', 1 - t)); }
+  async spela(v) { const e = v.ev; if (this.n !== v.n) return this.ställ(v); this.ställ({ ...v, ev: { ...e, rad: [] } }); const P = this.svg.querySelectorAll('.t>g'), nr = v.b.slice(0, e.i).filter(s => s !== null).length, S = [...P[nr].querySelectorAll('path')]; S.forEach(p => { p.setAttribute('stroke-dasharray', 1); p.setAttribute('stroke-dashoffset', 1); }); for (const p of S) { Snd.card(); await tween(320 / S.length, t => p.setAttribute('stroke-dashoffset', 1 - t)); } if (e.rad.length) { Snd.goal(); await this.streck(e.rad, 500); } }
+  fokus(v, val) { return val !== null ? this.xy(val) : v.ev?.i !== undefined ? this.xy(v.ev.i) : [this.n / 2, this.n / 2]; }
+}
+Bradspel({
+  id: 'luffar', G: Luffar, bots: ['Ada', 'Linné'], Bräde: Papper, zoom: true,
+  drag: (v, e) => `satte ut ${v.players.findIndex(p => p.seat === e.seat) ? 'en ring' : 'ett kryss'}`,
+  tryck: (v, val, x, y) => { const a = Math.floor(x), b = Math.floor(y), i = b * v.n + a; if (a < 0 || b < 0 || a >= v.n || b >= v.n || v.b[i] !== null) return { val: null }; return val === i ? { go: { do: 'sätt', i } } : { val: i }; },
+  knapp: (v, val) => ({ text: !v.me.mine ? 'Vänta' : val === null ? 'Välj en ruta' : 'Sätt ut', go: val === null ? null : { do: 'sätt', i: val } }),
+  tips: (v, val) => val === null ? `Du har ${v.players.findIndex(p => p.seat === v.me.seat) ? 'ringar' : 'kryss'}. Tryck på en ruta.` : 'Tryck på rutan igen, eller på knappen.',
+  läge: (p, v) => (v.players.indexOf(p) < 0 ? '' : v.players.indexOf(p) ? 'ringar' : 'kryss') + (p.vinster ? ', ' + gånger(p.vinster, 'vinst', 'vinster') : ''),
+  vann: v => `fick ${v.liten ? 'tre' : 'fem'} i rad efter ${v.drag} drag`,
+  lobby: S => regelval(S, 'liten', 'Papper', [['Fem i rad', 'Stort papper med 15 gånger 15 rutor.'], ['Tre i rad', 'Nio rutor. Går fort och slutar ofta lika.']]),
+});
+</script>
+</body>
+</html>

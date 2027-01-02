@@ -41,7 +41,7 @@ main{width:min(100%,66rem);margin-inline:auto;padding:max(1.2rem,env(safe-area-i
 <body>
 <main>
 <p><a href="../#spel">Tillbaka till skrivbordet</a></p>
-<div class="stapel"><h1>Sällskapsspel <span class="beta">Beta</span></h1><p>En skärm är bordet och mobilerna är era händer. Öppna spelet på en iPad eller dator, så skannar de andra in sig med mobilen. Inget konto, ingen app.</p></div>
+<div class="stapel"><h1>Sällskapsspel <span class="beta">Beta</span></h1><p>En skärm är bordet och mobilerna är era händer. Öppna spelet på en iPad eller dator, så skannar de andra in sig med mobilen. Flera av spelen går att spela på bara mobiler. Inget konto, ingen app.</p></div>
 <ul class="askar">
 <li><a class="ask" href="../fia/"><div class="blad"><div class="bild" id="b-fia" aria-hidden="true"></div><h2>Fia</h2><p>Knuffas som förr, eller smyg in hemliga kort och fällor.</p><small>2 till 4 spelare</small></div></a></li>
 <li><a class="ask" href="../plump/"><div class="blad"><div class="bild" id="b-plump" aria-hidden="true"></div><h2>Plump</h2><p>Gissa hur många stick du tar. Missar du blir det bläck i protokollet.</p><small>2 till 5 spelare</small></div></a></li>
@@ -51,6 +51,10 @@ main{width:min(100%,66rem);margin-inline:auto;padding:max(1.2rem,env(safe-area-i
 <li><a class="ask" href="../poker/"><div class="blad"><div class="bild" id="b-poker" aria-hidden="true"></div><h2>Poker</h2><p>Texas Hold'em eller femkortspoker med byte. Bara låtsasmarker, sist kvar vinner.</p><small>2 till 5 spelare</small></div></a></li>
 <li><a class="ask" href="../skitgubbe/"><div class="blad"><div class="bild" id="b-gubbe" aria-hidden="true"></div><h2>Skitgubbe</h2><p>Samla bra kort i dueller och bli sedan av med dem. Den som sitter kvar är skitgubbe.</p><small>2 till 4 spelare, bäst för 3</small></div></a></li>
 <li><a class="ask" href="../gasspelet/"><div class="blad"><div class="bild" id="b-gas" aria-hidden="true"></div><h2>Gåsspelet</h2><p>Kapplöpning in i spiralen. Gässen hjälper, döden gör det inte. Går att spela på bara mobiler.</p><small>2 till 5 spelare</small></div></a></li>
+<li><a class="ask" href="../vandatta/"><div class="blad"><div class="bild" id="b-atta" aria-hidden="true"></div><h2>Vändåtta</h2><p>Följ färg eller valör, och byt färg med en åtta. Först av med korten vinner. Går att spela på bara mobiler.</p><small>2 till 5 spelare</small></div></a></li>
+<li><a class="ask" href="../kinaschack/"><div class="blad"><div class="bild" id="b-kina" aria-hidden="true"></div><h2>Kinaschack</h2><p>Hoppa med kulorna tvärs över stjärnan. Långa kedjor av hopp är halva nöjet. Går att spela på bara mobiler.</p><small>2, 3, 4 eller 6 spelare</small></div></a></li>
+<li><a class="ask" href="../luffarschack/"><div class="blad"><div class="bild" id="b-luffar" aria-hidden="true"></div><h2>Luffarschack</h2><p>Kryss mot ringar på rutat papper. Fem i rad, eller tre i rad om det är bråttom. Går att spela på bara mobiler.</p><small>2 spelare</small></div></a></li>
+<li><a class="ask" href="../fyra-i-rad/"><div class="blad"><div class="bild" id="b-fyra" aria-hidden="true"></div><h2>Fyra i rad</h2><p>Släpp brickorna uppifrån och bygg en rad innan den andra hinner stoppa dig. Går att spela på bara mobiler.</p><small>2 spelare</small></div></a></li>
 </ul>
 <p class="dov">Är ni för få går det att fylla på med datorspelare. Läs mer om <a href="../fia/guide/">hur ni spelar tillsammans</a>, eller <a href="../fia/test/">testa era enheter</a> om anslutningen krånglar.</p>
 </main>
@@ -66,6 +70,11 @@ main{width:min(100%,66rem);margin-inline:auto;padding:max(1.2rem,env(safe-area-i
 /*GAS*/
 /*SPIRAL*/
 $('b-gas').innerHTML = `<svg viewBox="-3.4 -1.1 6.8 2.2" style="width:min(100%,19rem)">${[-2.1, 0, 2.1].map((x, i) => `<g transform="translate(${x} ${i % 2 ? -.06 : .06})">${Spiral.gås}</g>`).join('')}</svg>`;
+$('b-atta').append(Kort.make(32), Kort.make(6), Kort.make(19));
+const rut = (w, h) => Array.from({ length: w + 1 }, (_, i) => `M${i} 0V${h}`).join('') + Array.from({ length: h + 1 }, (_, i) => `M0 ${i}H${w}`).join('');
+$('b-kina').innerHTML = `<svg viewBox="-3.1 -2.700 6.2 5.400" style="height:100%">${[[0, 1.5, '#8f5a2c'], [180, 1.5, '#8f5a2c']].map(([a]) => `<path d="M0-2.600L2.250 1.300H-2.250Z" transform="rotate(${a})" fill="#5f3a1c" stroke="#21160d" stroke-width=".08" stroke-linejoin="round"/>`).join('')}${[[0, -1.9, 0], [-1.55, -.85, 2], [1.55, -.85, 1], [-1.55, .85, 4], [1.55, .85, 3], [0, 1.9, 5], [0, 0, null], [-.75, -.4, null], [.75, -.4, null], [-.75, .4, null], [.75, .4, null]].map(([x, y, s]) => s === null ? `<circle cx="${x}" cy="${y}" r=".2" fill="#1c1008"/>` : `<g transform="translate(${x} ${y})"><circle r=".36" fill="var(--s${s})" stroke="#21160d" stroke-width=".06"/><circle r=".36" fill="url(#ljus)"/></g>`).join('')}</svg>`;
+$('b-luffar').innerHTML = `<svg viewBox="-.1 -.1 5.2 3.2" style="height:88%"><path d="${rut(5, 3)}" stroke="#5f7680" stroke-width=".035" fill="none"/><g fill="none" stroke-width=".13" stroke-linecap="round"><g stroke="#a33320">${[[1, 0], [2, 1], [3, 2], [0, 2]].map(([x, y]) => `<path d="M${x + .2} ${y + .2}l.6.6M${x + .8} ${y + .2}l-.6.6"/>`).join('')}</g><g stroke="#25634b">${[[2, 0], [3, 1], [1, 2]].map(([x, y]) => `<circle cx="${x + .5}" cy="${y + .5}" r=".32"/>`).join('')}</g></g></svg>`;
+$('b-fyra').innerHTML = `<svg viewBox="-.1 -.1 5.2 3.2" style="height:88%"><rect width="5" height="3" rx=".1" fill="#6b3a20" stroke="#21160d" stroke-width=".06"/>${Array.from({ length: 15 }, (_, i) => { const s = { 10: 0, 11: 2, 12: 2, 13: 0, 6: 0, 7: 2, 8: 0, 14: 2, 2: 0 }[i]; return `<circle cx="${i % 5 + .5}" cy="${(i / 5 | 0) + .5}" r=".38" fill="${s === undefined ? '#150c06' : `var(--s${s})`}" stroke="#d09a50" stroke-width=".05"/>`; }).join('')}</svg>`;
 $('b-fia').innerHTML = [0, 1, 2, 3].map(s => badge(s)).join('');
 $('b-plump').append(...[12, 24, 36].map(c => Kort.make(c))); $('b-plump').insertAdjacentHTML('beforeend', plumpen(8));
 for (const n of [6, 5, 6]) { const d = el('div', { className: 'tarning' }); $('b-yatzy').append(d); new Die(d).set(n); }

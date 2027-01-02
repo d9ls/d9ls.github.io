@@ -26,3 +26,7 @@ En skärm är bordet, mobilerna är händerna. Allt körs i webbläsaren, direkt
 ## Spela på bara mobiler
 
 En mobil kan vara både bord och spelare. Lägg en knapp med id `nyttmed` på startsidan, visa hela spelet i `hand`, och ge `Rum` funktionen `panel(v, api)` för knapparna som annars finns på stora skärmen. Gåsspelet är förebilden. `giltig(v)` där visar också hur en mobil kontrollerar allt som kommer från värden.
+
+## Brädspel med samma skal
+
+`grund.js` har platser, turer, vyer och kontrollen av det som kommer från värden. `bradspel.js` har stora skärmen, mobilen och zoomen för spel där alla ser samma bräde: luffarschack, fyra i rad och kinaschack. Ett nytt spel behöver regler (`start`, `act`, `think`, `view`, `giltig`, `time`) och en klass som ritar brädet. Vändåtta använder grunden men har egen hand. `test/nya.js` spelar tusentals partier mellan datorspelare.

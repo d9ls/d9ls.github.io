@@ -2,7 +2,7 @@
 #mplan{aspect-ratio:22/22.4;width:calc(100% + 1rem);margin-inline:-.5rem;justify-self:center}
 .kast2{display:flex;align-items:center}
 .sida .kast2 .tarning{--t:clamp(4rem,8vw,7rem)}
-.hand{gap:.6rem}
+.hand{gap:.6rem;overflow-x:clip}
 .mrad{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.6rem;min-height:5.2rem}
 .mrad .tarning{--t:4.4rem}.mrad .tarning+.tarning{margin-left:-.7rem}
 .mrad h1{font-size:1.75rem}.mrad p{font-size:1.1rem;min-height:2.7em;line-height:1.2}
