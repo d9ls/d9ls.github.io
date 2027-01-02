@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<!-- seo: ändra i seo/sidor.txt -->
+<title>Gåsspelet: brädspelet på bara mobiler eller stor skärm</title>
+<meta name="description" content="Det gamla Gåsspelet för 2 till 5 spelare. Spela på bara mobiler eller med en stor skärm. Gratis, utan konto eller app.">
+<link rel="canonical" href="https://aftn.se/gasspelet/">
+<meta property="og:title" content="Gåsspelet: brädspelet på bara mobiler eller stor skärm">
+<meta property="og:description" content="Det gamla Gåsspelet för 2 till 5 spelare. Spela på bara mobiler eller med en stor skärm. Gratis, utan konto eller app.">
+<meta property="og:url" content="https://aftn.se/gasspelet/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Akademin för tillämpad nyfikenhet">
+<meta property="og:locale" content="sv_SE">
+<meta property="og:image" content="https://aftn.se/delning/gasspelet.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script defer src="/matare.js"></script>
+<link rel="icon" href="/ikon.png" type="image/png">
+<link rel="apple-touch-icon" href="/ikon.png">
+<!-- /seo -->
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+/*BASE*/
+/*FIACSS*/
+/*GASCSS*/
+</style>
+</head>
+<body>
+<main id="val" class="mitt">
+  <p><a href="../sallskapsspel/">Alla sällskapsspel</a></p>
+  <div class="stapel"><h1>Gåsspelet <span class="beta">Beta</span></h1><p>Ett kapplöp in i spiralen, spelat sedan 1500-talet. Gässen hjälper dig framåt. Brunnen, fängelset och döden gör det inte.</p></div>
+  <p id="fil" class="varning" hidden>Sidan är öppnad som fil eller förhandsvisning. Du kan titta på datorspelare, men mobilerna kan ansluta först när du öppnar den från aftn.se.</p>
+  <div class="stapel"><button id="nyttmed" class="stor">Spela på bara mobiler</button><button id="nytt">Visa brädet på en stor skärm</button><button id="fortsatt" hidden>Fortsätt senaste partiet</button></div>
+  <form id="anslut" class="stapel"><div><label for="kod">Rumskod från den som startade</label><input id="kod" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="5"></div><button>Gå med som spelare</button></form>
+  <section class="stapel"><h2>Regler</h2>
+    <p>Slå två tärningar och gå lika många steg. Först till ruta 63 vinner, men du måste hamna exakt där. Slår du för mycket studsar du tillbaka.</p>
+    <p>Hamnar du på en gås går du samma antal steg en gång till. Hamnar du hos någon annan byter ni plats.</p>
+    <p>Bron på 6 leder till 12. På värdshuset, 19, vilar du ett varv. I brunnen på 31 och fängelset på 52 sitter du fast tills någon annan hamnar där. Labyrinten på 42 skickar dig till 39 och döden på 58 till start.</p>
+    <p>Slår du nio från start går du direkt till 26 eller 53. Annars hade gässen burit dig ända in i mål.</p></section>
+  <p class="dov"><a href="../fia/guide/">Så spelar ni tillsammans</a>. Det fungerar likadant som i fia.<br>Krånglar anslutningen? <a href="../fia/test/">Testa dina enheter</a>.</p>
+</main>
+
+<main id="lobby" class="lobby" hidden>
+  <section class="stapel"><div class="qr" id="qr"></div><div class="kod" id="lkod"></div><p id="lstatus" role="status" class="dov"></p></section>
+  <section class="stapel" style="gap:1.3rem">
+    <h1>Skanna och gå med</h1>
+    <ul class="platser" id="platser"></ul>
+    <fieldset><legend>Brunnen och fängelset</legend><div class="valj" id="regler"><button data-h="0">Högst tre varv</button><button data-h="1">Som förr</button></div><p id="regeltext" class="dov" style="margin-top:.5rem"></p></fieldset>
+    <div class="rad"><button id="starta" class="stor">Starta partiet</button><span id="starthint" class="dov"></span></div>
+  </section>
+</main>
+
+<main id="bord" class="bord" hidden>
+  <div class="plan" id="plan"></div>
+  <section class="sida">
+    <div class="tur"><div class="skugga" style="flex:1;min-width:0"><div class="namnlapp blad"><span id="turfigur"></span><div><h1 id="turnamn"></h1><p id="turtext"></p></div></div></div></div>
+    <div class="kast2" id="btarn"></div>
+    <ul class="stallning" id="stallning"></ul>
+    <div id="borta" class="rad" hidden></div>
+    <div class="rad" id="slut" hidden><button id="igen" class="stor">Spela igen</button></div>
+    <div class="fot"><span>Rum <b id="bkod"></b></span><button id="ljud"></button><button id="avsluta">Avsluta partiet</button></div>
+  </section>
+</main>
+
+<main id="namnval" class="mitt" hidden>
+  <div><h1>Vad heter du?</h1><p>Namnet visas för de andra.</p></div>
+  <form id="namnform" class="stapel"><div><label for="namn">Namn</label><input id="namn" type="text" maxlength="14" autocomplete="given-name" required></div><button class="stor">Gå med</button></form>
+</main>
+
+<main id="hand" class="hand" hidden>
+  <div class="jag" id="jag"></div>
+  <p id="mfel" class="varning" role="status" hidden></p>
+  <div id="spel" class="stapel" style="gap:.5rem">
+    <div id="mplan"></div>
+    <div class="mrad"><div class="nu-ruta"><h1 id="mrubrik"></h1><p id="mtext" aria-live="polite"></p></div><div class="kast2" id="mtarn"></div></div>
+    <div id="mslut"></div>
+    <button id="kasta" class="stor">Kasta tärningarna</button>
+    <ul class="stallning" id="mstall"></ul>
+  </div>
+</main>
+<script>/*LIBS*/</script>
+<script>
+/*NET*/
+/*GAS*/
+/*RUM*/
+/*BORD*/
+/*SPIRAL*/
+/*SKRIVBORD*/
+const G = Gas, namnet = v => s => v.players.find(p => p.seat === s).name;
+const läge = p => p.pos === 63 ? 'i mål' : p.fast ? (p.pos === 31 ? 'i brunnen' : 'i fängelset') : p.vila ? 'på värdshuset' : p.pos ? 'ruta ' + p.pos : 'start';
+const ordning = v => v.players.slice().sort((a, b) => b.pos - a.pos).map(p => el('li', { className: p.seat === v.turn ? 'nu' : '', innerHTML: badge(p.seat) }, el('b', { textContent: p.name }), el('small', { textContent: !p.bot && !p.online && !p.auto ? 'borta' : läge(p) })));
+const hoppat = v => { const S = [...new Set((v.ev?.hopp || []).filter(h => !h.fri && h.seat !== v.turn).map(h => h.seat))], F = (v.ev?.hopp || []).find(h => h.fri && h.seat === v.turn); return (F ? namnet(v)(F.seat) + ' tar sig loss själv. ' : '') + (S.length ? S.map(namnet(v)).join(' och ') + (S.length > 1 ? ' står över.' : ' står över.') : ''); };
+const diplom = v => { const W = v.players.find(p => p.seat === v.winner); return el('div', { className: 'diplom blad', innerHTML: badge(W.seat) }, el('p', { textContent: 'Akademin för tillämpad nyfikenhet intygar att' }), el('h2', { textContent: W.name }), el('p', { textContent: `kom först i mål efter ${v.kast} kast, helt utan egen förtjänst` }), el('em', { textContent: 'Godkänd utan tvekan' })); };
+const tarningar = box => { box.replaceChildren(el('div', { className: 'tarning' }), el('div', { className: 'tarning' })); return [...box.children].map(e => new Die(e)); };
+// Spelar upp ett kast på ett bräde
+async function spelaUpp(B, D, v, säg) { const ev = v.ev; ev.d.forEach((n, i) => setTimeout(() => D[i].set(n, true), i * 60)); Snd.dice(); säg(''); await sleep(1100); säg(`${ev.d[0]} och ${ev.d[1]} blir ${ev.d[0] + ev.d[1]}.`); await B.gå(ev, säg, namnet(v)); }
+
+/* ---------- Stora skärmen ---------- */
+let visad = -1, B = null, D = null;
+function panel(v, api) {
+  const X = v.players.filter(p => !p.bot && !p.online && !p.auto), W = v.phase === 'over'; $('slut').hidden = !W; $('borta').hidden = !X.length || W;
+  $('borta').replaceChildren(...X.map(p => el('button', { textContent: `${p.name} är borta: låt datorn spela`, onclick: () => api.takeover(p.seat) })));
+}
+async function scen(v, fort, api) {
+  const ev = v.ev, kall = !B || !$('plan').firstChild, ny = ev?.do === 'kast' && ev.seq === v.seq && visad === v.seq - 1 && !fort && !kall; visad = v.seq;
+  if (kall) { document.body.classList.add('spelar'); B = new Spiral.Bräde($('plan')); D = tarningar($('btarn')); } if (v.phase !== 'over') $('plan').querySelector('.diplom')?.remove();
+  const vem = (s, t) => { $('turfigur').innerHTML = badge(s); $('turnamn').textContent = namnet(v)(s); $('turtext').textContent = t; };
+  if (ny) { vem(ev.seat, 'kastar'); await spelaUpp(B, D, v, t => { if (t) $('turtext').textContent = t; }); } else if (ev?.d) ev.d.forEach((n, i) => D[i].set(n));
+  if (!api.S.started) return; B.ställ(v); $('stallning').replaceChildren(...ordning(v)); panel(v, api);
+  if (v.phase === 'over') { vem(v.winner, 'är framme!'); if (!$('plan').querySelector('.diplom')) { $('plan').append(diplom(v)); if (ny) { Snd.win(); Skrivbord.turn(8); } } } else vem(v.turn, hoppat(v) || 'kastar tärningarna');
+}
+
+/* ---------- Mobilen ---------- */
+function hand({ code, go }) {
+  let v = null, uppe = true, skickat = false, rör = false, text = '', vinst = -1, vem = 0; const B = new Spiral.Bräde($('mplan')), D = tarningar($('mtarn'));
+  const ko = kö(async (n, fort) => {
+    const ev = n.ev, ny = v?.started && n.started && ev?.do === 'kast' && ev.seq === n.seq && v.seq === n.seq - 1 && !fort, var_min = v?.me.mine;
+    if (ny) { rör = true; v = { ...n, players: v.players.filter(p => n.players.some(q => q.seat === p.seat)).map(p => ({ ...p, name: namnet(n)(p.seat) })) }; vem = ev.seat; text = ''; rita(); if (ev.seat === n.me.seat) navigator.vibrate?.([20, 40, 20, 60, 15]); await spelaUpp(B, D, n, t => { text = t; $('mtext').textContent = t; }); rör = false; } else if (n.started && ev?.d) ev.d.forEach((x, i) => D[i].set(x));
+    if (!v || v.seq !== n.seq || ny) skickat = false; v = n; B.ställ(n); rita(); if (n.me.mine && (!var_min || ny)) navigator.vibrate?.(40); if (n.phase === 'over' && ny && n.winner === n.me.seat) Snd.win();
+  });
+  function rita() {
+    if (!v) return; const me = v.players.find(p => p.seat === v.me.seat), över = v.phase === 'over' && !rör, min = v.me.mine && !rör;
+    $('jag').innerHTML = badge(me.seat); $('jag').append(el('span', { textContent: me.name }), el('small', { textContent: v.started ? (rör ? '' : läge(me)) : 'Rum ' + code }));
+    let r, t = ''; if (!v.started) { r = 'Du är med!'; t = 'Vänta på att partiet startas.'; } else if (rör) { r = vem === me.seat ? 'Du kastar' : namnet(v)(vem) + ' kastar'; t = text; } else if (över) { r = v.winner === me.seat ? 'Du vann!' : namnet(v)(v.winner) + ' vann'; t = code ? 'Nästa parti startas av den som öppnade rummet.' : ''; } else { r = min ? 'Din tur' : namnet(v)(v.turn) + ' ska kasta'; t = hoppat(v); }
+    $('mrubrik').textContent = r; $('mtext').textContent = t; $('mplan').hidden = $('mtarn').hidden = !v.started; $('kasta').hidden = !v.started || över; $('kasta').disabled = !min || !uppe || skickat; $('kasta').textContent = min ? 'Kasta tärningarna' : rör ? 'Vänta' : 'Väntar på ' + (v.turn === null ? '' : namnet(v)(v.turn));
+    if (!rör) $('mstall').replaceChildren(...(v.started ? ordning(v) : [])); if (!över) { $('mslut').replaceChildren(); vinst = -1; } else if (vinst !== v.seq) { vinst = v.seq; $('mslut').replaceChildren(diplom(v)); }
+  }
+  $('kasta').onclick = () => { if (v && !skickat && !rör) { skickat = go({ do: 'kast', n: v.kast }); rita(); } };
+  return { view: n => { if (G.giltig(n)) ko.push(n); }, up: b => { uppe = b; if (b) skickat = false; rita(); } };
+}
+
+function inst(S) {
+  document.body.classList.toggle('spelar', false);
+  for (const b of $('regler').children) { b.setAttribute('aria-pressed', !!+b.dataset.h === S.gammal); b.onclick = () => { S.gammal = b.dataset.h === '1'; inst(S); }; }
+  $('regeltext').textContent = S.gammal ? 'Du sitter fast tills någon annan hamnar där. Sitter alla fast släpps den som väntat längst.' : 'Kommer ingen till undsättning tar du dig loss själv efter tre varv.';
+}
+Rum({
+  id: 'gas', G, bots: ['Ada', 'Linné', 'Polhem', 'Celsius', 'Nobel'], scen, hand, panel, lobby: inst,
+  slut: () => { visad = -1; $('plan').replaceChildren(); B = null; },
+  auto(S) { const p = S.players.find(p => p.seat === S.turn); return p && (p.bot || p.auto) && { ms: 500, run: () => G.act(S, p.seat, G.think(S)) }; },
+});
+</script>
+</body>
+</html>

@@ -27,6 +27,7 @@
 /sanka-skepp/ | Sänka skepp på stor skärm, flottan i mobilen | Sänka skepp på stor skärm, med flottan gömd i mobilen. En mot en eller två lag. Gratis, utan konto.
 /poker/ | Poker på stor skärm: Texas Hold'em och femkortspoker | Poker på stor skärm, med korten i mobilen. Texas Hold'em eller femkortspoker med låtsasmarker. Gratis, utan konto.
 /skitgubbe/ | Skitgubbe: kortspelet på stor skärm och mobil | Kortspelet Skitgubbe på stor skärm, med handen i mobilen. Samla kort i dueller och bli sedan av med dem. Gratis, utan konto.
+/gasspelet/ | Gåsspelet: brädspelet på bara mobiler eller stor skärm | Det gamla Gåsspelet för 2 till 5 spelare. Spela på bara mobiler eller med en stor skärm. Gratis, utan konto eller app.
 */fia/test/ | Anslutningstest | Testar om enheterna kan nå varandra.
 /en/ | Academy for Thoughtful Nonsense: games, lessons and tools | Games, lessons, music and tools from a one-person academy. Passion projects, built with AI for fun and free to use.
 /en/network/ | The OSI model explained: follow a letter through a network | The seven layers of the OSI model as floors in a house. Send a ping, watch the TCP handshake, DNS and ARP step by step, and see what happens when it fails.

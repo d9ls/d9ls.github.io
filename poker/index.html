@@ -3014,30 +3014,38 @@ const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.crea
 // Spelar upp händelser i tur och ordning. Hamnar vi efter hoppas det fram.
 function kö(scen) { const q = []; let on = false; return { push(v) { q.push(v); if (!on) (async () => { on = true; while (q.length) { const x = q.shift(); try { await scen(x, q.length > 3); } catch (e) { console.error(e); } } on = false; })(); }, töm() { q.length = 0; }, get på() { return on; } }; }
 
-const Rum = ({ id, G, bots, lobby, scen, slut, auto, hand }) => {
+// med: värden spelar själv på samma skärm, så att det räcker med mobiler. Spelet ger då panel(v, api), som sköter knapparna som annars finns på stora skärmen.
+const Rum = ({ id, G, bots, lobby, scen, slut, auto, hand, panel }) => {
   const PREFIX = `aftn-${id}-`, SPARA = PREFIX + 'parti';
   $('fil').hidden = !Net.local;
-  function host(saved) {
-    let S = saved?.S || G.create(), net, timer; const seats = new Map(), P = s => S.players.find(p => p.seat === s), ko = kö((v, fort) => S.started && scen(v, fort, api));
+  const jag = () => { let t = store.get('aftn-fia-jag'); if (!t) { t = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join(''); store.set('aftn-fia-jag', t); } return t; };
+  function host(saved, med = null) {
+    let S = saved?.S || G.create(), net, timer, egen = null; const seats = new Map(), P = s => S.players.find(p => p.seat === s), ko = kö((v, fort) => S.started && scen(v, fort, api));
     for (const p of S.players) p.online = false;
+    const mig = () => med && S.players.find(p => p.token === jag());
+    if (med) {
+      const p = mig() || G.addPlayer(S, { name: med, token: jag() }); p.online = true; p.auto = false; document.body.classList.add('spelar', 'med'); $('hand').append(...['borta', 'slut'].map($), document.querySelector('.bord .fot'));
+      egen = hand({ code: '', go: a => { setTimeout(() => { if (G.act(S, mig().seat, a)) sync(); else egen.view(structuredClone(G.view(S, mig().seat))); }); return true; } }); egen.up(true); addEventListener('pageshow', () => sync());
+    }
     const api = { get S() { return S; }, sync, P, get code() { return net?.code; }, takeover(seat) { P(seat).auto = true; sync(); } };
     function sync() {
-      store.set(SPARA, JSON.stringify({ S, code: net?.code || saved?.code }));
+      store.set(SPARA, JSON.stringify({ S, med, code: net?.code || saved?.code }));
       for (const [c, seat] of seats) net.send(c, { t: 'vy', v: G.view(S, seat) });
-      if (S.started) { show('bord'); ko.push(structuredClone(G.view(S))); } else { ko.töm(); show('lobby'); lob(); }
+      if (S.started && med) { const v = structuredClone(G.view(S, mig().seat)); show('hand'); $('spel').hidden = false; egen.view(v); panel(v, api); }
+      else if (S.started) { show('bord'); ko.push(structuredClone(G.view(S))); } else { ko.töm(); show('lobby'); lob(); }
       clearTimeout(timer); const seq = S.seq, job = S.started && auto(S);
       if (job) timer = setTimeout(() => { if (S.seq === seq && job.run() !== false) sync(); }, (S.ev?.seq === seq ? G.time(S.ev) : 0) + job.ms);
     }
     function lob() {
       const ul = $('platser'); ul.replaceChildren();
-      for (const p of S.players) ul.append(el('li', { className: 'blad', innerHTML: badge(p.seat) }, el('span', { textContent: p.name + (!p.bot && !p.online ? ' (frånkopplad)' : '') }), el('button', { textContent: 'Ta bort', ariaLabel: 'Ta bort ' + p.name, onclick: () => { for (const [c, s] of seats) if (s === p.seat) { seats.delete(c); net.send(c, { t: 'nej', text: 'Värden tog bort dig från partiet.' }); } S.players = S.players.filter(x => x !== p); sync(); } })));
+      for (const p of S.players) ul.append(el('li', { className: 'blad', innerHTML: badge(p.seat) }, el('span', { textContent: p.name + (!p.bot && !p.online ? ' (frånkopplad)' : '') }), p === mig() ? el('small', { className: 'dov', textContent: 'du' }) : el('button', { textContent: 'Ta bort', ariaLabel: 'Ta bort ' + p.name, onclick: () => { for (const [c, s] of seats) if (s === p.seat) { seats.delete(c); net.send(c, { t: 'nej', text: 'Värden tog bort dig från partiet.' }); } S.players = S.players.filter(x => x !== p); sync(); } })));
       if (S.players.length < G.max) ul.append(el('li', { className: 'ledig' }, el('span', { textContent: 'Ledig plats' }), el('button', { textContent: 'Lägg till datorspelare', onclick: () => { G.addPlayer(S, { name: bots.find(n => !S.players.some(p => p.name === n)), bot: true }); sync(); } })));
       $('starta').disabled = S.players.length < 2; $('starthint').textContent = S.players.length < 2 ? 'Det behövs minst två spelare.' : ''; lobby(S);
     }
     Net.qrWait($('qr'), Net.local ? 'Ingen QR-kod här. Sidan är öppnad som fil eller förhandsvisning. Öppna den från aftn.se i stället.' : 'Hämtar QR-kod.');
     net = Net.host({
       prefix: PREFIX, code: saved?.code,
-      onCode: c => { $('lkod').textContent = $('bkod').textContent = c; if (!Net.local) Net.qr($('qr'), Net.joinUrl(c)); store.set(SPARA, JSON.stringify({ S, code: c })); },
+      onCode: c => { $('lkod').textContent = $('bkod').textContent = c; if (!Net.local) Net.qr($('qr'), Net.joinUrl(c)); store.set(SPARA, JSON.stringify({ S, med, code: c })); },
       onStatus: s => { if (s === 'förmedlare-borta' && !Net.local && !$('qr').querySelector('svg')) Net.qrWait($('qr'), 'Ingen QR-kod än. Når inte förmedlaren. Kontrollera internet, VPN och reklamblockerare.'); $('lstatus').textContent = { 'förmedlare': 'Öppnar rummet.', klar: Net.local ? '' : 'Rummet är öppet.', 'förmedlare-borta': 'Når inte förmedlaren. Du kan spela mot datorn medan sidan försöker igen.', 'återtar': 'Öppnar rummet igen.' }[s]; },
       onMessage: (c, m) => {
         if (m.t === 'hej') {
@@ -3061,12 +3069,14 @@ const Rum = ({ id, G, bots, lobby, scen, slut, auto, hand }) => {
     Net.awake(); sync();
   }
   let saved = null; try { saved = JSON.parse(store.get(SPARA)); } catch {}
-  if (saved?.S?.started && saved.S.phase !== 'over' && saved.code) { $('fortsatt').hidden = false; $('fortsatt').onclick = () => host(saved); }
+  if (saved?.S?.started && saved.S.phase !== 'over' && saved.code) { $('fortsatt').hidden = false; $('fortsatt').onclick = () => host(saved, saved.med || null); }
   $('nytt').onclick = () => host(null);
+  const fråga = f => { show('namnval'); $('namn').value = store.get('aftn-fia-namn') || ''; $('namnform').onsubmit = e => { e.preventDefault(); const n = $('namn').value.trim(); if (!n) return; store.set('aftn-fia-namn', n); f(n); }; };
+  if ($('nyttmed')) $('nyttmed').onclick = () => fråga(n => host(null, n));
 
   function player(code, name) {
     document.body.classList.add('spelar'); show('hand'); $('spel').hidden = true; Net.awake();
-    let token = store.get('aftn-fia-jag'); if (!token) { token = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join(''); store.set('aftn-fia-jag', token); }
+    const token = jag();
     let no = false; const fel = t => { $('mfel').hidden = !t; $('mfel').textContent = t || ''; };
     const net = Net.client({
       prefix: PREFIX, code,
@@ -3080,7 +3090,7 @@ const Rum = ({ id, G, bots, lobby, scen, slut, auto, hand }) => {
     var h = hand({ code, go: a => net.send({ t: 'gör', a }) });
   }
   $('anslut').onsubmit = e => { e.preventDefault(); const c = Net.cleanCode($('kod').value); if (c.length === 5) location.href = Net.joinUrl(c); else $('kod').focus(); };
-  if (Net.room.length === 5) { show('namnval'); $('namn').value = store.get('aftn-fia-namn') || ''; $('namnform').onsubmit = e => { e.preventDefault(); const n = $('namn').value.trim(); if (!n) return; store.set('aftn-fia-namn', n); player(Net.room, n); }; }
+  if (Net.room.length === 5) fråga(n => player(Net.room, n));
 };
 
 /* ---------- Brädet ---------- */

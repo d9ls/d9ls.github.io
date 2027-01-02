@@ -9,7 +9,7 @@ from pathlib import Path
 ROT = Path(__file__).resolve().parent.parent
 BAS = 'https://aftn.se'
 PAR = {'/': '/en/', '/natverk/': '/en/network/', '/snowboard/': '/en/snowboard/', '/patiens/': '/en/patience/', '/skyldig/': '/en/culprit/', '/bas/': '/en/bass/'}
-KALLOR = {'/fia/': 'fia', '/fia/test/': 'test', '/fia/guide/': 'guide', '/sallskapsspel/': 'samling', '/plump/': 'plump', '/vandtia/': 'vandtia', '/yatzy/': 'yatzy', '/sanka-skepp/': 'skepp', '/poker/': 'poker', '/skitgubbe/': 'skitgubbe'}
+KALLOR = {'/fia/': 'fia', '/fia/test/': 'test', '/fia/guide/': 'guide', '/sallskapsspel/': 'samling', '/plump/': 'plump', '/vandtia/': 'vandtia', '/yatzy/': 'yatzy', '/sanka-skepp/': 'skepp', '/poker/': 'poker', '/skitgubbe/': 'skitgubbe', '/gasspelet/': 'gasspelet'}
 ANDRA = ['/arshjulet/', '/TD_maps/']  # egna repon på samma domän
 
 sidor = []

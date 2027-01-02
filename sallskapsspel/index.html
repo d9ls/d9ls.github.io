@@ -236,6 +236,7 @@ main{width:min(100%,66rem);margin-inline:auto;padding:max(1.2rem,env(safe-area-i
 <li><a class="ask" href="../sanka-skepp/"><div class="blad"><div class="bild" id="b-skepp" aria-hidden="true"></div><h2>Sänka skepp</h2><p>Göm flottan i mobilen och skjut på sjökortet. En mot en, eller två lag.</p><small>2 till 4 spelare</small></div></a></li>
 <li><a class="ask" href="../poker/"><div class="blad"><div class="bild" id="b-poker" aria-hidden="true"></div><h2>Poker</h2><p>Texas Hold'em eller femkortspoker med byte. Bara låtsasmarker, sist kvar vinner.</p><small>2 till 5 spelare</small></div></a></li>
 <li><a class="ask" href="../skitgubbe/"><div class="blad"><div class="bild" id="b-gubbe" aria-hidden="true"></div><h2>Skitgubbe</h2><p>Samla bra kort i dueller och bli sedan av med dem. Den som sitter kvar är skitgubbe.</p><small>2 till 4 spelare, bäst för 3</small></div></a></li>
+<li><a class="ask" href="../gasspelet/"><div class="blad"><div class="bild" id="b-gas" aria-hidden="true"></div><h2>Gåsspelet</h2><p>Kapplöpning in i spiralen. Gässen hjälper, döden gör det inte. Går att spela på bara mobiler.</p><small>2 till 5 spelare</small></div></a></li>
 </ul>
 <p class="dov">Är ni för få går det att fylla på med datorspelare. Läs mer om <a href="../fia/guide/">hur ni spelar tillsammans</a>, eller <a href="../fia/test/">testa era enheter</a> om anslutningen krånglar.</p>
 </main>
@@ -378,30 +379,38 @@ const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.crea
 // Spelar upp händelser i tur och ordning. Hamnar vi efter hoppas det fram.
 function kö(scen) { const q = []; let on = false; return { push(v) { q.push(v); if (!on) (async () => { on = true; while (q.length) { const x = q.shift(); try { await scen(x, q.length > 3); } catch (e) { console.error(e); } } on = false; })(); }, töm() { q.length = 0; }, get på() { return on; } }; }
 
-const Rum = ({ id, G, bots, lobby, scen, slut, auto, hand }) => {
+// med: värden spelar själv på samma skärm, så att det räcker med mobiler. Spelet ger då panel(v, api), som sköter knapparna som annars finns på stora skärmen.
+const Rum = ({ id, G, bots, lobby, scen, slut, auto, hand, panel }) => {
   const PREFIX = `aftn-${id}-`, SPARA = PREFIX + 'parti';
   $('fil').hidden = !Net.local;
-  function host(saved) {
-    let S = saved?.S || G.create(), net, timer; const seats = new Map(), P = s => S.players.find(p => p.seat === s), ko = kö((v, fort) => S.started && scen(v, fort, api));
+  const jag = () => { let t = store.get('aftn-fia-jag'); if (!t) { t = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join(''); store.set('aftn-fia-jag', t); } return t; };
+  function host(saved, med = null) {
+    let S = saved?.S || G.create(), net, timer, egen = null; const seats = new Map(), P = s => S.players.find(p => p.seat === s), ko = kö((v, fort) => S.started && scen(v, fort, api));
     for (const p of S.players) p.online = false;
+    const mig = () => med && S.players.find(p => p.token === jag());
+    if (med) {
+      const p = mig() || G.addPlayer(S, { name: med, token: jag() }); p.online = true; p.auto = false; document.body.classList.add('spelar', 'med'); $('hand').append(...['borta', 'slut'].map($), document.querySelector('.bord .fot'));
+      egen = hand({ code: '', go: a => { setTimeout(() => { if (G.act(S, mig().seat, a)) sync(); else egen.view(structuredClone(G.view(S, mig().seat))); }); return true; } }); egen.up(true); addEventListener('pageshow', () => sync());
+    }
     const api = { get S() { return S; }, sync, P, get code() { return net?.code; }, takeover(seat) { P(seat).auto = true; sync(); } };
     function sync() {
-      store.set(SPARA, JSON.stringify({ S, code: net?.code || saved?.code }));
+      store.set(SPARA, JSON.stringify({ S, med, code: net?.code || saved?.code }));
       for (const [c, seat] of seats) net.send(c, { t: 'vy', v: G.view(S, seat) });
-      if (S.started) { show('bord'); ko.push(structuredClone(G.view(S))); } else { ko.töm(); show('lobby'); lob(); }
+      if (S.started && med) { const v = structuredClone(G.view(S, mig().seat)); show('hand'); $('spel').hidden = false; egen.view(v); panel(v, api); }
+      else if (S.started) { show('bord'); ko.push(structuredClone(G.view(S))); } else { ko.töm(); show('lobby'); lob(); }
       clearTimeout(timer); const seq = S.seq, job = S.started && auto(S);
       if (job) timer = setTimeout(() => { if (S.seq === seq && job.run() !== false) sync(); }, (S.ev?.seq === seq ? G.time(S.ev) : 0) + job.ms);
     }
     function lob() {
       const ul = $('platser'); ul.replaceChildren();
-      for (const p of S.players) ul.append(el('li', { className: 'blad', innerHTML: badge(p.seat) }, el('span', { textContent: p.name + (!p.bot && !p.online ? ' (frånkopplad)' : '') }), el('button', { textContent: 'Ta bort', ariaLabel: 'Ta bort ' + p.name, onclick: () => { for (const [c, s] of seats) if (s === p.seat) { seats.delete(c); net.send(c, { t: 'nej', text: 'Värden tog bort dig från partiet.' }); } S.players = S.players.filter(x => x !== p); sync(); } })));
+      for (const p of S.players) ul.append(el('li', { className: 'blad', innerHTML: badge(p.seat) }, el('span', { textContent: p.name + (!p.bot && !p.online ? ' (frånkopplad)' : '') }), p === mig() ? el('small', { className: 'dov', textContent: 'du' }) : el('button', { textContent: 'Ta bort', ariaLabel: 'Ta bort ' + p.name, onclick: () => { for (const [c, s] of seats) if (s === p.seat) { seats.delete(c); net.send(c, { t: 'nej', text: 'Värden tog bort dig från partiet.' }); } S.players = S.players.filter(x => x !== p); sync(); } })));
       if (S.players.length < G.max) ul.append(el('li', { className: 'ledig' }, el('span', { textContent: 'Ledig plats' }), el('button', { textContent: 'Lägg till datorspelare', onclick: () => { G.addPlayer(S, { name: bots.find(n => !S.players.some(p => p.name === n)), bot: true }); sync(); } })));
       $('starta').disabled = S.players.length < 2; $('starthint').textContent = S.players.length < 2 ? 'Det behövs minst två spelare.' : ''; lobby(S);
     }
     Net.qrWait($('qr'), Net.local ? 'Ingen QR-kod här. Sidan är öppnad som fil eller förhandsvisning. Öppna den från aftn.se i stället.' : 'Hämtar QR-kod.');
     net = Net.host({
       prefix: PREFIX, code: saved?.code,
-      onCode: c => { $('lkod').textContent = $('bkod').textContent = c; if (!Net.local) Net.qr($('qr'), Net.joinUrl(c)); store.set(SPARA, JSON.stringify({ S, code: c })); },
+      onCode: c => { $('lkod').textContent = $('bkod').textContent = c; if (!Net.local) Net.qr($('qr'), Net.joinUrl(c)); store.set(SPARA, JSON.stringify({ S, med, code: c })); },
       onStatus: s => { if (s === 'förmedlare-borta' && !Net.local && !$('qr').querySelector('svg')) Net.qrWait($('qr'), 'Ingen QR-kod än. Når inte förmedlaren. Kontrollera internet, VPN och reklamblockerare.'); $('lstatus').textContent = { 'förmedlare': 'Öppnar rummet.', klar: Net.local ? '' : 'Rummet är öppet.', 'förmedlare-borta': 'Når inte förmedlaren. Du kan spela mot datorn medan sidan försöker igen.', 'återtar': 'Öppnar rummet igen.' }[s]; },
       onMessage: (c, m) => {
         if (m.t === 'hej') {
@@ -425,12 +434,14 @@ const Rum = ({ id, G, bots, lobby, scen, slut, auto, hand }) => {
     Net.awake(); sync();
   }
   let saved = null; try { saved = JSON.parse(store.get(SPARA)); } catch {}
-  if (saved?.S?.started && saved.S.phase !== 'over' && saved.code) { $('fortsatt').hidden = false; $('fortsatt').onclick = () => host(saved); }
+  if (saved?.S?.started && saved.S.phase !== 'over' && saved.code) { $('fortsatt').hidden = false; $('fortsatt').onclick = () => host(saved, saved.med || null); }
   $('nytt').onclick = () => host(null);
+  const fråga = f => { show('namnval'); $('namn').value = store.get('aftn-fia-namn') || ''; $('namnform').onsubmit = e => { e.preventDefault(); const n = $('namn').value.trim(); if (!n) return; store.set('aftn-fia-namn', n); f(n); }; };
+  if ($('nyttmed')) $('nyttmed').onclick = () => fråga(n => host(null, n));
 
   function player(code, name) {
     document.body.classList.add('spelar'); show('hand'); $('spel').hidden = true; Net.awake();
-    let token = store.get('aftn-fia-jag'); if (!token) { token = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join(''); store.set('aftn-fia-jag', token); }
+    const token = jag();
     let no = false; const fel = t => { $('mfel').hidden = !t; $('mfel').textContent = t || ''; };
     const net = Net.client({
       prefix: PREFIX, code,
@@ -444,7 +455,7 @@ const Rum = ({ id, G, bots, lobby, scen, slut, auto, hand }) => {
     var h = hand({ code, go: a => net.send({ t: 'gör', a }) });
   }
   $('anslut').onsubmit = e => { e.preventDefault(); const c = Net.cleanCode($('kod').value); if (c.length === 5) location.href = Net.joinUrl(c); else $('kod').focus(); };
-  if (Net.room.length === 5) { show('namnval'); $('namn').value = store.get('aftn-fia-namn') || ''; $('namnform').onsubmit = e => { e.preventDefault(); const n = $('namn').value.trim(); if (!n) return; store.set('aftn-fia-namn', n); player(Net.room, n); }; }
+  if (Net.room.length === 5) fråga(n => player(Net.room, n));
 };
 
 /* ---------- Brädet ---------- */
@@ -693,6 +704,125 @@ addEventListener('resize', lay); lay();
 return { turn: d => { turn += d; turnGears(); } };
 })();
 
+// Reglerna för Gåsspelet, utan skärm och nätverk. Körs bara hos värden.
+const Gas = (() => {
+  const ORDER = [0, 2, 1, 3, 4], MAL = 63, GASS = [5, 9, 14, 18, 23, 27, 32, 36, 41, 45, 50, 54, 59];
+  const RUTA = { 6: 'bron', 19: 'värdshuset', 26: 'tärningarna', 31: 'brunnen', 42: 'labyrinten', 52: 'fängelset', 53: 'tärningarna', 58: 'döden' };
+  const die = () => 1 + crypto.getRandomValues(new Uint32Array(1))[0] % 6, STEG = 170, VILA = 750;
+  const create = () => ({ started: false, gammal: false, players: [], turn: null, kast: 0, phase: 'lobby', winner: null, seq: 0, ev: null });
+  const fresh = p => Object.assign(p, { pos: 0, vila: 0, fast: false, vänt: 0 });
+  function addPlayer(S, { name, token = null, bot = false }) { if (S.started || S.players.length >= 5) return null; const p = fresh({ seat: ORDER.find(s => !S.players.some(q => q.seat === s)), name, token, bot, auto: false, online: !bot }); S.players.push(p); return p; }
+  const P = (S, seat) => S.players.find(p => p.seat === seat), mark = (S, ev) => { S.seq++; S.ev = { ...ev, seq: S.seq }; return true; };
+  function start(S) { if (S.players.length < 2) return false; S.players.forEach(fresh); Object.assign(S, { started: true, phase: 'play', winner: null, kast: 0 }); S.turn = S.players[crypto.getRandomValues(new Uint32Array(1))[0] % S.players.length].seat; return mark(S, { do: 'start' }); }
+  // Vägen för ett kast: en lista med sträckor, så att skärmen kan visa varje händelse för sig
+  function väg(från, [a, b]) {
+    const n = a + b, L = []; let pos = från, dir = 1;
+    if (!från && n === 9) { const till = a === 3 || b === 3 ? 26 : 53; return [{ t: 'nio', till }]; }
+    for (let k = 0, t = 'gå'; k < 20; k++, t = 'gås') {
+      let till = pos + dir * n;
+      if (till > MAL) { L.push({ t, till: MAL }); till = 2 * MAL - till; dir = -1; L.push({ t: 'studs', till }); } else L.push({ t, till: Math.max(0, till) });
+      pos = L[L.length - 1].till; if (!GASS.includes(pos)) break;
+    }
+    if (pos === 6) L.push({ t: 'bro', till: 12 }); if (pos === 42) L.push({ t: 'vilse', till: 39 }); if (pos === 58) L.push({ t: 'död', till: 0 }); return L;
+  }
+  function nästa(S) { // hoppar över dem som vilar eller sitter fast, och berättar vilka
+    const hopp = []; let i = S.players.indexOf(P(S, S.turn));
+    for (let g = 0; g < 400; g++) {
+      const p = S.players[i = (i + 1) % S.players.length];
+      if (p.vila) { p.vila--; hopp.push({ seat: p.seat, var: 19 }); continue; }
+      if (p.fast) {
+        const alla = S.players.every(q => q.fast), längst = Math.max(...S.players.map(q => q.vänt)); p.vänt++;
+        if (S.gammal ? alla && p.vänt > längst : p.vänt > 3) { p.fast = false; p.vänt = 0; hopp.push({ seat: p.seat, var: p.pos, fri: true }); } else { hopp.push({ seat: p.seat, var: p.pos }); continue; }
+      }
+      S.turn = p.seat; return hopp.slice(-8);
+    }
+  }
+  function kasta(S, seat, d) {
+    const p = P(S, seat), från = p.pos, steg = väg(från, d); p.pos = steg[steg.length - 1].till; S.kast++;
+    const q = p.pos && p.pos < MAL && S.players.find(o => o !== p && o.pos === p.pos), ev = { do: 'kast', seat, d, från, steg, byt: null, hopp: [] };
+    if (q) { ev.byt = { seat: q.seat, till: från }; q.pos = från; q.fast = false; q.vila = 0; q.vänt = 0; }
+    if (p.pos === 19) p.vila = 1; if (p.pos === 31 || p.pos === 52) { p.fast = true; p.vänt = 0; }
+    if (p.pos === MAL) { S.phase = 'over'; S.winner = seat; S.turn = null; } else ev.hopp = nästa(S);
+    return mark(S, ev);
+  }
+  function act(S, seat, a) { if (S.phase !== 'play' || seat !== S.turn || !a || a.do !== 'kast' || a.n !== S.kast) return false; return kasta(S, seat, [die(), die()]); } // a.n skyddar mot dubbeltryck
+  const view = (S, seat = null) => { const v = { started: S.started, gammal: S.gammal, phase: S.phase, kast: S.kast, turn: S.turn, winner: S.winner, seq: S.seq, ev: S.ev, players: S.players.map(({ seat, name, bot, auto, online, pos, vila, fast }) => ({ seat, name, bot, auto, online, pos, vila, fast })) }; if (P(S, seat)) v.me = { seat, mine: S.phase === 'play' && S.turn === seat }; return v; };
+  // Mobilen litar inte på värden: bara vyer med rätt sorts värden släpps igenom
+  function giltig(v) {
+    const hel = (x, a, b) => Number.isInteger(x) && x >= a && x <= b, plats = x => hel(x, 0, 4), T = ['gå', 'gås', 'studs', 'bro', 'vilse', 'död', 'nio']; if (!v || typeof v !== 'object' || !Array.isArray(v.players) || v.players.length > 5 || !['lobby', 'play', 'over'].includes(v.phase) || !hel(v.seq, 0, 1e9) || !hel(v.kast, 0, 1e9)) return false;
+    const S = v.players.map(p => p?.seat); if (!S.every(plats) || new Set(S).size !== S.length || !v.players.every(p => typeof p.name === 'string' && p.name.length < 40 && hel(p.pos, 0, MAL))) return false;
+    if (!S.includes(v.me?.seat) || (v.turn !== null && !S.includes(v.turn)) || (v.winner !== null && !S.includes(v.winner))) return false; const e = v.ev; if (e === null) return true; if (!e || !hel(e.seq, 0, 1e9)) return false; if (e.do !== 'kast') return e.do === 'start';
+    return S.includes(e.seat) && Array.isArray(e.d) && e.d.length === 2 && e.d.every(x => hel(x, 1, 6)) && hel(e.från, 0, MAL) && Array.isArray(e.steg) && e.steg.length > 0 && e.steg.length < 45 && e.steg.every(s => s && T.includes(s.t) && hel(s.till, 0, MAL)) && (e.byt === null || (!!e.byt && S.includes(e.byt.seat) && hel(e.byt.till, 0, MAL))) && Array.isArray(e.hopp) && e.hopp.length < 9 && e.hopp.every(h => h && S.includes(h.seat) && [19, 31, 52].includes(h.var));
+  }
+  const hopptid = (a, b) => Math.min(1500, Math.abs(a - b) * STEG);
+  const time = ev => { if (!ev || ev.do === 'start') return ev ? 500 : 0; let t = 1150, x = ev.från; for (const s of ev.steg) { t += (['gå', 'gås', 'studs'].includes(s.t) ? hopptid(x, s.till) : 700) + (s.t === 'gå' ? 120 : VILA); x = s.till; } return t + (ev.byt ? 900 : 0) + ([19, 31, 52].includes(x) ? VILA : 0) + 250; };
+  return { create, addPlayer, start, act, kasta, view, giltig, time, hopptid, väg, VILA, GASS, RUTA, MAL, think: S => ({ do: 'kast', n: S.kast }), pending: S => S.phase === 'play' ? [S.turn] : [], max: 5, keep: ['gammal'] };
+})();
+if (typeof module !== 'undefined') module.exports = Gas;
+
+// Gåsspelets bräde: en spiral med 62 rutor in till målet. Ritas likadant på stora skärmen och i mobilen.
+const Spiral = (() => {
+  const R0 = 10.8, D = 2.15, C = 1.9, OX = .5, OY = -.5, f = x => x.toFixed(2), P = (r, a) => [OX + Math.cos(a) * r, OY + Math.sin(a) * r], mitt = a => R0 - D / 2 - D * (a - A0) / (2 * Math.PI), A0 = Math.PI * .5; // börjar längst ner och går medurs
+  const K = [A0]; for (let i = 0; i < 62; i++) { let a = K[i]; for (let k = 0; k < 4; k++) a = K[i] + C / mitt((K[i] + a) / 2); K.push(a); }
+  const XY = [null]; for (let i = 0; i < 62; i++) { const a = (K[i] + K[i + 1]) / 2; XY.push(P(mitt(a), a)); } XY.push([OX + 1.1, OY + .9]);
+  const START = [[-9.4, 7.5], [-8.1, 8.6], [-9.6, 9.2], [-6.7, 9.7], [-8.2, 10.1]];
+  const plats = (n, seat) => n ? XY[n] : START[seat];
+  const gås = '<path d="M-.1-.62C.05-.9.5-.88.52-.55L.86-.44.5-.36C.42-.2.3-.08.34.06.5.42.1.62-.3.55-.62.5-.86.24-.98-.12-.7.02-.5-.02-.28-.12-.06-.22.06-.34-.02-.5Z" fill="#f4e6c4" stroke="#21160d" stroke-width=".07" stroke-linejoin="round"/><circle cx=".24" cy="-.58" r=".055" fill="#21160d"/><path d="M-.5.12C-.3.32 0 .32.16.12M-.12.56V.84H.06M.1.52V.8H.28" fill="none" stroke="#21160d" stroke-width=".06" stroke-linecap="round"/><path d="M.52-.55L.86-.44.5-.36Z" fill="#c8742a" stroke="#21160d" stroke-width=".05"/>';
+  const linje = (d, x = '') => `<path d="${d}" fill="none" stroke="#21160d" stroke-width=".09" stroke-linecap="round" stroke-linejoin="round" ${x}/>`;
+  const prick = L => L.map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".08" fill="#21160d"/>`).join(''), tarn = (x, y, L) => `<g transform="translate(${x} ${y})"><rect x="-.34" y="-.34" width=".68" height=".68" rx=".1" fill="#f4e6c4" stroke="#21160d" stroke-width=".07"/>${prick(L)}</g>`;
+  const q = .19, T = { 3: [[-q, -q], [0, 0], [q, q]], 4: [[-q, -q], [q, -q], [-q, q], [q, q]], 5: [[-q, -q], [q, -q], [0, 0], [-q, q], [q, q]], 6: [[-q, -q], [q, -q], [-q, 0], [q, 0], [-q, q], [q, q]] };
+  const BILD = {
+    6: linje('M-.85.35C-.5-.4.5-.4.85.35M-.85-.05C-.5-.75.5-.75.85-.05M-.85.35V-.05M.85.35V-.05M-.42-.06V-.46M0-.2V-.58M.42-.06V-.46M-.8.65c.2-.14.35-.14.53 0s.35.14.53 0 .35-.14.53 0'),
+    19: '<path d="M-.5-.45H.3V.6H-.5Z" fill="#c8944a" stroke="#21160d" stroke-width=".08" stroke-linejoin="round"/>' + linje('M.3-.2H.62V.32H.3M-.3-.2V.4M-.1-.2V.4M.1-.2V.4') + '<path d="M-.58-.42C-.66-.7-.34-.82-.2-.68-.06-.88.28-.8.28-.62.5-.62.46-.38.3-.4Z" fill="#f4e6c4" stroke="#21160d" stroke-width=".07"/>',
+    26: tarn(-.38, .1, T[6]) + tarn(.4, -.12, T[3]), 53: tarn(-.38, .1, T[5]) + tarn(.4, -.12, T[4]),
+    31: '<path d="M-.62.05H.62L.52.68H-.52Z" fill="#9c8a68" stroke="#21160d" stroke-width=".08" stroke-linejoin="round"/><path d="M-.78-.42L0-.85.78-.42Z" fill="#8f2f1e" stroke="#21160d" stroke-width=".08" stroke-linejoin="round"/>' + linje('M-.5-.4V.05M.5-.4V.05M0-.42V-.12M-.6.36H.56M-.2.05V.36M.2.36V.66'),
+    42: linje('M0 0V-.2H.22V.22H-.24V-.44H.46V.46H-.48V-.68H.7V.7H-.72V-.3'),
+    52: '<rect x="-.6" y="-.66" width="1.2" height="1.3" fill="#3a2a1a" stroke="#21160d" stroke-width=".08"/><path d="M-.3-.66V.64M0-.66V.64M.3-.66V.64M-.6 0H.6" stroke="#cbb08a" stroke-width=".1"/>',
+    58: '<path d="M-.5-.1C-.5-.82.5-.82.5-.1.5.12.36.2.34.34V.52H-.34V.34C-.36.2-.5.12-.5-.1Z" fill="#f4e6c4" stroke="#21160d" stroke-width=".08" stroke-linejoin="round"/><circle cx="-.2" cy="-.1" r=".13" fill="#21160d"/><circle cx=".2" cy="-.1" r=".13" fill="#21160d"/>' + linje('M0 .1V.2M-.14.36V.5M.05.36V.5'),
+  };
+  class Bräde {
+    constructor(box) {
+      this.box = box; this.P = new Map(); let h = '';
+      for (let i = 0; i < 62; i++) {
+        const a = K[i], b = K[i + 1], n = 6, ut = [], inn = []; for (let k = 0; k <= n; k++) { const t = a + (b - a) * k / n; ut.push(P(mitt(t) + D / 2, t)); inn.unshift(P(mitt(t) - D / 2, t)); }
+        const nr = i + 1, g = Gas.GASS.includes(nr), sp = BILD[nr], [x, y] = XY[nr], fyll = g ? '#c8944a' : nr === 58 ? '#7d3a28' : sp ? '#b08a58' : i % 2 ? '#d9c294' : '#cdb382', v = (a + b) / 2, [nx, ny] = P(mitt(v) + D * .3, v);
+        h += `<path d="M${[...ut, ...inn].map(p => p.map(f).join(' ')).join('L')}Z" fill="${fyll}" stroke="#3a2415" stroke-width=".07"/>`;
+        h += g || sp ? `<g transform="translate(${f(x)} ${f(y)}) scale(.92)">${g ? gås : BILD[nr]}</g>` : '';
+        h += g || sp ? '' : `<text x="${f(nx * .5 + x * .5)}" y="${f(ny * .5 + y * .5 + .28)}" text-anchor="middle" font-size=".82" fill="#21160d">${nr}</text>`;
+      }
+      const spår = []; for (let i = 0; i <= 62 * 5; i++) { const k = Math.min(61, i / 5 | 0), a = K[k] + (K[k + 1] - K[k]) * (i / 5 - k); spår.push(P(mitt(a) - D / 2, a).map(f).join(' ')); }
+      const m = mitt(K[62]) - D / 2;
+      box.innerHTML = `<svg viewBox="-11 -11 22 22.400" role="img" aria-label="Gåsspelets bräde, en spiral med 63 rutor"><rect x="-10.900" y="-10.800" width="21.800" height="22" rx=".4" fill="url(#ram)" stroke="${INK}" stroke-width=".08"/><rect x="-10.500" y="-10.400" width="21" height="21.200" rx=".2" fill="#2c1b10" stroke="#d09a50" stroke-width=".06"/>
+      <g font-family="IM Fell English,Georgia,serif"><text x="-10.200" y="6.300" font-size=".95" fill="#ecd9b4">Start</text>${h}<path d="M${spår.join('L')}" fill="none" stroke="#21160d" stroke-width=".13"/>
+      <g transform="translate(${OX} ${OY})"><circle r="${f(m - .05)}" fill="#6b2115" stroke="#d09a50" stroke-width=".14"/><circle r="${f(m - .3)}" fill="url(#gravyr)" stroke="#d09a50" stroke-width=".05"/><g transform="translate(-.1 -.35) scale(1.700)">${gås}</g><text y="${f(m - .62)}" text-anchor="middle" font-size=".95" fill="#f6e6c4">63</text></g></g><circle class="ring" r="1.050" fill="none" stroke="#fff0c0" stroke-width=".16" visibility="hidden"/><g class="pjaser"></g></svg>`.replace(/(\.\d)00\b/g, '$1');
+      this.g = box.querySelector('.pjaser'); this.ring = box.querySelector('.ring');
+    }
+    put(e, x, y, lyft = 0) { e.x = x; e.y = y; e.n.setAttribute('transform', `translate(${f(x)} ${f(y + .45)}) scale(1.35)`); e.n.lastChild.setAttribute('transform', `translate(0 ${f(-lyft)})`); }
+    ställ(v) { // alla pjäser på sina platser, direkt
+      const med = new Set(v.players.map(p => p.seat)); for (const [s, e] of this.P) if (!med.has(s)) { e.n.remove(); this.P.delete(s); }
+      for (const p of v.players) { let e = this.P.get(p.seat); if (!e) { const n = document.createElementNS('http://www.w3.org/2000/svg', 'g'); n.innerHTML = `<ellipse cx=".14" cy=".2" rx=".4" ry=".15" fill="#080402" opacity=".5"/><g>${figure(p.seat)}</g>`; this.g.append(n); this.P.set(p.seat, e = { n }); } this.put(e, ...plats(p.pos, p.seat)); }
+      this.sortera(); this.märk(v);
+    }
+    märk(v) { const e = v.turn === null ? null : this.P.get(v.turn); this.ring.setAttribute('visibility', e ? 'visible' : 'hidden'); if (e) { this.ring.setAttribute('cx', f(e.x)); this.ring.setAttribute('cy', f(e.y)); } }
+    sortera(sist) { [...this.P.values()].sort((a, b) => (a === sist) - (b === sist) || a.y - b.y).forEach(e => this.g.append(e.n)); }
+    async hopp(seat, till, ms, h = .5) { const e = this.P.get(seat), { x, y } = e, [a, b] = plats(till, seat); await tween(ms, t => this.put(e, x + (a - x) * t, y + (b - y) * t, 4 * h * t * (1 - t))); this.put(e, a, b); }
+    // Går sträckorna i ett kast. säg(text) visar vad som händer
+    async gå(ev, säg, namn) {
+      this.ring.setAttribute('visibility', 'hidden'); const e = this.P.get(ev.seat); if (!e) return; this.sortera(e); let x = ev.från; this.put(e, ...plats(x, ev.seat));
+      for (const s of ev.steg) {
+        if (s.t !== 'gå') { säg({ gås: 'Gås! Samma steg en gång till.', studs: 'För långt. Studsar tillbaka.', bro: 'Bron leder till ruta 12.', vilse: 'Vilse i labyrinten. Tillbaka till 39.', död: 'Döden! Börja om från start.', nio: `Nio i första kastet! Rakt till ${s.till}.` }[s.t]); s.t === 'död' || s.t === 'vilse' ? Snd.hit() : s.t === 'studs' ? Snd.blot() : Snd.goal(); await sleep(Gas.VILA); }
+        if (['gå', 'gås', 'studs'].includes(s.t)) { const d = Math.sign(s.till - x), n = Math.abs(s.till - x), ms = Gas.hopptid(x, s.till) / (n || 1); for (let k = 1; k <= n; k++) { await this.hopp(ev.seat, x + d * k, ms); Snd.step(k); } Skrivbord.turn(n / 12); } else { await this.hopp(ev.seat, s.till, 700, 1.6); Snd.step(0); }
+        x = s.till;
+      }
+      if (ev.byt) { säg(`${namn(ev.byt.seat)} ${[31, 52].includes(x) ? 'blir fri och' : ''} byter plats.`.replace('  ', ' ')); Snd.card(); await this.hopp(ev.byt.seat, ev.byt.till, 800, 1.6); }
+      if ([19, 31, 52].includes(x)) { säg({ 19: 'Värdshuset. Vilar ett varv.', 31: 'Ramlade i brunnen!', 52: 'Hamnade i fängelset!' }[x]); Snd.blot(); await sleep(Gas.VILA); }
+      this.sortera();
+    }
+  }
+  return { Bräde, gås };
+})();
+
+$('b-gas').innerHTML = `<svg viewBox="-3.4 -1.1 6.8 2.2" style="width:min(100%,19rem)">${[-2.1, 0, 2.1].map((x, i) => `<g transform="translate(${x} ${i % 2 ? -.06 : .06})">${Spiral.gås}</g>`).join('')}</svg>`;
 $('b-fia').innerHTML = [0, 1, 2, 3].map(s => badge(s)).join('');
 $('b-plump').append(...[12, 24, 36].map(c => Kort.make(c))); $('b-plump').insertAdjacentHTML('beforeend', plumpen(8));
 for (const n of [6, 5, 6]) { const d = el('div', { className: 'tarning' }); $('b-yatzy').append(d); new Die(d).set(n); }

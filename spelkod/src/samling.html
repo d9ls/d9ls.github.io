@@ -50,6 +50,7 @@ main{width:min(100%,66rem);margin-inline:auto;padding:max(1.2rem,env(safe-area-i
 <li><a class="ask" href="../sanka-skepp/"><div class="blad"><div class="bild" id="b-skepp" aria-hidden="true"></div><h2>Sänka skepp</h2><p>Göm flottan i mobilen och skjut på sjökortet. En mot en, eller två lag.</p><small>2 till 4 spelare</small></div></a></li>
 <li><a class="ask" href="../poker/"><div class="blad"><div class="bild" id="b-poker" aria-hidden="true"></div><h2>Poker</h2><p>Texas Hold'em eller femkortspoker med byte. Bara låtsasmarker, sist kvar vinner.</p><small>2 till 5 spelare</small></div></a></li>
 <li><a class="ask" href="../skitgubbe/"><div class="blad"><div class="bild" id="b-gubbe" aria-hidden="true"></div><h2>Skitgubbe</h2><p>Samla bra kort i dueller och bli sedan av med dem. Den som sitter kvar är skitgubbe.</p><small>2 till 4 spelare, bäst för 3</small></div></a></li>
+<li><a class="ask" href="../gasspelet/"><div class="blad"><div class="bild" id="b-gas" aria-hidden="true"></div><h2>Gåsspelet</h2><p>Kapplöpning in i spiralen. Gässen hjälper, döden gör det inte. Går att spela på bara mobiler.</p><small>2 till 5 spelare</small></div></a></li>
 </ul>
 <p class="dov">Är ni för få går det att fylla på med datorspelare. Läs mer om <a href="../fia/guide/">hur ni spelar tillsammans</a>, eller <a href="../fia/test/">testa era enheter</a> om anslutningen krånglar.</p>
 </main>
@@ -62,6 +63,9 @@ main{width:min(100%,66rem);margin-inline:auto;padding:max(1.2rem,env(safe-area-i
 /*KORTGRAV*/
 /*MARKER*/
 /*SKRIVBORD*/
+/*GAS*/
+/*SPIRAL*/
+$('b-gas').innerHTML = `<svg viewBox="-3.4 -1.1 6.8 2.2" style="width:min(100%,19rem)">${[-2.1, 0, 2.1].map((x, i) => `<g transform="translate(${x} ${i % 2 ? -.06 : .06})">${Spiral.gås}</g>`).join('')}</svg>`;
 $('b-fia').innerHTML = [0, 1, 2, 3].map(s => badge(s)).join('');
 $('b-plump').append(...[12, 24, 36].map(c => Kort.make(c))); $('b-plump').insertAdjacentHTML('beforeend', plumpen(8));
 for (const n of [6, 5, 6]) { const d = el('div', { className: 'tarning' }); $('b-yatzy').append(d); new Die(d).set(n); }
